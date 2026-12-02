@@ -1,0 +1,186 @@
+///|
+test "rewrite ordinary index" {
+  let p = @rewriter.rewrite("CREATE INDEX ix ON t(a);", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite drop index" {
+  let p = @rewriter.rewrite("DROP INDEX ix;", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite concurrent in tx" {
+  let p = @rewriter.rewrite(
+    "BEGIN;CREATE INDEX CONCURRENTLY ix ON t(a);COMMIT;", 17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite check split" {
+  let p = @rewriter.rewrite(
+    "BEGIN;ALTER TABLE t ADD CONSTRAINT ck CHECK(a>0) NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT ck;COMMIT;",
+    17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite fk indexed" {
+  let p = @rewriter.rewrite(
+    "ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY(a) REFERENCES p(id);", 17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite unique attach" {
+  let p = @rewriter.rewrite("ALTER TABLE t ADD CONSTRAINT uq UNIQUE(a);", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite not null PG12" {
+  let p = @rewriter.rewrite("ALTER TABLE t ALTER a SET NOT NULL;", 12)
+  let a = @rules.analyze(p.sql, 12, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite not null PG17" {
+  let p = @rewriter.rewrite("ALTER TABLE t ALTER a SET NOT NULL;", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite not null PG18" {
+  let p = @rewriter.rewrite("ALTER TABLE t ALTER a SET NOT NULL;", 18)
+  let a = @rules.analyze(p.sql, 18, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite simple add" {
+  let p = @rewriter.rewrite("ALTER TABLE t ADD a int;", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite constant default" {
+  let p = @rewriter.rewrite("ALTER TABLE t ADD a int NOT NULL DEFAULT 0;", 17)
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite quoted index expression" {
+  let p = @rewriter.rewrite(
+    "CREATE INDEX \"My Index\" ON \"OrderItems\" (lower(\"Title\")) WHERE \"Title\" != 'x';",
+    17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite multi clause" {
+  let p = @rewriter.rewrite(
+    "ALTER TABLE t ADD a int, ALTER b SET NOT NULL;", 17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "rewrite new table" {
+  let p = @rewriter.rewrite(
+    "BEGIN;CREATE TABLE t(id int);ALTER TABLE t ADD a int NOT NULL;CREATE INDEX ix ON t(id);COMMIT;",
+    17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(a.critical_count, content="0")
+  inspect(a.complete, content="true")
+  inspect(p.complete, content="true")
+}
+
+///|
+test "manual gate volatile default" {
+  let p = @rewriter.rewrite(
+    "ALTER TABLE t ADD a float DEFAULT random() NOT NULL;", 17,
+  )
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}
+
+///|
+test "manual gate type conversion" {
+  let p = @rewriter.rewrite("ALTER TABLE t ALTER a TYPE bigint;", 17)
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}
+
+///|
+test "manual gate destructive drop" {
+  let p = @rewriter.rewrite("DROP TABLE t;", 17)
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}
+
+///|
+test "manual gate rename" {
+  let p = @rewriter.rewrite("ALTER TABLE t RENAME a TO b;", 17)
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}
+
+///|
+test "manual gate backfill" {
+  let p = @rewriter.rewrite(
+    "BEGIN;ALTER TABLE t ADD a int;UPDATE t SET a=1;COMMIT;", 17,
+  )
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}
+
+///|
+test "manual gate rollback intent" {
+  let p = @rewriter.rewrite("BEGIN;DROP TABLE t;ROLLBACK;", 17)
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+}

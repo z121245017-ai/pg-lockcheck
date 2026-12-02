@@ -1,0 +1,14 @@
+pkgtype(kind: "foreign_library")
+
+import {
+  "local/pg-lockcheck/src/rules",
+  "local/pg-lockcheck/src/rewriter",
+  "local/pg-lockcheck/src/locks",
+}
+
+options(
+  link: {
+    "js": { "format": "esm" },
+    "wasm-gc": { "use-js-builtin-string": true },
+  },
+)

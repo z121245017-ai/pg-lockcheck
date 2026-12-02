@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn concurrent_reindex(String) -> String
+
 pub fn decimal(String) -> Int32
 
 pub fn expression(Array[@lexer.Token]) -> Expr
@@ -14,6 +16,8 @@ pub fn expression(Array[@lexer.Token]) -> Expr
 pub fn parse(String) -> Parsed
 
 pub fn render(Array[@lexer.Token]) -> String
+
+pub fn render_index_concurrent(String) -> String
 
 // Errors
 #derive(@debug.Debug)

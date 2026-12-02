@@ -266,10 +266,12 @@ fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
       check_column = Some(body[0].norm)
     }
   } else if kind == NotNull {
-    if c.peek() == "(" {
-      columns = names(c.group())
-      check_column = columns.get(0)
+    if inline_col is Some(col) {
+      columns = [col]
+    } else {
+      columns = [c.ident()]
     }
+    check_column = columns.get(0)
   } else if c.peek() == "(" {
     columns = names(c.group())
   }
@@ -674,4 +676,28 @@ pub fn parse(sql : String) -> Parsed {
     }
   }
   { statements, diagnostics, }
+}
+
+///|
+pub fn render_index_concurrent(sql : String) -> String {
+  let ts = @lexer.lex(sql).tokens
+  let found = ts.search_by(t => keyword(t, "index"))
+  if found is Some(i) {
+    let before = render(ts[:i + 1].to_owned())
+    before + " CONCURRENTLY " + render(ts[i + 1:].to_owned())
+  } else {
+    ""
+  }
+}
+
+///|
+pub fn concurrent_reindex(sql : String) -> String {
+  let ts = @lexer.lex(sql).tokens
+  if has(ts, "concurrently") {
+    return sql
+  }
+  if ts.length() < 3 {
+    return sql
+  }
+  render(ts[:2].to_owned()) + " CONCURRENTLY " + render(ts[2:].to_owned())
 }

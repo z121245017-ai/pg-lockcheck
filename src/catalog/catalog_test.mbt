@@ -242,3 +242,11 @@ test "duration '999999999999999s'" {
 test "duration 'garbage'" {
   inspect(@catalog.timeout("'garbage'") == None, content="true")
 }
+
+///|
+test "PG18 native not null proof retains column" {
+  let s = replay(
+    "ALTER TABLE t ADD CONSTRAINT nn NOT NULL a NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT nn;",
+  )
+  inspect(s.data.checks[0].column == Some("a"), content="true")
+}

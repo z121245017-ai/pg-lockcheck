@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/rewriter"
+
+// Values
+pub fn rewrite(String, Int32) -> Plan
+
+// Errors
+
+// Types and methods
+pub(all) struct Plan {
+  sql : String
+  manual_steps : Array[String]
+  deferred_sql : Array[String]
+  atomicity_changed : Bool
+  complete : Bool
+}
+pub fn Plan::json(Self, Int32) -> String
+
+// Type aliases
+
+// Traits

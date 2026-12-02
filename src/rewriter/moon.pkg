@@ -1,0 +1,10 @@
+import {
+  "local/pg-lockcheck/src/parser",
+  "local/pg-lockcheck/src/catalog",
+  "local/pg-lockcheck/src/rules",
+  "local/pg-lockcheck/src/common",
+}
+
+import {
+  "local/pg-lockcheck/src/rules",
+} for "test"
