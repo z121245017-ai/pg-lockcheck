@@ -9,7 +9,7 @@
     "id": "cascade",
     "zh": "锁队列雪崩",
     "en": "Lock queue cascade",
-    "sql": "-- A fast schema change can still queue behind a long SELECT.\n-- No lock_timeout is set in this migration.\n\nALTER TABLE public.orders\n  ADD COLUMN processed_at timestamptz;"
+    "sql": "-- Fast DDL can wait behind a long SELECT.\n-- No lock_timeout is set in this migration.\n\nALTER TABLE public.orders\n  ADD COLUMN processed_at timestamptz;"
   },
   {
     "id": "concurrent",

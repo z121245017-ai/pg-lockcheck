@@ -305,6 +305,7 @@ pub(all) struct Analysis {
   unknown_count : Int32
   final_state : String
   queue : String
+  queue_lock : Int32
   critical_count : Int32
   warning_count : Int32
   info_count : Int32
@@ -768,6 +769,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
     parse_errors: errors,
     unknown_count: unknown,
     final_state: state.json(),
+    queue_lock,
     queue: @locks.queue_json(queue_lock, long_sec, queue_timeout),
     critical_count,
     warning_count,

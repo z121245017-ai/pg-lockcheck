@@ -11,3 +11,13 @@ test "API output deterministic" {
 test "API export matrix contains all modes" {
   inspect(@api.lock_matrix_json().contains("AccessExclusive"), content="true")
 }
+
+///|
+test "forced timeout projection stays in MoonBit" {
+  inspect(
+    @api.queue_projection_json("ALTER TABLE t ADD a int;", 17, 15, 2000).contains(
+      "1800",
+    ),
+    content="true",
+  )
+}

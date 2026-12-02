@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>pg-lockcheck — Migration observatory</title><style>__STYLE__</style></head>
+<body><header class="topbar">
+<div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 6V4a4 4 0 0 1 8 0v2M9 12h6M12 12v4"/></svg><strong>pg-lockcheck</strong><span class="version">0.1</span></div>
+<div class="pg-control"><span class="control-label">PG</span><div class="segmented" id="pg-select" aria-label="PostgreSQL version">__PG__</div></div>
+<label class="engine-control"><span class="sr-only" data-i18n="engine">运行时</span><select id="engine" aria-label="Runtime"><option value="js">MoonBit JS ESM</option><option value="wasm-gc">MoonBit Wasm-GC</option></select></label>
+<div class="top-metric mono"><span id="latency">—</span><span class="muted">ms</span><span class="divider">/</span><span id="size">—</span><span class="muted">KB</span></div>
+<span id="status" class="badge neutral" role="status">INITIALIZING</span>
+<div class="utility"><button id="language" class="icon-button" aria-label="Switch language">EN</button><button id="theme" class="icon-button" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg></button></div>
+</header>
+<main>
+<div class="workspace-heading"><div><div class="eyebrow">POSTGRESQL MIGRATION OBSERVATORY</div><h1 data-i18n="heading">在上线之前，看见锁的代价。</h1></div><div class="project-note"><span class="tiny-square"></span><span data-i18n="local">本地分析 · 无数据库连接 · 双后端同源</span></div></div>
+<div id="boot-error" class="error-strip" hidden></div>
+<div class="workspace">
+<section class="editor-panel" aria-label="SQL migration editor">
+ <div class="panel-heading"><div class="file-name mono"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg>migration.sql</div><button id="reset" class="text-button" data-i18n="reset">重置示例</button></div>
+ <div class="preset-area"><div class="section-label" data-i18n="presets">真实迁移场景</div><div id="presets" class="presets"></div></div>
+ <div class="editor-surface"><div class="gutter" aria-hidden="true"><div id="line-numbers"></div></div><textarea id="sql" spellcheck="false" wrap="off" aria-label="SQL migration source"></textarea></div>
+ <div class="editor-footer"><span class="mono" id="source-meta"></span><span data-i18n="live">输入后自动重算</span></div>
+ <div class="counters"><div><span id="critical-count" class="critical mono">—</span><label data-i18n="critical">阻断风险</label></div><div><span id="warning-count" class="warning mono">—</span><label data-i18n="warning">待留意</label></div><div><span id="statement-count" class="mono">—</span><label data-i18n="statements">条语句</label></div><div><span id="tx-count" class="mono">—</span><label data-i18n="transactions">个事务</label></div></div>
+</section>
+<section class="analysis-panel" aria-label="Migration analysis">
+ <nav class="tabs" aria-label="Analysis views"><button data-tab="queue" class="active" data-i18n="queueTab">锁与队列</button><button data-tab="diagnostics" data-i18n="diagnosticsTab">诊断 / Catalog</button><button data-tab="rewrite" data-i18n="rewriteTab">安全改写</button><button data-tab="evidence" data-i18n="evidenceTab">双后端实证</button></nav>
+ <div class="view active" id="view-queue">
+  <div class="view-title"><div><span class="section-label" data-i18n="cascadeLabel">LOCK QUEUE CASCADE</span><h2 data-i18n="cascadeTitle">一条 DDL，怎样堵住整张表？</h2></div><span id="queue-badge" class="mini-status critical">WAITING</span></div>
+  <div class="simulation-controls"><label><span data-i18n="longQuery">线上慢查询</span><input id="long-query" type="range" min="0" max="30" value="15" aria-label="Long query seconds"><output id="long-value" class="mono">15 s</output></label><label class="policy-label"><input id="force-timeout" type="checkbox"><span data-i18n="forceTimeout">模拟强制 2s 超时</span></label></div>
+  <div id="timeline" class="timeline" aria-live="polite"></div>
+  <div class="queue-caption"><span id="queue-summary"></span><span class="model-label" data-i18n="modelLabel">确定性示意 · 非流量预测</span></div>
+  <div class="matrix-section"><div class="matrix-heading"><div><span class="section-label">POSTGRESQL LOCK COMPATIBILITY</span><h2 data-i18n="matrixTitle">8 × 8 锁冲突矩阵</h2></div><span id="selected-lock" class="mono">AccessExclusive</span></div><div id="matrix" role="table" aria-label="Official PostgreSQL lock conflict matrix"></div><div class="matrix-legend"><span><i class="swatch conflict"></i><span data-i18n="conflict">冲突</span></span><span><i class="swatch compatible"></i><span data-i18n="compatible">兼容</span></span><span class="operation-key mono">AS: SELECT · RX: DML · SUX: AUTOVACUUM</span></div></div>
+ </div>
+ <div class="view scroll-view" id="view-diagnostics"><div class="view-title"><div><span class="section-label">FINDINGS & STATE</span><h2 data-i18n="findingsTitle">每条结论，都有事务证据。</h2></div><span id="finding-total" class="mono muted"></span></div><div id="findings"></div><div class="catalog-heading"><h2>Virtual Catalog</h2><span data-i18n="catalogHint">点击语句查看完整前后状态</span></div><div id="catalog"></div><pre id="catalog-detail" class="catalog-detail" hidden></pre></div>
+ <div class="view scroll-view" id="view-rewrite"><div class="view-title"><div><span class="section-label">EXPAND → VALIDATE → CONTRACT</span><h2 data-i18n="rewriteTitle">把风险拆成可审查的阶段。</h2></div></div><div id="rewrite-status" class="rewrite-status"></div><div class="diff-labels"><span data-i18n="before">原始迁移</span><span data-i18n="after">分阶段计划</span></div><div class="diff"><pre id="before-code"></pre><pre id="after-code"></pre></div><div id="manual-steps"></div><div class="rewrite-actions"><button id="apply-rewrite" class="primary" data-i18n="applyRewrite">应用安全改写并立即重验</button><button id="copy-rewrite" class="secondary" data-i18n="copyPlan">复制计划</button></div><p class="scope-note" data-i18n="rewriteScope">验证数据和应用兼容性后再执行。事务拆分会改变原子性；待审步骤不会被静默执行。</p></div>
+ <div class="view scroll-view" id="view-evidence"><div class="view-title"><div><span class="section-label">ONE SOURCE / TWO RUNTIMES</span><h2 data-i18n="evidenceTitle">让结果一致，而非仅仅相似。</h2></div></div><div class="evidence-intro" data-i18n="evidenceIntro">同一份 MoonBit 源码编译到 JS 与 Wasm-GC。现场比较完整 JSON 的字节与 SHA-256，并分别执行 100 次分析。</div><button id="run-parity" class="primary" data-i18n="runParity">浏览器内实测双后端</button><div id="parity-output" aria-live="polite"></div><div class="section-rule"><h2 data-i18n="benchTitle">构建时实测基准</h2><span id="bench-environment" class="muted"></span></div><div id="benchmark"></div><div class="verification-strip"><strong class="mono">1,000 / 1,000</strong><span data-i18n="fuzzerLabel">固定种子双后端对拍通过</span><strong class="mono">0</strong><span>panic / timeout</span></div><p class="scope-note" data-i18n="baselineScope">40 条标注语料全通过。本机未运行 squawk；不宣称外部准确率或性能领先。静态分析不能证明生产迁移成功。</p></div>
+</section></div>
+<footer class="app-footer"><span><span class="ready-dot"></span><span id="connection-state" data-i18n="offline">OFFLINE READY</span></span><span data-i18n="footerScope">规则发现风险，数据库与应用验证决定上线。</span><span class="mono">PURE MOONBIT · APACHE-2.0</span></footer>
+</main><div id="toast" role="status" hidden></div>
+<script type="application/json" id="boot-data">__BOOT_DATA__</script><script type="module">__APP__</script></body></html>
