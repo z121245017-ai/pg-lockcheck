@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/locks"
+
+import {
+  "local/pg-lockcheck/src/parser",
+}
+
+// Values
+pub fn action_lock(@parser.AlterAction, Int32) -> Int32
+
+pub fn conflict(Int32, Int32) -> Bool
+
+pub fn matrix_json() -> String
+
+pub fn mode(String) -> Int32
+
+pub fn names() -> Array[String]
+
+pub fn queue_json(Int32, Int32, Int32?) -> String
+
+pub fn requests(@parser.Statement, Int32) -> Array[(@parser.Name, Int32)]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

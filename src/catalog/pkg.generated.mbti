@@ -1,0 +1,88 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/catalog"
+
+import {
+  "local/pg-lockcheck/src/parser",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn initial() -> State
+
+pub fn timeout(String) -> Int32?
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Check {
+  table : String
+  name : String
+  column : String?
+  validated : Bool
+  added_tx : Int32
+  kind : @parser.ConstraintKind
+}
+
+#derive(@debug.Debug)
+pub(all) struct Data {
+  mut tables : Array[Table]
+  mut indexes : Array[Index]
+  mut checks : Array[Check]
+  mut session_lock : Int32?
+  mut local_lock : Int32?
+  mut session_statement : Int32?
+  mut local_statement : Int32?
+  mut schema : String
+  mut local_schema : String?
+}
+
+#derive(@debug.Debug)
+pub(all) struct Held {
+  table : String
+  modes : Array[Int32]
+}
+
+#derive(@debug.Debug)
+pub(all) struct Index {
+  key : String
+  table : String
+  columns : Array[String]
+  usable : Bool
+}
+
+#derive(@debug.Debug)
+pub(all) struct State {
+  mut data : Data
+  mut in_tx : Bool
+  mut tx_index : Int32
+  mut created : Array[String]
+  mut held : Array[Held]
+  mut ddl : Array[String]
+  mut dml : Bool
+  // private fields
+}
+pub fn State::apply(Self, @parser.Statement, Int32) -> Array[String]
+pub fn State::column_type(Self, @parser.Name, String) -> @parser.ColumnType?
+pub fn State::held_mode(Self) -> Int32
+pub fn State::index_covers(Self, @parser.Name, Array[String]) -> Bool
+pub fn State::is_new(Self, @parser.Name) -> Bool
+pub fn State::json(Self) -> String
+pub fn State::key(Self, @parser.Name) -> String
+pub fn State::lock_timeout(Self) -> Int32?
+pub fn State::proved_not_null(Self, @parser.Name, String) -> Bool
+pub fn State::same_tx_constraint(Self, @parser.Name, String) -> Bool
+pub fn State::schema(Self) -> String
+pub fn State::statement_timeout(Self) -> Int32?
+pub fn State::table(Self, @parser.Name) -> Table?
+
+#derive(@debug.Debug)
+pub(all) struct Table {
+  key : String
+  columns : Array[@parser.Column]
+  partitioned : Bool
+}
+
+// Type aliases
+
+// Traits
