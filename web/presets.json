@@ -1,0 +1,38 @@
+[
+  {
+    "id": "defaults",
+    "zh": "易失默认值重写",
+    "en": "Volatile default",
+    "sql": "-- now() is STABLE; clock_timestamp() is VOLATILE.\nALTER TABLE public.orders\n  ADD COLUMN observed_at timestamptz DEFAULT clock_timestamp();\n\nALTER TABLE public.orders\n  ADD COLUMN snapshot_at timestamptz DEFAULT now();\n\nALTER TABLE public.orders\n  ADD COLUMN retry_count integer DEFAULT 0;"
+  },
+  {
+    "id": "cascade",
+    "zh": "锁队列雪崩",
+    "en": "Lock queue cascade",
+    "sql": "-- A fast schema change can still queue behind a long SELECT.\n-- No lock_timeout is set in this migration.\n\nALTER TABLE public.orders\n  ADD COLUMN processed_at timestamptz;"
+  },
+  {
+    "id": "concurrent",
+    "zh": "事务内并发索引",
+    "en": "Concurrent index in tx",
+    "sql": "BEGIN;\n\nCREATE INDEX CONCURRENTLY orders_customer_idx\n  ON public.orders (customer_id);\n\nCOMMIT;"
+  },
+  {
+    "id": "validate",
+    "zh": "NOT VALID 陷阱",
+    "en": "NOT VALID trap",
+    "sql": "BEGIN;\nSET LOCAL lock_timeout = '2s';\n\nALTER TABLE public.orders\n  ADD CONSTRAINT orders_total_check\n  CHECK (total >= 0) NOT VALID;\n\nALTER TABLE public.orders\n  VALIDATE CONSTRAINT orders_total_check;\n\nCOMMIT;"
+  },
+  {
+    "id": "newtable",
+    "zh": "新表事务豁免",
+    "en": "New table exemption",
+    "sql": "BEGIN;\n\nCREATE TABLE public.delivery_events (\n  id bigint PRIMARY KEY,\n  order_id bigint\n);\n\nALTER TABLE public.delivery_events\n  ADD COLUMN event_type text NOT NULL;\n\nCREATE INDEX delivery_order_idx\n  ON public.delivery_events (order_id);\n\nCOMMIT;"
+  },
+  {
+    "id": "heavy",
+    "zh": "综合重型迁移",
+    "en": "Heavy migration",
+    "sql": "BEGIN;\n\nALTER TABLE public.orders\n  ADD CONSTRAINT orders_customer_fk\n  FOREIGN KEY (customer_id) REFERENCES public.customers(id);\n\nALTER TABLE public.orders\n  ALTER COLUMN total TYPE numeric(14,2) USING total::numeric;\n\nUPDATE public.orders SET total = 0 WHERE total IS NULL;\n\nCOMMIT;"
+  }
+]
