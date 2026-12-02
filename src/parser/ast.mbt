@@ -44,6 +44,7 @@ pub(all) enum ExprKind {
 pub(all) struct Expr {
   raw : String
   kind : ExprKind
+  non_null : Bool
 }
 
 ///|
@@ -64,6 +65,7 @@ pub(all) struct Constraint {
   columns : Array[String]
   parent : Name?
   not_valid : Bool
+  enforced : Bool
   using_index : Name?
   check_column : String?
   raw : String

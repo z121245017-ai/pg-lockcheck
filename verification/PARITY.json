@@ -1,0 +1,169 @@
+{
+  "cases": 40,
+  "passed": 40,
+  "accuracy_on_labeled_corpus": 1,
+  "external_squawk_executed": false,
+  "scope": "Curated positive/negative rule expectations, not a benchmark of squawk agreement or real PostgreSQL safety.",
+  "rows": [
+    {
+      "name": "PG001 positive",
+      "passed": true
+    },
+    {
+      "name": "PG001 negative",
+      "passed": true
+    },
+    {
+      "name": "PG002 positive",
+      "passed": true
+    },
+    {
+      "name": "PG002 negative",
+      "passed": true
+    },
+    {
+      "name": "PG003 positive",
+      "passed": true
+    },
+    {
+      "name": "PG003 negative",
+      "passed": true
+    },
+    {
+      "name": "PG004 positive",
+      "passed": true
+    },
+    {
+      "name": "PG004 negative",
+      "passed": true
+    },
+    {
+      "name": "PG005 positive",
+      "passed": true
+    },
+    {
+      "name": "PG005 negative",
+      "passed": true
+    },
+    {
+      "name": "PG006 positive",
+      "passed": true
+    },
+    {
+      "name": "PG006 negative",
+      "passed": true
+    },
+    {
+      "name": "PG007 positive",
+      "passed": true
+    },
+    {
+      "name": "PG007 negative",
+      "passed": true
+    },
+    {
+      "name": "PG008 positive",
+      "passed": true
+    },
+    {
+      "name": "PG008 negative",
+      "passed": true
+    },
+    {
+      "name": "PG009 positive",
+      "passed": true
+    },
+    {
+      "name": "PG009 negative",
+      "passed": true
+    },
+    {
+      "name": "PG010 positive",
+      "passed": true
+    },
+    {
+      "name": "PG010 negative",
+      "passed": true
+    },
+    {
+      "name": "PG011 positive",
+      "passed": true
+    },
+    {
+      "name": "PG011 negative",
+      "passed": true
+    },
+    {
+      "name": "PG012 positive",
+      "passed": true
+    },
+    {
+      "name": "PG012 negative",
+      "passed": true
+    },
+    {
+      "name": "PG013 positive",
+      "passed": true
+    },
+    {
+      "name": "PG013 negative",
+      "passed": true
+    },
+    {
+      "name": "PG014 positive",
+      "passed": true
+    },
+    {
+      "name": "PG014 negative",
+      "passed": true
+    },
+    {
+      "name": "PG015 positive",
+      "passed": true
+    },
+    {
+      "name": "PG015 negative",
+      "passed": true
+    },
+    {
+      "name": "PG016 positive",
+      "passed": true
+    },
+    {
+      "name": "PG016 negative",
+      "passed": true
+    },
+    {
+      "name": "PG017 positive",
+      "passed": true
+    },
+    {
+      "name": "PG017 negative",
+      "passed": true
+    },
+    {
+      "name": "PG018 positive",
+      "passed": true
+    },
+    {
+      "name": "PG018 negative",
+      "passed": true
+    },
+    {
+      "name": "PG019 positive",
+      "passed": true
+    },
+    {
+      "name": "PG019 negative",
+      "passed": true
+    },
+    {
+      "name": "PG020 positive",
+      "passed": true
+    },
+    {
+      "name": "PG020 negative",
+      "passed": true
+    }
+  ]
+}

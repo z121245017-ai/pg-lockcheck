@@ -184,3 +184,19 @@ test "manual gate rollback intent" {
   inspect(p.complete, content="false")
   inspect(p.manual_steps.length() > 0, content="true")
 }
+
+///|
+test "audit DROP INDEX preserves IF EXISTS" {
+  inspect(
+    @rewriter.rewrite("DROP INDEX IF EXISTS ix;", 17).sql.contains("IF EXISTS"),
+    content="true",
+  )
+}
+
+///|
+test "audit CASCADE index drop cannot be made concurrent" {
+  inspect(
+    @rewriter.rewrite("DROP INDEX ix CASCADE;", 17).complete,
+    content="false",
+  )
+}

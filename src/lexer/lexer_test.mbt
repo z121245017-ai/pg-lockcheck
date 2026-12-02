@@ -143,3 +143,9 @@ test "UTF16 span after astral character" {
   let r = @lexer.lex("SELECT '😀';\nALTER")
   inspect(r.tokens[3].span.start_offset, content="13")
 }
+
+///|
+test "UTF8 identifiers only fold ASCII" {
+  let r = @lexer.lex("ÄBC")
+  inspect(r.tokens[0].norm, content="Äbc")
+}

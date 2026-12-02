@@ -1,0 +1,103 @@
+{
+  "passed": 18,
+  "checks": [
+    {
+      "engine": "js",
+      "format": "text",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "js",
+      "format": "text",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "js",
+      "format": "json",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "js",
+      "format": "json",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "js",
+      "format": "sarif",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "js",
+      "format": "sarif",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "text",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "text",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "json",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "json",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "sarif",
+      "safe": true,
+      "exit": 0
+    },
+    {
+      "engine": "wasm-gc",
+      "format": "sarif",
+      "safe": false,
+      "exit": 1
+    },
+    {
+      "engine": "js",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "engine": "wasm-gc",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "name": "unknown",
+      "exit": 1
+    },
+    {
+      "name": "bad pg",
+      "exit": 2
+    },
+    {
+      "name": "bad option",
+      "exit": 2
+    },
+    {
+      "name": "missing",
+      "exit": 2
+    }
+  ]
+}

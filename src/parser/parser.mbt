@@ -101,27 +101,27 @@ fn split(
 ) -> Array[Array[@lexer.Token]] raise ParseError {
   let out : Array[Array[@lexer.Token]] = []
   let mut start = 0
-  let mut depth = 0
+  let stack : Array[String] = []
   for i, t in ts {
     if t.kind == @lexer.Symbol {
       if t.text == "(" || t.text == "[" {
-        depth += 1
+        stack.push(t.text)
       } else if t.text == ")" || t.text == "]" {
-        depth -= 1
+        let expected = if t.text == ")" { "(" } else { "[" }
+        if stack.pop() != Some(expected) {
+          raise Invalid("Mismatched closing delimiter")
+        }
       }
     }
-    if depth < 0 {
-      raise Invalid("Unbalanced closing delimiter")
-    }
-    if depth == 0 && t.kind == @lexer.Symbol && t.text == "," {
-      if i == start {
+    if stack.is_empty() && t.kind == @lexer.Symbol && t.text == "," {
+      if start == i {
         raise Invalid("Empty clause")
       }
       out.push(ts[start:i].to_owned())
       start = i + 1
     }
   }
-  if depth != 0 {
+  if !stack.is_empty() {
     raise Invalid("Unclosed delimiter")
   }
   if start < ts.length() {
@@ -171,9 +171,19 @@ pub fn expression(ts : Array[@lexer.Token]) -> Expr {
         kind = Stable
       }
     }
-    if t.kind == @lexer.Word &&
+    if (t.kind == @lexer.Word || t.kind == @lexer.QuotedIdentifier) &&
       ts.get(i + 1).map(x => x.text == "(").unwrap_or(false) {
-      if [
+      let custom = t.kind == @lexer.QuotedIdentifier ||
+        (
+          i > 0 &&
+          ts[i - 1].text == "." &&
+          (i < 2 || ts[i - 2].norm != "pg_catalog")
+        )
+      if custom {
+        if kind != Volatile {
+          kind = Unknown
+        }
+      } else if [
           "clock_timestamp", "random", "gen_random_uuid", "uuid_generate_v4", "nextval",
           "setval",
         ].contains(t.norm) {
@@ -190,19 +200,26 @@ pub fn expression(ts : Array[@lexer.Token]) -> Expr {
       }
     }
   }
-  { raw: render(ts), kind, }
+  { raw: render(ts), kind, non_null: !has(ts, "null") && !ts.is_empty(), }
 }
 
 ///|
 fn parse_type(ts : Array[@lexer.Token]) -> ColumnType {
   let raw = render(ts)
   let first = ts.get(0).map(t => t.norm).unwrap_or("")
+  if ts.any(t => t.text == "[") {
+    return Named(raw)
+  }
   if first == "varchar" || (first == "character" && has(ts, "varying")) {
     let n = ts
       .iter()
       .find_first(t => t.kind == @lexer.Number)
       .map(t => decimal(t.text))
-    Varchar(n)
+    if n.map(v => v <= 0).unwrap_or(false) {
+      Named(raw)
+    } else {
+      Varchar(n)
+    }
   } else if ts.length() == 1 {
     match first {
       "text" => Text
@@ -287,7 +304,13 @@ fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
     using_index = Some(c.name())
   }
   let rest = c.rest()
-  let not_valid = has(rest, "not") && has(rest, "valid")
+  let not_valid = token_pair(rest, "not", "valid")
+  let enforced = !token_pair(rest, "not", "enforced")
+  if (kind == Unique || kind == PrimaryKey || kind == ForeignKey) &&
+    columns.is_empty() &&
+    using_index == None {
+    raise Invalid("Constraint columns or USING INDEX missing")
+  }
   // Constraint suffixes are preserved in raw SQL; only exact not-null checks prove scan avoidance.
   c.pos = c.ts.length()
   {
@@ -296,6 +319,7 @@ fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
     columns,
     parent,
     not_valid,
+    enforced,
     using_index,
     check_column,
     raw: render(c.ts[start:].to_owned()),
@@ -369,7 +393,36 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
       generated = true
       c.pos = ts.length()
     } else {
-      constraints.push(constraint(c, Some(name)))
+      let rest = c.rest()
+      let mut end = rest.length()
+      let mut dep = 0
+      for i, t in rest {
+        if t.text == "(" {
+          dep += 1
+        }
+        if t.text == ")" {
+          dep -= 1
+        }
+        if i > 0 &&
+          dep == 0 &&
+          t.kind == @lexer.Word &&
+          (
+            [
+              "constraint", "primary", "unique", "references", "check", "generated",
+            ].contains(t.norm) ||
+            (t.norm == "default" && rest[i - 1].norm != "set") ||
+            (
+              t.norm == "not" &&
+              rest.get(i + 1).map(x => keyword(x, "null")).unwrap_or(false)
+            )
+          ) {
+          end = i
+          break
+        }
+      }
+      let part = Cursor::{ ts: rest[:end].to_owned(), pos: 0, }
+      constraints.push(constraint(part, Some(name)))
+      c.pos += end
     }
   }
   {
@@ -547,6 +600,9 @@ fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
           ignore(c.ident())
         }
         let parts = split(c.group())
+        if parts.is_empty() {
+          raise Invalid("Index column list is empty")
+        }
         let columns = parts.map(p => p[0].norm)
         let simple = parts.all(p => {
           p.length() == 1 &&
@@ -700,4 +756,20 @@ pub fn concurrent_reindex(sql : String) -> String {
     return sql
   }
   render(ts[:2].to_owned()) + " CONCURRENTLY " + render(ts[2:].to_owned())
+}
+
+///|
+fn token_pair(ts : Array[@lexer.Token], a : String, b : String) -> Bool {
+  let mut found = false
+  for i, t in ts {
+    if keyword(t, a) && ts.get(i + 1).map(x => keyword(x, b)).unwrap_or(false) {
+      found = true
+    }
+  }
+  found
+}
+
+///|
+pub fn has_keyword(sql : String, word : String) -> Bool {
+  has(@lexer.lex(sql).tokens, word)
 }

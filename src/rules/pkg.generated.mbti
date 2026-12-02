@@ -10,6 +10,8 @@ import {
 // Values
 pub fn analyze(String, Int32, Int32) -> Analysis
 
+pub fn fast_default(@parser.Expr?, Int32) -> Bool
+
 pub fn safe_default(@parser.Expr?, Int32) -> Bool
 
 pub fn safe_type(@parser.ColumnType?, @parser.ColumnType, Bool) -> Bool

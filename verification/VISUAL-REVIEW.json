@@ -1,0 +1,63 @@
+{
+  "reviewed_at": "2026-12-03T03:11:28.191169+08:00",
+  "reviewer": "Codex agent; actual PNG image inspection, not human sign-off",
+  "browser_receipt_sha256": "1999ec720f8491653d688f9d559040f86c02d699b0db225db534db58c56e9e64",
+  "dimensions": [
+    "平面视觉",
+    "信息层级",
+    "排版对齐",
+    "交互可读性"
+  ],
+  "p0": 0,
+  "p1": 0,
+  "screenshots": [
+    {
+      "file": "screenshots/1440-light.png",
+      "sha256": "a44f024a3ff2ee42a32307f2a42b1f7c1755bca9bc2489aab010699e4cc1e759",
+      "result": "pass",
+      "notes": "浅色细线与语义色清晰；标题、编辑器、队列、矩阵层级明确；44/56 双栏与页脚对齐；两张签名图完整处于首屏。"
+    },
+    {
+      "file": "screenshots/1440-dark.png",
+      "sha256": "41897b88f0fbe61bd3c070251ae0ab09afeaef6a1cf65f26ecf0b503e334a560",
+      "result": "pass",
+      "notes": "深底/面板区分清楚；报警色与选中行可辨；布局与浅色一致；文本、图例和控件可读。"
+    },
+    {
+      "file": "screenshots/1280-queue.png",
+      "sha256": "9ee824a2e858e9e19534399bf43924671f617aead7646115ff404c5af7b4818a",
+      "result": "pass",
+      "notes": "短视口下采用紧凑队列；图和矩阵标题层级稳定；矩阵底边位于面板内，页脚无重叠；滑块、超时策略和等待时间可见。"
+    },
+    {
+      "file": "screenshots/1280-rewrite.png",
+      "sha256": "e5f7e78936c82bba4f7afea961f0e216cc5fcff6117c5c06ddaddf8448727e4b",
+      "result": "pass",
+      "notes": "前后 SQL 用双栏与浅底分隔；零 Critical 横幅和应用按钮明确；列宽/代码基线一致；说明保留执行前的数据与应用检查条件。"
+    },
+    {
+      "file": "screenshots/1280-catalog.png",
+      "sha256": "d4f10ff420ed8efac2b49cdf7ee565b3af9ddc58c7b80bc25ea8dd341daab6a5",
+      "result": "pass",
+      "notes": "无风险结果与蓝色豁免证明区分清楚；事务表居于结果之后；列对齐、行边界清楚；BEGIN/COMMIT、持锁和豁免证据可读。"
+    },
+    {
+      "file": "screenshots/1280-evidence.png",
+      "sha256": "87fbb038b46f25966dd27e9c855656420482026b0ce43e49176461b05d92cbbe",
+      "result": "pass",
+      "notes": "哈希一致结果与两后端统计明确；现场实测和构建基准分层；两组 SHA 文本完整；超出面板的基准表可在面板内纵向滚动。"
+    },
+    {
+      "file": "screenshots/1280-english.png",
+      "sha256": "e8a1ae7b84e377f32631508125dc1e4c637d9464e98d527c921838f453a2f286",
+      "result": "pass",
+      "notes": "英文按钮和标题无重叠；叙事与中文版一致；首屏矩阵与页脚边界正常；完整英文提示可读。"
+    },
+    {
+      "file": "screenshots/390-mobile.png",
+      "sha256": "1540ad81856eb87e39ad397e52c0ae5464c54d3a9f5646b8c818d3396656b0fb",
+      "result": "pass",
+      "notes": "单列布局，顶部控件折为两行；编辑器/分析台顺序明确；页面无横向溢出，矩阵完整；移动专用 SVG 标签可读，SQL 长行在编辑器内部滚动。"
+    }
+  ]
+}

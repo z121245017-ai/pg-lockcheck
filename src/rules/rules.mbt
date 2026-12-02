@@ -194,8 +194,17 @@ pub fn safe_default(e : @parser.Expr?, pg : Int32) -> Bool {
     Some(v) =>
       pg >= 11 &&
       (v.kind == @parser.Constant || v.kind == @parser.Stable) &&
-      v.raw.to_lower() != "null"
+      v.non_null
     None => false
+  }
+}
+
+///|
+pub fn fast_default(e : @parser.Expr?, pg : Int32) -> Bool {
+  match e {
+    Some(v) =>
+      pg >= 11 && (v.kind == @parser.Constant || v.kind == @parser.Stable)
+    None => true
   }
 }
 
@@ -256,7 +265,7 @@ fn constraints(
         "Unknown pre-existing indexes are not assumed absent",
       )
     }
-  } else if !exempt && c.kind == @parser.Check && !c.not_valid {
+  } else if !exempt && c.kind == @parser.Check && !c.not_valid && c.enforced {
     emit(
       out,
       11,
@@ -465,7 +474,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
               if c.generated ||
                 (
                   c.default_expr != None &&
-                  !safe_default(c.default_expr, pg) &&
+                  !fast_default(c.default_expr, pg) &&
                   c.default_expr
                   .map(e => e.raw.to_lower() != "null")
                   .unwrap_or(false)
@@ -497,8 +506,19 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
                 constraints(out, cst, n, state, a.span, idx, pg, false)
               }
             }
-            @parser.SetNotNull(col) if !exempt =>
-              if pg < 12 || !state.proved_not_null(n, col) {
+            @parser.SetNotNull(col) if !exempt => {
+              let dropping_proof = actions.any(action => {
+                match action.kind {
+                  @parser.DropConstraint(name) =>
+                    state.data.checks.any(c => {
+                      c.table == state.key(n) &&
+                      c.name == name &&
+                      c.column == Some(col)
+                    })
+                  _ => false
+                }
+              })
+              if pg < 12 || !state.proved_not_null(n, col) || dropping_proof {
                 emit(
                   out,
                   8,
@@ -510,6 +530,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
                   "PG12+ skips scan only with an already validated proof",
                 )
               }
+            }
             @parser.SetType(col, typ, _, using_expr) if !exempt => {
               let safe = safe_type(state.column_type(n, col), typ, using_expr)
               emit(

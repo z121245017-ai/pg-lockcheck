@@ -20,6 +20,7 @@ pub(all) struct Check {
   name : String
   column : String?
   validated : Bool
+  enforced : Bool
   added_tx : Int32
   kind : @parser.ConstraintKind
 }
@@ -49,6 +50,7 @@ pub(all) struct Index {
   table : String
   columns : Array[String]
   usable : Bool
+  owner : String?
 }
 
 #derive(@debug.Debug)

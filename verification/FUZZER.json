@@ -1,0 +1,22 @@
+{
+  "seeds": 1000,
+  "byte_equal_inputs": 1000,
+  "api_comparisons": 3000,
+  "panics": 0,
+  "timeouts": 0,
+  "max_seed_ms": 4.991250000000036,
+  "digest": "c69ce2f26d21a822fb7d5856c4e8f41902ee36a392812b2b2202bd9007169a91",
+  "corpus_cases_used": 40,
+  "mutation_counts": [
+    104,
+    100,
+    104,
+    100,
+    104,
+    100,
+    94,
+    101,
+    96,
+    97
+  ]
+}

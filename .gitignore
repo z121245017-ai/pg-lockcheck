@@ -5,3 +5,10 @@ node_modules/
 .DS_Store
 verification/install.log
 verification/stages/*.log
+!verification/stages/0*.log
+verification/COMMITS.txt
+verification/FINAL-STATE.json
+verification/*install.log
+verification/browser-run.log
+verification/format.log
+verification/AUDIT-CHECK.log

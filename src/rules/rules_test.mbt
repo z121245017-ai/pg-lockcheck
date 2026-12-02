@@ -578,3 +578,165 @@ test "unknown statement is never SAFE" {
   let a = @rules.analyze("SELECT 1", 17, 15)
   inspect(a.complete, content="false")
 }
+
+///|
+test "audit quoted function is unknown not constant" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a int DEFAULT \"opaque\"();", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG006" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit qualified custom now is not builtin" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a timestamp DEFAULT app.now();", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG006" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit cast NULL cannot backfill NOT NULL" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a int NOT NULL DEFAULT NULL::int;", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG007" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit varchar array is not scalar text widening" {
+  let a = @rules.analyze(
+    "CREATE TABLE t(a varchar(50)[]);ALTER TABLE t ALTER a TYPE text;", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG009" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit proof dropped in same ALTER cannot skip scan" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD CONSTRAINT nn CHECK(a IS NOT NULL) NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT nn;ALTER TABLE t ALTER a SET NOT NULL, DROP CONSTRAINT nn;",
+    17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG008" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit unenforced CHECK is not a proof" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD CONSTRAINT nn CHECK(a IS NOT NULL) NOT ENFORCED;ALTER TABLE t ALTER a SET NOT NULL;",
+    18, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG008" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit dropping column removes dependent index evidence" {
+  let a = @rules.analyze(
+    "CREATE INDEX CONCURRENTLY ix ON t(a);ALTER TABLE t DROP a;ALTER TABLE t ADD a int;ALTER TABLE t ADD FOREIGN KEY(a) REFERENCES p(id) NOT VALID;",
+    17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG013" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit dropping attached unique removes owned index evidence" {
+  let a = @rules.analyze(
+    "CREATE UNIQUE INDEX CONCURRENTLY ix ON t(a);ALTER TABLE t ADD CONSTRAINT uq UNIQUE USING INDEX ix;ALTER TABLE t DROP CONSTRAINT uq;ALTER TABLE t ADD FOREIGN KEY(a) REFERENCES p(id) NOT VALID;",
+    17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG013" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit inline reference followed by NOT NULL" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a int REFERENCES p(id) NOT NULL;", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG007" && d.severity != @rules.Info),
+    content="true",
+  )
+}
+
+///|
+test "audit empty index columns" {
+  inspect(
+    @rules.analyze("CREATE INDEX ix ON t();", 17, 15).complete,
+    content="false",
+  )
+}
+
+///|
+test "audit mismatched delimiters" {
+  inspect(
+    @rules.analyze("ALTER TABLE t ADD a numeric(12,2];", 17, 15).complete,
+    content="false",
+  )
+}
+
+///|
+test "audit control cast NULL is still fast metadata" {
+  let a = @rules.analyze("ALTER TABLE t ADD a int DEFAULT NULL::int;", 17, 15)
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG006" && d.severity != @rules.Info),
+    content="false",
+  )
+}
+
+///|
+test "audit control literal NULL spelling is nonnull" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a text NOT NULL DEFAULT 'NULL';", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG007" && d.severity != @rules.Info),
+    content="false",
+  )
+}
+
+///|
+test "audit control pg_catalog now is stable" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD a timestamp DEFAULT pg_catalog.now();", 17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG006" && d.severity != @rules.Info),
+    content="false",
+  )
+}
+
+///|
+test "audit control enforced check remains proof" {
+  let a = @rules.analyze(
+    "ALTER TABLE t ADD CONSTRAINT nn CHECK(a IS NOT NULL);ALTER TABLE t ALTER a SET NOT NULL;",
+    17, 15,
+  )
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG008" && d.severity != @rules.Info),
+    content="false",
+  )
+}

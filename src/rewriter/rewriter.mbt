@@ -150,12 +150,25 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
         }
       }
       @parser.DropIndex(ns, _) =>
-        for n in ns {
-          phase(
-            out,
-            "Phase 2 (Validate / Concurrent Index)",
-            "DROP INDEX CONCURRENTLY " + n.sql(),
+        if @parser.has_keyword(st.raw, "cascade") {
+          manual.push(
+            "DROP INDEX CONCURRENTLY cannot preserve CASCADE; inspect dependencies before choosing contract.",
           )
+          deferred.push(st.raw + ";")
+        } else {
+          for n in ns {
+            phase(
+              out,
+              "Phase 2 (Validate / Concurrent Index)",
+              "DROP INDEX CONCURRENTLY " +
+              (if @parser.has_keyword(st.raw, "if") {
+                "IF EXISTS "
+              } else {
+                ""
+              }) +
+              n.sql(),
+            )
+          }
         }
       @parser.AlterTable(n, actions) => {
         let table = "ALTER TABLE " + n.sql()
@@ -244,9 +257,9 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
             @parser.AddColumn(c) if c.generated ||
               (
                 c.default_expr != None &&
-                !@rules.safe_default(c.default_expr, pg)
+                !@rules.fast_default(c.default_expr, pg)
               ) ||
-              (c.not_null && c.default_expr == None) =>
+              (c.not_null && !@rules.safe_default(c.default_expr, pg)) =>
               if c.generated || !c.constraints.is_empty() {
                 manual.push(
                   "Generated/inline-constrained column requires a reviewed schema and backfill plan.",

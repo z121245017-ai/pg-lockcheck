@@ -1,0 +1,4 @@
+ad7dea5b072c170a2e51561b0e90ba4b46751b23b8d3bdb79de94bc1ab4b2546  dist/core/pg-lockcheck.mjs
+6fe11da57acca7649c9d0a53955ee4db733b17414439b1b5552dc130828d4237  dist/core/pg-lockcheck.wasm
+e8df5eaab03e61a412456098e67210c19ee3ca84b2121f48988014a113dd5507  dist/pg-lockcheck-workbench-offline.html
+e8df5eaab03e61a412456098e67210c19ee3ca84b2121f48988014a113dd5507  web/dist/index.html

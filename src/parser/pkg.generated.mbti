@@ -13,6 +13,8 @@ pub fn decimal(String) -> Int32
 
 pub fn expression(Array[@lexer.Token]) -> Expr
 
+pub fn has_keyword(String, String) -> Bool
+
 pub fn parse(String) -> Parsed
 
 pub fn render(Array[@lexer.Token]) -> String
@@ -76,6 +78,7 @@ pub(all) struct Constraint {
   columns : Array[String]
   parent : Name?
   not_valid : Bool
+  enforced : Bool
   using_index : Name?
   check_column : String?
   raw : String
@@ -94,6 +97,7 @@ pub(all) enum ConstraintKind {
 pub(all) struct Expr {
   raw : String
   kind : ExprKind
+  non_null : Bool
 }
 
 #derive(Eq, @debug.Debug)

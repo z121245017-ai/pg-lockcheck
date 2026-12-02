@@ -13,6 +13,7 @@ pub(all) struct Index {
   table : String
   columns : Array[String]
   usable : Bool
+  owner : String?
 }
 
 ///|
@@ -22,6 +23,7 @@ pub(all) struct Check {
   name : String
   column : String?
   validated : Bool
+  enforced : Bool
   added_tx : Int32
   kind : @parser.ConstraintKind
 }
@@ -306,7 +308,8 @@ fn State::add_constraint(
     table: k,
     name: c.name,
     column: c.check_column,
-    validated: !c.not_valid,
+    validated: !c.not_valid && c.enforced,
+    enforced: c.enforced,
     added_tx: if s.in_tx {
       s.tx_index
     } else {
@@ -321,6 +324,15 @@ fn State::add_constraint(
         table: k,
         columns: c.columns,
         usable: true,
+        owner: Some(c.name),
+      })
+    } else if c.using_index is Some(ix) {
+      s.data.indexes = s.data.indexes.map(i => {
+        if i.key == s.key(ix) {
+          { ..i, owner: Some(c.name), }
+        } else {
+          i
+        }
       })
     }
   }
@@ -475,6 +487,7 @@ pub fn State::apply(
         table: s.key(i.table),
         columns: i.columns,
         usable: i.simple && !i.partial,
+        owner: None,
       })
     @parser.DropIndex(ns, _) =>
       for n in ns {
@@ -496,15 +509,19 @@ pub fn State::apply(
           @parser.ValidateConstraint(name) =>
             s.data.checks = s.data.checks.map(c => {
               if c.table == k && c.name == name {
-                { ..c, validated: true, }
+                { ..c, validated: c.enforced, }
               } else {
                 c
               }
             })
-          @parser.DropConstraint(name) =>
+          @parser.DropConstraint(name) => {
             s.data.checks = s.data.checks.filter(c => {
               !(c.table == k && c.name == name)
             })
+            s.data.indexes = s.data.indexes.filter(i => {
+              !(i.table == k && i.owner == Some(name))
+            })
+          }
           @parser.AddColumn(col) => {
             s.data.tables = s.data.tables.map(t => {
               if t.key == k {
@@ -518,6 +535,9 @@ pub fn State::apply(
             }
           }
           @parser.DropColumn(col) => {
+            s.data.indexes = s.data.indexes.filter(i => {
+              !(i.table == k && i.columns.contains(col))
+            })
             s.data.tables = s.data.tables.map(t => {
               if t.key == k {
                 { ..t, columns: t.columns.filter(c => c.name != col), }

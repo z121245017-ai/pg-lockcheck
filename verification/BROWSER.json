@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "browser": "159.0.8154.6",
+  "offline": true,
+  "external_requests": 0,
+  "console_errors": 0,
+  "pageerrors": 0,
+  "checks": [
+    "embedded licenses open and close offline",
+    "1440-light",
+    "1440-dark",
+    "runtime switch and simulation sliders",
+    "1280-queue",
+    "desktop matrix stays inside panel and viewport",
+    "1280-rewrite",
+    "apply rewrite reruns real engine",
+    "1280-catalog",
+    "catalog and source selection",
+    "incomplete rewrite never applies as SAFE",
+    "1280-evidence",
+    "1280-english",
+    "all six presets reanalyzed with honest completeness gates",
+    "390-mobile",
+    "mobile all views no horizontal overflow"
+  ],
+  "parity": {
+    "equal": true,
+    "results": [
+      {
+        "name": "js",
+        "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
+        "p50_ms": 0.019999998807907104,
+        "p95_ms": 0.034999996423721313,
+        "samples": 100,
+        "calls_per_sample": 20,
+        "statistic": "per-call mean in each batch"
+      },
+      {
+        "name": "wasm-gc",
+        "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
+        "p50_ms": 0.030000001192092896,
+        "p95_ms": 0.0449999988079071,
+        "samples": 100,
+        "calls_per_sample": 20,
+        "statistic": "per-call mean in each batch"
+      }
+    ]
+  }
+}

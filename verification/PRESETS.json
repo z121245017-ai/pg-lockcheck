@@ -1,0 +1,50 @@
+[
+  {
+    "id": "defaults",
+    "before": 4,
+    "active_sql_critical_after": 0,
+    "plan_complete": false,
+    "manual_steps": 1,
+    "status": "REVIEW REQUIRED"
+  },
+  {
+    "id": "cascade",
+    "before": 1,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "SAFE"
+  },
+  {
+    "id": "concurrent",
+    "before": 1,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "SAFE"
+  },
+  {
+    "id": "validate",
+    "before": 1,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "SAFE"
+  },
+  {
+    "id": "newtable",
+    "before": 0,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "SAFE"
+  },
+  {
+    "id": "heavy",
+    "before": 8,
+    "active_sql_critical_after": 0,
+    "plan_complete": false,
+    "manual_steps": 2,
+    "status": "REVIEW REQUIRED"
+  }
+]

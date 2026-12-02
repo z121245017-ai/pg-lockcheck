@@ -206,7 +206,7 @@ pub fn lex(sql : String) -> Lexed {
     if emit {
       let text = @common.slice(sql, start, i)
       let norm = if kind == Word {
-        text.to_lower()
+        ascii_lower(text)
       } else if kind == QuotedIdentifier {
         @common.slice(text, 1, (text.length() - 1).max(1)).replace_all(
           old="\"\"",
@@ -219,4 +219,20 @@ pub fn lex(sql : String) -> Lexed {
     }
   }
   { tokens, diagnostics, }
+}
+
+///|
+fn ascii_lower(s : String) -> String {
+  let out = StringBuilder()
+  for ch in s.iter() {
+    let n = ch.to_int()
+    if n >= 65 && n <= 90 {
+      out.write_string(
+        @common.slice("abcdefghijklmnopqrstuvwxyz", n - 65, n - 64),
+      )
+    } else {
+      out.write_char(ch)
+    }
+  }
+  out.to_string()
 }

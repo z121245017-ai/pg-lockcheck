@@ -17,6 +17,7 @@
     "bench": "node harness/bench/run.mjs"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "prettier": "3.10.1"
   }
 }
