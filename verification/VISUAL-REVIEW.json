@@ -1,7 +1,8 @@
 {
-  "reviewed_at": "2026-12-03T03:11:28.191169+08:00",
-  "reviewer": "Codex agent; actual PNG image inspection, not human sign-off",
-  "browser_receipt_sha256": "1999ec720f8491653d688f9d559040f86c02d699b0db225db534db58c56e9e64",
+  "reviewed_at": "2026-12-03T03:39:33.313970+08:00",
+  "reviewer": "Codex screenshot inspection; not independent human sign-off",
+  "browser_receipt_sha256": "ede5285e44ca9367c21df7c4e229708cc09f3119e387ccad2cead60c486c2eb6",
+  "workbench_sha256": "3bec0914b2a86a100cf6299ccdc8f6dd4ee84444c0f8c529891b05ed86881924",
   "dimensions": [
     "平面视觉",
     "信息层级",
@@ -13,51 +14,87 @@
   "screenshots": [
     {
       "file": "screenshots/1440-light.png",
-      "sha256": "a44f024a3ff2ee42a32307f2a42b1f7c1755bca9bc2489aab010699e4cc1e759",
+      "sha256": "318bb63ca7dd8cfff91b087ad5eaa8d08c2781114b71c813e6dc1ab39f155816",
       "result": "pass",
-      "notes": "浅色细线与语义色清晰；标题、编辑器、队列、矩阵层级明确；44/56 双栏与页脚对齐；两张签名图完整处于首屏。"
+      "notes": "浅色语义色和细线清楚；双栏层级与对齐稳定；队列结束文字位于蓝线下方独立区域，矩阵完整显示。"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "41897b88f0fbe61bd3c070251ae0ab09afeaef6a1cf65f26ecf0b503e334a560",
+      "sha256": "da16a21833aef4c217f8ca53c474f4f61be31873c031b98dfd510804a4df6e3b",
       "result": "pass",
-      "notes": "深底/面板区分清楚；报警色与选中行可辨；布局与浅色一致；文本、图例和控件可读。"
+      "notes": "深色面板、文字和告警色可辨；队列标注与蓝线分离；与浅色保持相同信息层级和布局。"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "9ee824a2e858e9e19534399bf43924671f617aead7646115ff404c5af7b4818a",
+      "sha256": "0558977fe5b942003e64562f4f0b11aaa3a910e28c86a23f68934f44859921cf",
       "result": "pass",
-      "notes": "短视口下采用紧凑队列；图和矩阵标题层级稳定；矩阵底边位于面板内，页脚无重叠；滑块、超时策略和等待时间可见。"
+      "notes": "显式紧凑坐标保留 Long SELECT (AS) / Migration (AX)；等待结束标签不再被蓝线穿过；首屏矩阵与页脚无重叠。"
+    },
+    {
+      "file": "screenshots/1280-timeout.png",
+      "sha256": "81354aed0256fd62daa24c92b954ee6fff179d6be83a2eaea5fe5c567c342cea",
+      "result": "pass",
+      "notes": "3.0s 超时退出标签向右展开；未越过 0s 轴或撞击泳道名；短暂等待的文字说明可见。"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "e5f7e78936c82bba4f7afea961f0e216cc5fcff6117c5c06ddaddf8448727e4b",
+      "sha256": "659d2b9f7d6fdd0d5fc88a0a723776167a5ff8eb64e87814dca35065e1de0bbb",
       "result": "pass",
-      "notes": "前后 SQL 用双栏与浅底分隔；零 Critical 横幅和应用按钮明确；列宽/代码基线一致；说明保留执行前的数据与应用检查条件。"
+      "notes": "原始与改写 SQL 双栏对齐；自动阶段状态、应用按钮和执行边界可读；维持既有改写语义。"
     },
     {
       "file": "screenshots/1280-catalog.png",
-      "sha256": "d4f10ff420ed8efac2b49cdf7ee565b3af9ddc58c7b80bc25ea8dd341daab6a5",
+      "sha256": "fbf25036349425ccdc0d7932cac9a6238da0f59a2bb9671e9df425498179df09",
       "result": "pass",
-      "notes": "无风险结果与蓝色豁免证明区分清楚；事务表居于结果之后；列对齐、行边界清楚；BEGIN/COMMIT、持锁和豁免证据可读。"
+      "notes": "中文表头和 0 条发现完整；事务 #1 · IN/OUT 单行；无超时仅为 —；SAFE 两个零计数使用中性色。"
+    },
+    {
+      "file": "screenshots/1280-findings.png",
+      "sha256": "1e3a61dc88e602770fdd403a99531bdbd37319b049d77f9700e783aab1476c15",
+      "result": "pass",
+      "notes": "真实 PG001 / PG002 卡片显示规则、行号和读写阻塞；无上一预设的 Catalog 详情残留；顶栏真实低精度计时显示 < 0.05 ms。"
+    },
+    {
+      "file": "screenshots/1280-heavy-rewrite.png",
+      "sha256": "84e0675ed2b4379771e1280c3854406282a11492fc08a05d36905cba53e28b29",
+      "result": "pass",
+      "notes": "面板滚动至审核区域，人工步骤、待审 SQL 和禁用应用按钮同时可见；源 SQL 仍为 heavy 原始脚本，灰色按钮状态明确。"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "87fbb038b46f25966dd27e9c855656420482026b0ce43e49176461b05d92cbbe",
+      "sha256": "74c4dd43f30d562405c1b5b2a993587a9a69f7176b758bae62ad9b6f7f1a78c3",
       "result": "pass",
-      "notes": "哈希一致结果与两后端统计明确；现场实测和构建基准分层；两组 SHA 文本完整；超出面板的基准表可在面板内纵向滚动。"
+      "notes": "SHA-256 一致与两后端统计分层清楚；基准区域保持内部纵向滚动；双语切换后结果文字同步刷新已由 E2E 断言。"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "e8a1ae7b84e377f32631508125dc1e4c637d9464e98d527c921838f453a2f286",
+      "sha256": "4ac5ed91bb66cf48bb3d3bb11c56646e19dd0c869229a7c27239450a17e051b8",
       "result": "pass",
-      "notes": "英文按钮和标题无重叠；叙事与中文版一致；首屏矩阵与页脚边界正常；完整英文提示可读。"
+      "notes": "5 lines 复数正确；英文控件和说明无重叠；紧凑泳道保留锁模式提示，首屏矩阵完整。"
     },
     {
       "file": "screenshots/390-mobile.png",
-      "sha256": "1540ad81856eb87e39ad397e52c0ae5464c54d3a9f5646b8c818d3396656b0fb",
+      "sha256": "500f72801288403ea715b546d286942729cc7507b1870329ae4dc398734d6d7e",
       "result": "pass",
-      "notes": "单列布局，顶部控件折为两行；编辑器/分析台顺序明确；页面无横向溢出，矩阵完整；移动专用 SVG 标签可读，SQL 长行在编辑器内部滚动。"
+      "notes": "移动 SVG 留足泳道/0s 轴间距；字幕可读；矩阵长行标签不溢出，页面无水平溢出。"
+    },
+    {
+      "file": "screenshots/390-timeout.png",
+      "sha256": "67d00a9d4475ad67fa0b67ef682cbea7b3457236faf0e9c2b3bb0addf0091368",
+      "result": "pass",
+      "notes": "超时标注向右展开，和泳道标签、蓝线均分离；等待时长说明完整。"
+    },
+    {
+      "file": "screenshots/320-mobile.png",
+      "sha256": "2a44444f49ee601eacc5bca31d0813afbb7fd0c6f11b174508702ef94d870364",
+      "result": "pass",
+      "notes": "运行时名称完整，窄屏控件分行；SVG 按容器宽度绘制，文字保持可读；矩阵标签、8 列格子及图例完整。"
+    },
+    {
+      "file": "screenshots/320-timeout.png",
+      "sha256": "05ec529ff0ac4d6e8fb5a0828a55cd56c2b2f7abb79467b2fd9ff659a20c5033",
+      "result": "pass",
+      "notes": "窄屏超时标注、坐标刻度与泳道分开；完整矩阵保持可见；无页面横向溢出。"
     }
   ]
 }

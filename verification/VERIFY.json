@@ -1,6 +1,7 @@
 {
-  "completed": "2026-12-02T19:10:09.266Z",
-  "elapsed_ms": 9469,
+  "completed": "2026-12-02T19:37:39.451Z",
+  "elapsed_ms": 9330,
   "passed": true,
-  "browser_included": true
+  "browser_included": true,
+  "public_hygiene_included": true
 }

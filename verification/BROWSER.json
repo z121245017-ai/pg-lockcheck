@@ -11,17 +11,25 @@
     "1440-dark",
     "runtime switch and simulation sliders",
     "1280-queue",
+    "1280-timeout",
     "desktop matrix stays inside panel and viewport",
     "1280-rewrite",
     "apply rewrite reruns real engine",
     "1280-catalog",
-    "catalog and source selection",
+    "catalog localization, single-line values, safe KPI colors and source selection",
+    "1280-findings",
+    "1280-heavy-rewrite",
     "incomplete rewrite never applies as SAFE",
     "1280-evidence",
     "1280-english",
+    "latency resolution floor, line plurals and existing parity localization",
     "all six presets reanalyzed with honest completeness gates",
     "390-mobile",
-    "mobile all views no horizontal overflow"
+    "390-timeout",
+    "390 mobile all views in both languages: no horizontal overflow",
+    "320-mobile",
+    "320-timeout",
+    "320 mobile all views in both languages: no horizontal overflow"
   ],
   "parity": {
     "equal": true,
@@ -29,8 +37,8 @@
       {
         "name": "js",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.019999998807907104,
-        "p95_ms": 0.034999996423721313,
+        "p50_ms": 0.01499999761581421,
+        "p95_ms": 0.030000001192092896,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
@@ -38,12 +46,193 @@
       {
         "name": "wasm-gc",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.030000001192092896,
+        "p50_ms": 0.034999996423721313,
         "p95_ms": 0.0449999988079071,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
       }
     ]
-  }
+  },
+  "geometry": [
+    {
+      "label": "1440 default",
+      "layout": "normal",
+      "left": 132,
+      "vertical_gap": 18.47368621826172,
+      "release_left": 582.2500610351562,
+      "release_right": 666.0000610351562,
+      "canvas": 690,
+      "lane_gap": 32.65789031982422,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "1440 2s timeout",
+      "layout": "normal",
+      "left": 132,
+      "vertical_gap": 18.47368621826172,
+      "release_left": 245.6000213623047,
+      "release_right": 322.7217330932617,
+      "canvas": 690,
+      "lane_gap": 32.65789031982422,
+      "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "1280 default",
+      "layout": "compact-desktop",
+      "left": 132,
+      "vertical_gap": 19.307693481445312,
+      "release_left": 582.2860107421875,
+      "release_right": 665.9999542236328,
+      "canvas": 690,
+      "lane_gap": 26.07451629638672,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "1280 2s timeout",
+      "layout": "compact-desktop",
+      "left": 132,
+      "vertical_gap": 19.307693481445312,
+      "release_left": 245.6000213623047,
+      "release_right": 322.68414306640625,
+      "canvas": 690,
+      "lane_gap": 26.07451629638672,
+      "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "390 default",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 232.25,
+      "release_right": 316,
+      "canvas": 340,
+      "lane_gap": 26.203125,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "390 2s timeout",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 159.60000610351562,
+      "release_right": 236.72500610351562,
+      "canvas": 340,
+      "lane_gap": 26.203125,
+      "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "390 English",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 210.03125,
+      "release_right": 316,
+      "canvas": 340,
+      "lane_gap": 25.90625,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "320 default",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 20,
+      "release_left": 169.875,
+      "release_right": 246,
+      "canvas": 270,
+      "lane_gap": 26.203125,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "320 2s timeout",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 20,
+      "release_left": 145.60000610351562,
+      "release_right": 215.70938110351562,
+      "canvas": 270,
+      "lane_gap": 26.203125,
+      "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "320 English",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 20,
+      "release_left": 149.671875,
+      "release_right": 246,
+      "canvas": 270,
+      "lane_gap": 26.203125,
+      "anchor": "end",
+      "hatch_height": 6
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "screenshots/1440-light.png",
+      "sha256": "318bb63ca7dd8cfff91b087ad5eaa8d08c2781114b71c813e6dc1ab39f155816"
+    },
+    {
+      "file": "screenshots/1440-dark.png",
+      "sha256": "da16a21833aef4c217f8ca53c474f4f61be31873c031b98dfd510804a4df6e3b"
+    },
+    {
+      "file": "screenshots/1280-queue.png",
+      "sha256": "0558977fe5b942003e64562f4f0b11aaa3a910e28c86a23f68934f44859921cf"
+    },
+    {
+      "file": "screenshots/1280-timeout.png",
+      "sha256": "81354aed0256fd62daa24c92b954ee6fff179d6be83a2eaea5fe5c567c342cea"
+    },
+    {
+      "file": "screenshots/1280-rewrite.png",
+      "sha256": "659d2b9f7d6fdd0d5fc88a0a723776167a5ff8eb64e87814dca35065e1de0bbb"
+    },
+    {
+      "file": "screenshots/1280-catalog.png",
+      "sha256": "fbf25036349425ccdc0d7932cac9a6238da0f59a2bb9671e9df425498179df09"
+    },
+    {
+      "file": "screenshots/1280-findings.png",
+      "sha256": "1e3a61dc88e602770fdd403a99531bdbd37319b049d77f9700e783aab1476c15"
+    },
+    {
+      "file": "screenshots/1280-heavy-rewrite.png",
+      "sha256": "84e0675ed2b4379771e1280c3854406282a11492fc08a05d36905cba53e28b29"
+    },
+    {
+      "file": "screenshots/1280-evidence.png",
+      "sha256": "74c4dd43f30d562405c1b5b2a993587a9a69f7176b758bae62ad9b6f7f1a78c3"
+    },
+    {
+      "file": "screenshots/1280-english.png",
+      "sha256": "4ac5ed91bb66cf48bb3d3bb11c56646e19dd0c869229a7c27239450a17e051b8"
+    },
+    {
+      "file": "screenshots/390-mobile.png",
+      "sha256": "500f72801288403ea715b546d286942729cc7507b1870329ae4dc398734d6d7e"
+    },
+    {
+      "file": "screenshots/390-timeout.png",
+      "sha256": "67d00a9d4475ad67fa0b67ef682cbea7b3457236faf0e9c2b3bb0addf0091368"
+    },
+    {
+      "file": "screenshots/320-mobile.png",
+      "sha256": "2a44444f49ee601eacc5bca31d0813afbb7fd0c6f11b174508702ef94d870364"
+    },
+    {
+      "file": "screenshots/320-timeout.png",
+      "sha256": "05ec529ff0ac4d6e8fb5a0828a55cd56c2b2f7abb79467b2fd9ff659a20c5033"
+    }
+  ],
+  "workbench_sha256": "3bec0914b2a86a100cf6299ccdc8f6dd4ee84444c0f8c529891b05ed86881924"
 }

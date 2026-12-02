@@ -38,6 +38,13 @@ const messages = {
     compatible: "兼容",
     findingsTitle: "每条结论，都有事务证据。",
     catalogHint: "点击语句查看完整前后状态",
+    catalogLine: "行号",
+    catalogStatement: "语句",
+    catalogTx: "事务",
+    catalogTimeout: "锁超时",
+    catalogLocks: "累计持锁 / 豁免",
+    findingCount: (n) => `${n} 条发现`,
+    sourceLines: (n) => `${n} 行`,
     rewriteTitle: "把风险拆成可审查的阶段。",
     before: "原始迁移",
     after: "分阶段计划",
@@ -108,6 +115,13 @@ const messages = {
     compatible: "Compatible",
     findingsTitle: "Every finding has a transaction trail.",
     catalogHint: "Select a statement to inspect its state",
+    catalogLine: "Line",
+    catalogStatement: "Statement",
+    catalogTx: "Transaction",
+    catalogTimeout: "Lock timeout",
+    catalogLocks: "Held locks / exemption",
+    findingCount: (n) => `${n} ${n === 1 ? "finding" : "findings"}`,
+    sourceLines: (n) => `${n} ${n === 1 ? "line" : "lines"}`,
     rewriteTitle: "Turn risks into reviewable phases.",
     before: "Original migration",
     after: "Phased plan",
@@ -151,7 +165,7 @@ const messages = {
     released: "wait ended",
     noQueue: "No queue in this model",
     queueWait: "Longest following wait",
-    protected: "2s caps the wait; brief queueing still occurs",
+    protected: "2s caps the wait; short queueing still occurs",
     unprotected: "A waiting heavy lock can block new requests",
     notes: "Coverage & state notes",
     activeOnly: "Executable preparatory phases",
@@ -186,6 +200,7 @@ function translate() {
     node.textContent = t(node.dataset.i18n);
   $("language").textContent = ui.lang === "zh" ? "EN" : "中";
   renderPresets();
+  renderParity();
   if (ui.analysis) {
     renderAnalysis();
     renderBenchmark();
@@ -225,7 +240,9 @@ function analyze() {
     const elapsed = performance.now() - start;
     ui.analysis = JSON.parse(raw);
     ui.plan = null;
-    $("latency").textContent = elapsed.toFixed(2);
+    $("catalog-detail").hidden = true;
+    $("catalog-detail").textContent = "";
+    $("latency").textContent = elapsed < 0.05 ? "< 0.05" : elapsed.toFixed(2);
     $("size").textContent = (
       boot.benchmark.sizes[ui.engine].raw_bytes / 1000
     ).toFixed(1);
@@ -250,11 +267,15 @@ function renderAnalysis() {
         : "ok");
   $("critical-count").textContent = a.critical_count;
   $("warning-count").textContent = a.warning_count;
+  $("critical-count").classList.toggle("critical", a.critical_count > 0);
+  $("warning-count").classList.toggle("warning", a.warning_count > 0);
   $("statement-count").textContent = a.statement_count;
   $("tx-count").textContent = a.final_catalog.tx_index;
   $("source-meta").textContent =
-    `SQL · ${$("sql").value.split("\n").length} ${t("line")} · UTF-16`;
-  $("finding-total").textContent = `${a.diagnostics.length} findings`;
+    `SQL · ${messages[ui.lang].sourceLines($("sql").value.split("\n").length)} · UTF-16`;
+  $("finding-total").textContent = messages[ui.lang].findingCount(
+    a.diagnostics.length,
+  );
   renderGutter();
   renderQueue();
   renderMatrix();
@@ -302,44 +323,96 @@ function renderQueue() {
   const events = q.events;
   const hasQueue = q.max_following_wait_ms > 0;
   const end = Math.max(5000, sec * 1000, 3000);
-  const compact = matchMedia("(max-width:760px)").matches;
-  const canvas = compact ? 360 : 690;
-  const left = compact ? 100 : 132;
-  const extent = canvas - left - 20;
-  const x = (ms) => left + (Math.max(0, ms) / end) * extent;
+  const mobile = matchMedia("(max-width:760px)").matches;
+  const compactDesktop = !mobile && innerHeight <= 850;
+  // Each layout keeps text, bars, and hatch geometry independent.
+  const geometry = mobile
+    ? {
+        mode: "mobile",
+        canvas: Math.min(
+          360,
+          document.querySelector(".analysis-panel").clientWidth - 24,
+        ),
+        height: 200,
+        left: 112,
+        blueY: 12,
+        blueHeight: 18,
+        labelY: 59,
+        migrationY: 69,
+        migrationHeight: 18,
+        followersY: 104,
+        followerStep: 7,
+        followerHeight: 4,
+        axisBottom: 181,
+        tickY: 196,
+      }
+    : compactDesktop
+      ? {
+          mode: "compact-desktop",
+          canvas: 690,
+          height: 140,
+          left: 132,
+          blueY: 8,
+          blueHeight: 12,
+          labelY: 49,
+          migrationY: 58,
+          migrationHeight: 12,
+          followersY: 82,
+          followerStep: 4,
+          followerHeight: 3,
+          axisBottom: 120,
+          tickY: 137,
+        }
+      : {
+          mode: "normal",
+          canvas: 690,
+          height: 200,
+          left: 132,
+          blueY: 12,
+          blueHeight: 18,
+          labelY: 59,
+          migrationY: 69,
+          migrationHeight: 18,
+          followersY: 104,
+          followerStep: 7,
+          followerHeight: 4,
+          axisBottom: 181,
+          tickY: 196,
+        };
+  const g = geometry;
+  const extent = g.canvas - g.left - 20;
+  const x = (ms) => g.left + (Math.max(0, ms) / end) * extent;
   const width = (ms) => (ms / end) * extent;
-  const yAxis = 179;
-  let svg = `<svg viewBox="0 0 ${canvas} 200" role="img" aria-label="${esc(t("cascadeTitle"))}"><defs><pattern id="wait-hatch" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1 1L1-1M0 6L6 0M5 7L7 5" stroke="var(--red)" stroke-width="1" opacity=".28"/></pattern></defs>`;
+  let svg = `<svg data-layout="${g.mode}" viewBox="0 0 ${g.canvas} ${g.height}" role="img" aria-label="${esc(t("cascadeTitle"))}"><defs><pattern id="wait-hatch" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1 1L1-1M0 6L6 0M5 7L7 5" stroke="var(--red)" stroke-width="1" opacity=".28"/></pattern></defs>`;
   for (let i = 0; i <= 5; i++) {
     const ms = (end * i) / 5;
-    svg += `<line class="axis" x1="${x(ms)}" x2="${x(ms)}" y1="12" y2="${yAxis}" stroke-dasharray="2 4"/><text x="${x(ms)}" y="195" text-anchor="middle">${(ms / 1000).toFixed(ms % 1000 ? 1 : 0)}s</text>`;
+    svg += `<line class="axis" x1="${x(ms)}" x2="${x(ms)}" y1="4" y2="${g.axisBottom}" stroke-dasharray="2 4"/><text x="${x(ms)}" y="${g.tickY}" text-anchor="middle">${(ms / 1000).toFixed(ms % 1000 ? 1 : 0)}s</text>`;
   }
-  svg += `<text class="lane-label" x="0" y="36">Long SELECT</text><text x="0" y="49">AccessShare</text><text class="lane-label" x="0" y="78">Migration</text><text x="0" y="91">AccessExclusive</text><text class="lane-label" x="0" y="128">${esc(t("followers"))}</text><text x="0" y="141">SELECT / INSERT</text>`;
-  svg += `<rect x="${x(0)}" y="24" width="${width(sec * 1000)}" height="23" fill="var(--blue)" opacity=".18"/><line x1="${x(0)}" x2="${x(sec * 1000)}" y1="47" y2="47" stroke="var(--blue)" stroke-width="1.5"/>`;
+  if (compactDesktop) {
+    svg += `<text class="lane-label" x="0" y="18">Long SELECT (AS)</text><text class="lane-label" x="0" y="68">Migration (AX)</text><text class="lane-label" x="0" y="100">${esc(t("followers"))}</text>`;
+  } else {
+    svg += `<text class="lane-label" x="0" y="24">Long SELECT</text><text class="lane-detail" x="0" y="37">AccessShare</text><text class="lane-label" x="0" y="81">Migration</text><text class="lane-detail" x="0" y="94">AccessExclusive</text><text class="lane-label" x="0" y="120">${esc(t("followers"))}</text><text class="lane-detail" x="0" y="133">SELECT/INSERT</text>`;
+  }
+  const blueBottom = g.blueY + g.blueHeight;
+  svg += `<rect x="${x(0)}" y="${g.blueY}" width="${width(sec * 1000)}" height="${g.blueHeight}" fill="var(--blue)" opacity=".18"/><line class="long-query-line" x1="${x(0)}" x2="${x(sec * 1000)}" y1="${blueBottom}" y2="${blueBottom}" stroke="var(--blue)" stroke-width="1.5"/>`;
   const migration = events.find((e) => e.actor === "migration");
   const mEnd = migration?.until_ms ?? 1000;
   const mWidth = Math.max(1, x(mEnd) - x(1000));
-  svg += `<rect class="queue-bar" x="${x(1000)}" y="65" width="${mWidth}" height="23" fill="var(--red-bg)"/><rect class="queue-bar" x="${x(1000)}" y="65" width="${mWidth}" height="23" fill="url(#wait-hatch)"/><line x1="${x(1000)}" x2="${x(mEnd)}" y1="88" y2="88" stroke="${hasQueue ? "var(--red)" : "var(--safe)"}" stroke-width="1.5"/>`;
+  const migrationBottom = g.migrationY + g.migrationHeight;
+  svg += `<rect class="queue-bar" x="${x(1000)}" y="${g.migrationY}" width="${mWidth}" height="${g.migrationHeight}" fill="var(--red-bg)"/><rect class="queue-bar" x="${x(1000)}" y="${g.migrationY}" width="${mWidth}" height="${g.migrationHeight}" fill="url(#wait-hatch)"/><line x1="${x(1000)}" x2="${x(mEnd)}" y1="${migrationBottom}" y2="${migrationBottom}" stroke="${hasQueue ? "var(--red)" : "var(--safe)"}" stroke-width="1.5"/>`;
   events
     .filter((e) => e.actor === "SELECT" || e.actor === "INSERT")
     .forEach((e, i) => {
-      const y = 109 + i * 7;
-      svg += `<rect class="queue-bar" x="${x(e.at_ms)}" y="${y}" width="${Math.max(0, x(e.until_ms) - x(e.at_ms))}" height="4" fill="${q.migration_timed_out ? "var(--amber)" : "var(--red)"}" opacity="${0.85 - i * 0.055}"/>`;
+      const y = g.followersY + i * g.followerStep;
+      svg += `<rect class="queue-bar" x="${x(e.at_ms)}" y="${y}" width="${Math.max(0, x(e.until_ms) - x(e.at_ms))}" height="${g.followerHeight}" fill="${q.migration_timed_out ? "var(--amber)" : "var(--red)"}" opacity="${0.85 - i * 0.055}"/>`;
     });
   if (hasQueue) {
     const px = x(q.queue_release_ms);
-    svg += `<line x1="${px}" x2="${px}" y1="56" y2="172" stroke="${q.migration_timed_out ? "var(--safe)" : "var(--red)"}" stroke-dasharray="3 3"/><text x="${px - 4}" text-anchor="end" y="57" style="fill:${q.migration_timed_out ? "var(--safe)" : "var(--red)"}">${(q.queue_release_ms / 1000).toFixed(1)}s ${esc(q.migration_timed_out ? t("timedOut") : t("released"))}</text>`;
+    const anchor = px - g.left < 120 ? "start" : "end";
+    const labelX = anchor === "start" ? px + 6 : px - 4;
+    svg += `<line x1="${px}" x2="${px}" y1="${g.labelY + 4}" y2="${g.axisBottom}" stroke="${q.migration_timed_out ? "var(--safe)" : "var(--red)"}" stroke-dasharray="3 3"/><text class="release-label" x="${labelX}" text-anchor="${anchor}" y="${g.labelY}" style="fill:${q.migration_timed_out ? "var(--safe)" : "var(--red)"}">${(q.queue_release_ms / 1000).toFixed(1)}s ${esc(q.migration_timed_out ? t("timedOut") : t("released"))}</text>`;
   }
   svg += "</svg>";
-  if (!compact && innerHeight <= 850) {
-    svg = svg
-      .replace(/<text x="0" y="(?:49|91|141)">.*?<\/text>/g, "")
-      .replace(
-        /\b(y|y1|y2|height)="([\d.]+)"/g,
-        (_, a, v) => a + '="' + Number(v) * 0.7 + '"',
-      )
-      .replace("0 0 690 200", "0 0 690 140");
-  }
   $("timeline").innerHTML = svg;
   $("queue-badge").textContent = hasQueue
     ? q.migration_timed_out
@@ -383,7 +456,7 @@ function renderFindings() {
 function renderCatalog() {
   const snaps = ui.analysis.snapshots;
   $("catalog").innerHTML =
-    `<table class="catalog-table"><thead><tr><th>Ln</th><th>Statement</th><th>Tx</th><th>Timeout</th><th>Held locks / exemption</th></tr></thead><tbody>${snaps.map((s) => `<tr data-snapshot="${s.statement_index}" tabindex="0"><td class="mono">${s.span.start_line}</td><td class="mono">${s.kind}</td><td class="mono">#${s.after.tx_index}<br>${s.after.in_tx ? "IN" : "OUT"}</td><td class="mono">${s.after.lock_timeout_ms ?? "—"}<br>ms</td><td>${s.after.held_locks_in_tx.map((h) => `<span class="mono" title="${esc(h.table)}">${esc(h.modes.join(" + "))}</span>`).join("<br>") || "—"}${s.exempted_reason ? `<div class="exempt">${t("exempt")}</div>` : ""}</td></tr>`).join("")}</tbody></table>`;
+    `<table class="catalog-table"><thead><tr><th>${t("catalogLine")}</th><th>${t("catalogStatement")}</th><th>${t("catalogTx")}</th><th>${t("catalogTimeout")}</th><th>${t("catalogLocks")}</th></tr></thead><tbody>${snaps.map((s) => `<tr data-snapshot="${s.statement_index}" tabindex="0"><td class="mono">${s.span.start_line}</td><td class="mono">${s.kind}</td><td class="mono catalog-tx">#${s.after.tx_index} · ${s.after.in_tx ? "IN" : "OUT"}</td><td class="mono catalog-timeout">${s.after.lock_timeout_ms == null ? "—" : `${s.after.lock_timeout_ms} ms`}</td><td>${s.after.held_locks_in_tx.map((h) => `<span class="mono" title="${esc(h.table)}">${esc(h.modes.join(" + "))}</span>`).join("<br>") || "—"}${s.exempted_reason ? `<div class="exempt">${t("exempt")}</div>` : ""}</td></tr>`).join("")}</tbody></table>`;
 }
 function renderRewrite() {
   ui.plan = JSON.parse(
@@ -436,6 +509,12 @@ function renderBenchmark() {
   document.querySelector(".verification-strip strong").textContent =
     `${boot.fuzzer.byte_equal_inputs.toLocaleString()} / ${boot.fuzzer.seeds.toLocaleString()}`;
 }
+function renderParity() {
+  const result = window.pgLockcheck?.parity;
+  if (!result) return;
+  $("parity-output").innerHTML =
+    `<div class="hash-result ${result.equal ? "safe" : "critical"}">${result.equal ? t("parityMatch") : "MISMATCH"}</div>${result.results.map((r) => `<div class="hash-card"><strong>${r.name}</strong><span class="mono muted"> · P50 ${r.p50_ms.toFixed(3)} ms / P95 ${r.p95_ms.toFixed(3)} ms</span><code>SHA-256 ${r.hash}</code></div>`).join("")}`;
+}
 async function parity() {
   const button = $("run-parity");
   button.disabled = true;
@@ -483,8 +562,7 @@ async function parity() {
       equal,
       results: results.map(({ raw, ...r }) => r),
     };
-    $("parity-output").innerHTML =
-      `<div class="hash-result ${equal ? "safe" : "critical"}">${equal ? t("parityMatch") : "MISMATCH"}</div>${results.map((r) => `<div class="hash-card"><strong>${r.name}</strong><span class="mono muted"> · P50 ${r.p50_ms.toFixed(3)} ms / P95 ${r.p95_ms.toFixed(3)} ms</span><code>SHA-256 ${r.hash}</code></div>`).join("")}`;
+    renderParity();
   } catch (error) {
     showError(error);
   } finally {

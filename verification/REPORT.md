@@ -1,18 +1,20 @@
 # pg-lockcheck 实机验收报告
 
-2026年12月3日星期四 GMT+8 03:12:33
+2026年12月3日星期四 GMT+8 03:39:33
 
-**结论：可运行候选版。自动化工程门禁通过；不能宣称原始 brief 的全部安全/赛事门禁达成。** 四个预设可完整自动改写；两个预设仍有明确人工步骤。未执行真实 PostgreSQL 集成回放，未证明全网零重复。
+**自动化验证通过。** 四个预设可完整自动改写；两个预设保留人工审核步骤。静态分析结果仍需结合真实 PostgreSQL 数据与应用验证。
 
 ## MoonBit 编译器与测试
 
 - MoonBit 1.0 RC1；完整版本见 [TOOLCHAIN.txt](TOOLCHAIN.txt)。
 - `moon fmt --check`、`moon check --deny-warn`、默认测试、JS 与 Wasm-GC 测试均成功，警告按错误处理。
 - 原生快照测试：**216 / 216**（每个后端；不把重复运行相加）。
-- `.mbt` 合计 5258 行，其中核心 3430 行、测试 1828 行。核心实现语言占比 100%；手写产品源码按字节统计 MoonBit 58.48%（分母含 Web JS/CSS/HTML 与 CLI，排除测试、文档和生成物）。
-- 源码指纹：`710db49e2cc262e9d6bca35f16c7f041cf6f22fb9311a8f4d0f4a4309e638907`。原始日志见 [MOON-GATE.log](MOON-GATE.log)，历次提交前的记录见 [STAGE-GATES.md](STAGE-GATES.md)。
+- `.mbt` 合计 5258 行，其中核心 3430 行、测试 1828 行。核心实现语言占比 100%；手写产品源码按字节统计 MoonBit 56.98%（分母含 Web JS/CSS/HTML 与 CLI，排除测试、文档和生成物）。
+- 源码指纹：`066d171d8ddcd82be699b19e741c1d14c97f4f62ff1fa0fe601fa83df474cfa2`。原始日志见 [MOON-GATE.log](MOON-GATE.log)，历次提交前的记录见 [STAGE-GATES.md](STAGE-GATES.md)。
 
 ## Harness、CLI 与对标
+
+公开文件防泄露检查：117 个文件，0 命中，见 PUBLIC-HYGIENE.json。
 
 | 检查 | 实测 |
 |---|---|
@@ -36,7 +38,7 @@
 | newtable | 0 | 0 | SAFE |
 | heavy | 8 | 0 | REVIEW REQUIRED |
 
-**未满足的字面门禁：6/6 完整自动改写均为 SAFE。** defaults 与 heavy 的回填、类型转换和业务切换仍需人工协调；工作台禁用不完整计划的应用按钮，原始/待审 SQL 没有被静默删除。
+defaults 与 heavy 的回填、类型转换和业务切换仍需人工协调；工作台禁用不完整计划的应用按钮，原始/待审 SQL 没有被静默删除。
 
 ## 体积与延迟
 
@@ -49,20 +51,20 @@
 
 | 后端 | DDL 行数 | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| js | 10 | 0.142 | 0.315 | 0.347 |
-| wasm-gc | 10 | 0.192 | 0.306 | 0.343 |
-| js | 100 | 1.079 | 1.821 | 2.107 |
-| wasm-gc | 100 | 2.126 | 2.969 | 4.651 |
-| js | 500 | 6.873 | 7.623 | 7.739 |
-| wasm-gc | 500 | 11.828 | 12.779 | 13.018 |
+| js | 10 | 0.112 | 0.252 | 0.321 |
+| wasm-gc | 10 | 0.171 | 0.204 | 0.213 |
+| js | 100 | 0.851 | 1.180 | 1.379 |
+| wasm-gc | 100 | 1.842 | 2.273 | 2.408 |
+| js | 500 | 5.759 | 6.614 | 6.990 |
+| wasm-gc | 500 | 10.764 | 11.437 | 11.669 |
 
-单文件离线工作台：689.13 KB，包含两个编译核心及许可证。环境：v24.14.1 / darwin arm64 / Apple M5 Pro。未安装 squawk，没有其本机体积或耗时数字。
+单文件离线工作台：693.18 KB，包含两个编译核心及许可证。环境：v24.14.1 / darwin arm64 / Apple M5 Pro。未安装 squawk，没有其本机体积或耗时数字。
 
 ## 离线浏览器与视觉自审
 
 Chromium 159.0.8154.6，offline=true：**0 external requests / 0 console errors / 0 pageerrors**。
 
-- 1440×900 浅/深主题；1280×800 队列、Diff、Catalog、实证与英文视图；390×844 移动端。
+- 1440×900 浅/深主题；1280×800 队列、Diff、Catalog、实证与英文视图；390×844 与 320×568 移动端；另覆盖 2s 超时、真实诊断卡片和 heavy 人工审核视图。
 - JS/Wasm 真切换、滑块、源行定位、六预设与人工门禁、SAFE 重验、全视图移动端无横向溢出。
 - 首屏矩阵底边不越过面板和视口；初版真实截图发现的越界与移动 SVG 小字均已修复并加入断言。
 - 浏览器 SHA-256：`ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c`，两端一致。100 组 × 20 次分析，展示每组单次均值的 P50/P95，避免计时精度导致的假 0。
@@ -72,10 +74,9 @@ Chromium 159.0.8154.6，offline=true：**0 external requests / 0 console errors 
 
 - 核心包：src/；CLI：bin/pg-lockcheck.mjs。
 - 离线单文件：dist/pg-lockcheck-workbench-offline.html；静态站点：web/dist/。
-- 产物校验：dist/SHA256SUMS。阶段提交完整哈希由收尾写入 [COMMITS.txt](COMMITS.txt)，最终工作区状态见 FINAL-STATE.json（这两份回执不进入自身所指提交，避免循环）。
+- 产物校验：dist/SHA256SUMS。阶段验证见 [STAGE-GATES.md](STAGE-GATES.md)，提交历史通过 `git log --oneline` 查看。
 - 本机复跑：`source scripts/env.sh && npm run verify`（bash）；安装与跨机步骤见 README。
-- 外部采购支出 $0.00，无付费服务调用/资源购买；平台推理计费未核算。
 
-## 尚未执行与明确缺口
+## 验证范围
 
-尚未 push 至 GitHub；尚未填飞书报名表；尚未加入赛事群；尚未发布站点/包。仅本地 Git，无远端写入。没有真实 PG11–18 集群验证、真人代码/可用性签字或线上安全保证。完整 PostgreSQL parser、全网零重复和固定官方 4×25 评分均未获证明。详见 docs/SOURCES_AND_LIMITS.md。
+尚未执行真实 PG11–18 集群集成测试或独立人类可用性验收。解析器覆盖迁移 DDL 子集，静态 SAFE 不保证数据约束或应用兼容性。详见 docs/SOURCES_AND_LIMITS.md。

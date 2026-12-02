@@ -1,3 +1,4 @@
+import { redactPaths } from "../scripts/public-output.mjs";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -9,7 +10,7 @@ const gateRun = spawnSync("bash", ["scripts/gate.sh"], {
   encoding: "utf8",
   maxBuffer: 10e6,
 });
-const gate = gateRun.stdout + gateRun.stderr;
+const gate = redactPaths(gateRun.stdout + gateRun.stderr);
 fs.writeFileSync("verification/MOON-GATE.log", gate);
 console.log(gate);
 if (gateRun.status !== 0) throw Error("MoonBit gate failed");

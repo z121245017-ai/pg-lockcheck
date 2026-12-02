@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
+import { redactPaths } from "../scripts/public-output.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
@@ -19,6 +21,10 @@ const errors = [],
   consoleErrors = [],
   external = [];
 const checks = [];
+const screenshots = [];
+const geometryChecks = [];
+const sha256 = (file) =>
+  crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => {
   if (m.type() === "error") consoleErrors.push(m.text());
@@ -49,6 +55,10 @@ async function screenshot(name) {
     path: `verification/screenshots/${name}.png`,
     fullPage: true,
   });
+  screenshots.push({
+    file: `screenshots/${name}.png`,
+    sha256: sha256(`verification/screenshots/${name}.png`),
+  });
   checks.push(name);
 }
 async function noOverflow() {
@@ -57,6 +67,64 @@ async function noOverflow() {
     scroll: document.documentElement.scrollWidth,
   }));
   assert(d.scroll <= d.width, JSON.stringify(d));
+}
+async function queueGeometry(label) {
+  const geometry = await page.evaluate(() => {
+    const svg = document.querySelector("#timeline svg");
+    const axis = svg.querySelector(".axis");
+    const left = Number(axis.getAttribute("x1"));
+    const release = svg.querySelector(".release-label");
+    const releaseBox = release?.getBBox();
+    const blueBottom = Number(
+      svg.querySelector(".long-query-line").getAttribute("y1"),
+    );
+    const lanes = [...svg.querySelectorAll(".lane-label, .lane-detail")].map(
+      (n) => n.getBBox(),
+    );
+    return {
+      layout: svg.dataset.layout,
+      left,
+      vertical_gap: releaseBox ? releaseBox.y - blueBottom : null,
+      release_left: releaseBox?.x ?? null,
+      release_right: releaseBox ? releaseBox.x + releaseBox.width : null,
+      canvas: svg.viewBox.baseVal.width,
+      lane_gap: left - Math.max(...lanes.map((b) => b.x + b.width)),
+      anchor: release?.getAttribute("text-anchor"),
+      hatch_height: Number(svg.querySelector("pattern").getAttribute("height")),
+    };
+  });
+  assert(
+    geometry.vertical_gap === null || geometry.vertical_gap >= 14,
+    JSON.stringify(geometry),
+  );
+  assert(
+    geometry.release_left === null || geometry.release_left >= geometry.left,
+    JSON.stringify(geometry),
+  );
+  assert(
+    geometry.release_right === null ||
+      geometry.release_right <= geometry.canvas,
+    JSON.stringify(geometry),
+  );
+  assert(geometry.lane_gap >= 10, JSON.stringify(geometry));
+  assert.equal(geometry.hatch_height, 6);
+  geometryChecks.push({ label, ...geometry });
+}
+async function matrixFits() {
+  const cells = await page
+    .locator(".matrix-row .row-name")
+    .evaluateAll((nodes) =>
+      nodes.map((n) => ({
+        width: n.clientWidth,
+        content: n.scrollWidth,
+        next: n.nextElementSibling.getBoundingClientRect().left,
+        end: n.getBoundingClientRect().right,
+      })),
+    );
+  assert(
+    cells.every((c) => c.content <= c.width && c.end <= c.next),
+    JSON.stringify(cells),
+  );
 }
 try {
   await page.goto(url);
@@ -75,6 +143,7 @@ try {
   await page.locator("#close-licenses").click();
   assert.equal(await page.locator("#licenses-dialog").isVisible(), false);
   checks.push("embedded licenses open and close offline");
+  await queueGeometry("1440 default");
   await screenshot("1440-light");
   await page.locator("#theme").click();
   await screenshot("1440-dark");
@@ -89,6 +158,7 @@ try {
     await page.evaluate(() => window.pgLockcheck.queue.max_following_wait_ms),
     1800,
   );
+  await queueGeometry("1440 2s timeout");
   await page.locator("#long-query").fill("0");
   await page.locator("#long-query").dispatchEvent("input");
   assert.equal(
@@ -100,7 +170,29 @@ try {
   await page.locator("#force-timeout").uncheck();
   checks.push("runtime switch and simulation sliders");
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#timeline svg").dataset.layout ===
+      "compact-desktop",
+  );
+  await queueGeometry("1280 default");
+  assert(
+    (await page.locator("#timeline").textContent()).includes(
+      "Long SELECT (AS)",
+    ),
+  );
+  assert(
+    (await page.locator("#timeline").textContent()).includes("Migration (AX)"),
+  );
   await screenshot("1280-queue");
+  await page.locator("#force-timeout").check();
+  await queueGeometry("1280 2s timeout");
+  assert.equal(
+    await page.locator(".release-label").getAttribute("text-anchor"),
+    "start",
+  );
+  await screenshot("1280-timeout");
+  await page.locator("#force-timeout").uncheck();
   await noOverflow();
   const bounds = await page.evaluate(() => ({
     matrix: document.getElementById("matrix").getBoundingClientRect().bottom,
@@ -118,18 +210,83 @@ try {
   await page.locator("#apply-rewrite").click();
   assert.equal(await page.locator("#status").textContent(), "SAFE");
   checks.push("apply rewrite reruns real engine");
+  await page.locator('[data-tab="diagnostics"]').click();
+  const timeoutCells = await page.locator(".catalog-timeout").allTextContents();
+  assert(timeoutCells.includes("2000 ms"));
+  assert(timeoutCells.every((v) => v === "—" || /^\d+ ms$/.test(v)));
   await page.locator('[data-preset="newtable"]').click();
   assert.equal(await page.locator("#status").textContent(), "SAFE");
   await page.locator('[data-tab="diagnostics"]').click();
+  assert.equal(await page.locator("#finding-total").textContent(), "0 条发现");
+  assert.equal(
+    await page.locator("#critical-count").getAttribute("class"),
+    "mono",
+  );
+  assert.equal(
+    await page.locator("#warning-count").getAttribute("class"),
+    "mono",
+  );
+  assert.deepEqual(await page.locator(".catalog-table th").allTextContents(), [
+    "行号",
+    "语句",
+    "事务",
+    "锁超时",
+    "累计持锁 / 豁免",
+  ]);
+  assert.equal(
+    await page.locator(".catalog-timeout").first().textContent(),
+    "—",
+  );
+  assert.equal(
+    await page.locator(".catalog-tx").first().textContent(),
+    "#1 · IN",
+  );
+  assert.equal(
+    await page.locator(".catalog-tx").last().textContent(),
+    "#1 · OUT",
+  );
+  assert.equal(
+    await page.locator(".catalog-tx br, .catalog-timeout br").count(),
+    0,
+  );
   await screenshot("1280-catalog");
   assert((await page.locator(".exempt").count()) > 0);
   await page.locator('[data-snapshot="2"]').click();
   assert(await page.locator("#catalog-detail").isVisible());
-  checks.push("catalog and source selection");
+  checks.push(
+    "catalog localization, single-line values, safe KPI colors and source selection",
+  );
+  await page.locator('[data-preset="cascade"]').click();
+  await page.locator('[data-tab="diagnostics"]').click();
+  assert(
+    (await page.locator(".finding .rule-id").allTextContents()).includes(
+      "PG001",
+    ),
+  );
+  assert.equal(await page.locator("#finding-total").textContent(), "2 条发现");
+  assert(
+    (await page.locator("#critical-count").getAttribute("class")).includes(
+      "critical",
+    ),
+  );
+  assert(
+    (await page.locator("#warning-count").getAttribute("class")).includes(
+      "warning",
+    ),
+  );
+  assert.equal(await page.locator("#catalog-detail").isVisible(), false);
+  await screenshot("1280-findings");
+  await page.locator(".finding").first().click();
+  assert((await page.locator(".active-line").count()) > 0);
   await page.locator('[data-preset="heavy"]').click();
   await page.locator('[data-tab="rewrite"]').click();
   assert(await page.locator("#apply-rewrite").isDisabled());
   assert((await page.locator(".manual-note").count()) > 0);
+  const beforeDisabledClick = await page.locator("#sql").inputValue();
+  await page.locator("#apply-rewrite").evaluate((button) => button.click());
+  assert.equal(await page.locator("#sql").inputValue(), beforeDisabledClick);
+  await page.locator("#apply-rewrite").scrollIntoViewIfNeeded();
+  await screenshot("1280-heavy-rewrite");
   checks.push("incomplete rewrite never applies as SAFE");
   await page.locator('[data-preset="cascade"]').click();
   await page.locator('[data-tab="evidence"]').click();
@@ -140,10 +297,58 @@ try {
   await screenshot("1280-evidence");
   await page.locator("#language").click();
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  assert(
+    (await page.locator("#parity-output").textContent()).includes(
+      "SHA-256 MATCH",
+    ),
+  );
+  assert(
+    !(await page.locator("#parity-output").textContent()).includes("哈希一致"),
+  );
+  assert.equal(
+    await page.locator("#finding-total").textContent(),
+    "2 findings",
+  );
+  assert(
+    (await page.locator("#source-meta").textContent()).includes("5 lines"),
+  );
+  assert.deepEqual(await page.locator(".catalog-table th").allTextContents(), [
+    "Line",
+    "Statement",
+    "Transaction",
+    "Lock timeout",
+    "Held locks / exemption",
+  ]);
+  await page.evaluate(() => {
+    document.getElementById("sql").value = "SELECT 1;";
+    window.pgLockcheck.analyze();
+  });
+  assert(
+    (await page.locator("#source-meta").textContent()).includes("1 line ·"),
+  );
+  await page.locator('[data-preset="cascade"]').click();
   await page.locator('[data-tab="queue"]').click();
   await noOverflow();
   await screenshot("1280-english");
   await page.locator("#language").click();
+  assert(
+    (await page.locator("#parity-output").textContent()).includes("哈希一致"),
+  );
+  await page.evaluate(() => {
+    const original = performance.now;
+    try {
+      performance.now = () => 100;
+      window.pgLockcheck.analyze(); // Real core, deliberately coarse browser clock.
+    } finally {
+      performance.now = original;
+    }
+  });
+  assert.equal(await page.locator("#latency").textContent(), "< 0.05");
+  await page.evaluate(() => window.pgLockcheck.analyze());
+  assert.notEqual(await page.locator("#latency").textContent(), "0.00");
+  checks.push(
+    "latency resolution floor, line plurals and existing parity localization",
+  );
   for (const p of [
     "defaults",
     "cascade",
@@ -161,14 +366,38 @@ try {
   checks.push("all six presets reanalyzed with honest completeness gates");
   await page.locator('[data-preset="cascade"]').click();
   await page.locator('[data-tab="queue"]').click();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await noOverflow();
-  await screenshot("390-mobile");
-  for (const tab of ["diagnostics", "rewrite", "evidence"]) {
-    await page.locator(`[data-tab="${tab}"]`).click();
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.locator('[data-tab="queue"]').click();
+    await page.waitForFunction(
+      () => document.querySelector("#timeline svg").dataset.layout === "mobile",
+    );
     await noOverflow();
+    await matrixFits();
+    await queueGeometry(`${width} default`);
+    await screenshot(`${width}-mobile`);
+    await page.locator("#force-timeout").check();
+    await queueGeometry(`${width} 2s timeout`);
+    await screenshot(`${width}-timeout`);
+    await page.locator("#force-timeout").uncheck();
+    for (const tab of ["diagnostics", "rewrite", "evidence"]) {
+      await page.locator(`[data-tab="${tab}"]`).click();
+      await noOverflow();
+    }
+    await page.locator("#language").click();
+    for (const tab of ["queue", "diagnostics", "rewrite", "evidence"]) {
+      await page.locator(`[data-tab="${tab}"]`).click();
+      await noOverflow();
+      if (tab === "queue") await queueGeometry(`${width} English`);
+    }
+    await page.locator("#language").click();
+    checks.push(
+      `${width} mobile all views in both languages: no horizontal overflow`,
+    );
   }
-  checks.push("mobile all views no horizontal overflow");
   assert.deepEqual(errors, []);
   assert.deepEqual(consoleErrors, []);
   assert.deepEqual(external, []);
@@ -181,6 +410,9 @@ try {
     pageerrors: errors.length,
     checks,
     parity,
+    geometry: geometryChecks,
+    screenshots,
+    workbench_sha256: sha256("dist/pg-lockcheck-workbench-offline.html"),
   };
   fs.writeFileSync(
     "verification/BROWSER.json",
@@ -195,7 +427,12 @@ try {
   fs.writeFileSync(
     "verification/BROWSER-FAILURE.json",
     JSON.stringify(
-      { error: error.stack, errors, consoleErrors, external },
+      {
+        error: redactPaths(error.stack),
+        errors: errors.map((e) => redactPaths(e)),
+        consoleErrors,
+        external,
+      },
       null,
       2,
     ),

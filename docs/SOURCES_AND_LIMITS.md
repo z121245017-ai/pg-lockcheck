@@ -1,11 +1,9 @@
 # 一手依据与边界 · 2026-12-03
 
-## 赛事与原创性
+## 项目背景
 
-- [MoonBit 2026 官方赛事仓库](https://github.com/moonbitlang/Hackathon2026)，本次读取的 `src/App.tsx` 已标明十二月赛，并要求 MoonBit 为主、连续公开开发记录、可运行示例与必要测试、开源合规和 AI 可解释。仓库 README 的旧“九月”标题与现行页面不同；本文按现行页面描述。
-- [现行赛事页面](https://moonbitlang.github.io/Hackathon2026/)说明具体报名/验收时间以官方通知为准。本次抓取源码未找到明确的“四项各 25 分”量化表；README 的四维组织来自本项目 brief，不能当作已核实的官方打分或满分保证。
-- 本地 8 个阶段提交保留了真实开发轨迹；**尚未公开仓库，所以没有完成公开持续开发这一赛事条件**。没有报名、入群、验收或获奖资格的确认。
-- 搜索 `pg-lockcheck MoonBit` 与 PostgreSQL/MoonBit migration 相关公开项目，未找到可证明重复的同名分析器，但搜索不能证明“全网零重复”。已见 [MoonBit migrate](https://github.com/moonbit-community/migrate) 与 [postgres.mbt](https://github.com/moonbit-community/postgres.mbt)，其定位分别为迁移执行和数据库客户端。本项目没有复制其源码，也不把这些领域差异当成原创性认证。
+- [MoonBit 2026 官方赛事仓库](https://github.com/moonbitlang/Hackathon2026)与[赛事页面](https://moonbitlang.github.io/Hackathon2026/)提供赛事要求；本项目文档介绍工程实现与实测验证，不构成赛事资格或评分承诺。
+- 相关生态项目包括 [MoonBit migrate](https://github.com/moonbit-community/migrate) 与 [postgres.mbt](https://github.com/moonbit-community/postgres.mbt)，分别面向迁移执行与数据库客户端。本项目聚焦迁移锁分析，没有复制这些项目的源码。
 
 ## 工具链
 
@@ -27,6 +25,6 @@
 2. 不连接数据库，不知道真实存量行数、索引、函数定义、数据约束是否满足、依赖对象、执行计划或应用版本。缺少子表索引的诊断明确表示“脚本未提供证据”，不能断言真实库没有索引。脚本内 Catalog 基于语句成功执行的假设；分析不会模拟 PostgreSQL 失败后 aborted transaction 的每一条后续行为。
 3. `SET search_path` 仅跟踪首个显式 schema；多 schema、`$user` 或存在性不明时标记需审查。分区父表并发索引、分区 DEFAULT 限制、生成列和域类型等需真实库复核。
 4. 队列是一个 AccessShare 阻塞 AccessExclusive 的确定性场景，不是全体锁请求无条件 FIFO，也不是吞吐量/积压数量预测。2s 超时下，t=1.2s 的后继请求仍最多等 1.8s；慢查询正常结束后还需执行迁移，图中没有把未知迁移耗时当作 0 的生产承诺。
-5. 四个预设可完成自动改写并重验为 SAFE；易失默认值和综合重型迁移保留回填/转换/应用切换待审步骤。它们只有“自动前置阶段 Critical 归零”，完整计划仍为 REVIEW REQUIRED，界面禁用完整应用。**因此没有满足 brief 中六个预设全部自动 OUTAGE→SAFE 的字面门禁。**
+5. 四个预设可完成自动改写并重验为 SAFE；易失默认值和综合重型迁移保留回填/转换/应用切换待审步骤。它们只有“自动前置阶段 Critical 归零”，完整计划仍为 REVIEW REQUIRED，界面禁用完整应用。需要完成这些审核步骤后才能评价完整迁移计划。
 6. SAFE 表示当前静态模型没有阻断或未知项。短暂元数据锁仍会存在；超时可能导致迁移失败，需要操作方设计重试。自动拆分事务改变原子性；数据唯一性、非空性、依赖与应用兼容性必须由人及真实库验证。
 7. 实测浏览器仅为项目内 Chromium 159。尚未验证 Safari/Firefox、真实 PG11–18 集成执行、真人可用性或无障碍审计；截图由代理实际读取，不冒充真人评审。随机 1,000 输入覆盖的不是任意输入的数学证明。

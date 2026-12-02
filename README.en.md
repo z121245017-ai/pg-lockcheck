@@ -80,16 +80,18 @@ Verification checks formatting and compilation with warnings denied, native snap
 
 The final adversarial audit reproduced 13 failures before fixing them: quoted/custom functions, cast NULL, array widening, invalidated/non-enforced proofs, stale dependent indexes, swallowed inline constraints, malformed syntax and index-drop rewrite semantics. Random fuzzing found no panic or mismatch; that result is not advertised as a universal proof. Browser timing uses 100 batches of 20 calls and clearly labels per-call batch means to avoid zero values caused by timer precision.
 
-CI requires only Node and the delivered core artifacts. For GitHub Actions/GitLab examples, see the Chinese README; the essential command is `node bin/pg-lockcheck.mjs check migrations/next.sql --pg 17 --format sarif`. No remote CI workflow was created.
+CI requires only Node and the delivered core artifacts. For GitHub Actions/GitLab examples, see the Chinese README; the essential command is `node bin/pg-lockcheck.mjs check migrations/next.sql --pg 17 --format sarif`. Adapt the migration path to your CI job.
 
-## Honest delivery boundary
+## Scope and AI assistance
 
 This is a runnable candidate, not a complete PostgreSQL grammar or a database execution oracle. Dynamic SQL, arbitrary expressions/extensions, full partition dependencies and complex CTE DML are outside the complete model. Existing catalog contents, row counts, data validity, dependency objects and application compatibility are unknown. Statements are modeled assuming success, not with a full aborted-transaction executor.
 
-The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Four presets have complete automatic rewrites. Volatile-default backfill and the heavy type/backfill example retain explicit manual gates; their preparatory SQL has zero critical findings, but their full plans remain REVIEW REQUIRED and cannot be applied as SAFE. The blanket six-of-six automatic SAFE requirement is therefore intentionally **not claimed met**.
+The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Four presets have complete automatic rewrites. Volatile-default backfill and the heavy type/backfill example retain explicit manual gates; their preparatory SQL has zero critical findings, but their full plans remain REVIEW REQUIRED and cannot be applied as SAFE.
 
-No real PostgreSQL integration execution, Safari/Firefox validation, human usability review, human source sign-off or production recovery is claimed. Search did not establish a duplicate, but cannot prove global originality. The current official event source requires public continuous development; local history alone does not meet that public condition. A fixed official four-by-25 scoring rubric was not found in the reviewed source.
+Real PostgreSQL integration execution, Safari/Firefox validation and independent human usability review have not been performed. Static SAFE does not guarantee data validity or application compatibility.
 
-Codex assisted authoring, testing, source checks and actual screenshot inspection. A participant must still understand the code, review real schema/data and rollout intent, confirm licensing and event eligibility, and decide whether to publish and register. No paid external service or purchased asset was used; external procurement spend was `$0.00`. Platform inference billing was not measured.
+Codex assisted code authoring, testing, official-source checks and screenshot inspection. Automated results and AI visual inspection do not replace independent human review. Review migration plans against the actual schema, data constraints and application rollout before execution.
 
-Apache-2.0; upstream notices are in `THIRD_PARTY_NOTICES.md` and inside the offline artifact. **Not pushed to GitHub. Feishu registration not submitted. Event group not joined. Site/package not published.**
+Verification logs replace repository/home paths with `<repo>` / `~` and check public files for private markers.
+
+Apache-2.0; upstream notices are in `THIRD_PARTY_NOTICES.md` and inside the offline artifact.

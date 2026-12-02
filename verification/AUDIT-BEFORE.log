@@ -1,0 +1,105 @@
+[local/pg-lockcheck] test src/rewriter/rewriter_test.mbt:189 ("audit DROP INDEX preserves IF EXISTS") failed
+expect test failed at <repo>/src/rewriter/rewriter_test.mbt:190:3-193:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rewriter/rewriter_test.mbt:197 ("audit CASCADE index drop cannot be made concurrent") failed
+expect test failed at <repo>/src/rewriter/rewriter_test.mbt:198:3-201:4
+Diff: (- expected, + actual)
+----
+-false
++true
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:583 ("audit quoted function is unknown not constant") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:587:3-590:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:594 ("audit qualified custom now is not builtin") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:598:3-601:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:605 ("audit cast NULL cannot backfill NOT NULL") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:609:3-612:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:616 ("audit varchar array is not scalar text widening") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:620:3-623:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:627 ("audit proof dropped in same ALTER cannot skip scan") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:632:3-635:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:639 ("audit unenforced CHECK is not a proof") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:644:3-647:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:651 ("audit dropping column removes dependent index evidence") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:656:3-659:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:663 ("audit dropping attached unique removes owned index evidence") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:668:3-671:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:675 ("audit inline reference followed by NOT NULL") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:679:3-682:4
+Diff: (- expected, + actual)
+----
+-true
++false
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:686 ("audit empty index columns") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:687:3-690:4
+Diff: (- expected, + actual)
+----
+-false
++true
+----
+
+[local/pg-lockcheck] test src/rules/rules_test.mbt:694 ("audit mismatched delimiters") failed
+expect test failed at <repo>/src/rules/rules_test.mbt:695:3-698:4
+Diff: (- expected, + actual)
+----
+-false
++true
+----
+
+Total tests: 211, passed: 198, failed: 13.

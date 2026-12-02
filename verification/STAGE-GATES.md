@@ -11,6 +11,7 @@
 | 5 | `7492e3b` | 197 | [05-rewriter-api.log](stages/05-rewriter-api.log) |
 | 6 | `cde2e04` | 197 | [06-harness-cli.log](stages/06-harness-cli.log) |
 | 7 | `cbce945` | 198 | [07-workbench.log](stages/07-workbench.log) |
-| 8：最终语义审计与交付 | 最终哈希见 [COMMITS.txt](COMMITS.txt) | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log) |
+| 8：最终语义审计与交付 | `192b27d` | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log) |
+| 9：公开文件卫生与界面修复 | `git log -1 --oneline` | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log)、[PUBLIC-HYGIENE.json](PUBLIC-HYGIENE.json) |
 
-完整历史和最终干净状态在第 8 个提交之后写入 COMMITS.txt 与 FINAL-STATE.json；避免把提交哈希写入其自身产生循环。
+阶段 9 保留阶段 8 的核心语义与原始提交历史。当前验证日志对应最新运行；历史阶段门禁保留于 stages/。

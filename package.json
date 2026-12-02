@@ -12,9 +12,10 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "verify": "node harness/verify.mjs",
+    "verify": "node scripts/verify.mjs",
     "test:browser": "node harness/browser.mjs",
-    "bench": "node harness/bench/run.mjs"
+    "bench": "node harness/bench/run.mjs",
+    "test:public": "node harness/public-hygiene.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2",
