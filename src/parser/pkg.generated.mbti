@@ -1,0 +1,163 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/parser"
+
+import {
+  "local/pg-lockcheck/src/lexer",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decimal(String) -> Int32
+
+pub fn expression(Array[@lexer.Token]) -> Expr
+
+pub fn parse(String) -> Parsed
+
+pub fn render(Array[@lexer.Token]) -> String
+
+// Errors
+#derive(@debug.Debug)
+type ParseError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Action {
+  kind : AlterAction
+  raw : String
+  span : @lexer.Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AlterAction {
+  AddColumn(Column)
+  DropColumn(String)
+  SetType(String, ColumnType, String, Bool)
+  SetNotNull(String)
+  DropNotNull(String)
+  SetDefault(String, Expr?)
+  AddConstraint(Constraint)
+  ValidateConstraint(String)
+  DropConstraint(String)
+  RenameTable(String)
+  RenameColumn(String, String)
+  Partition(String, Name, Bool)
+  Trigger(String)
+  OtherAction(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Column {
+  name : String
+  typ : ColumnType
+  type_sql : String
+  default_expr : Expr?
+  not_null : Bool
+  generated : Bool
+  constraints : Array[Constraint]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColumnType {
+  Varchar(Int32?)
+  Text
+  Cidr
+  Inet
+  Named(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Constraint {
+  name : String
+  kind : ConstraintKind
+  columns : Array[String]
+  parent : Name?
+  not_valid : Bool
+  using_index : Name?
+  check_column : String?
+  raw : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConstraintKind {
+  PrimaryKey
+  Unique
+  ForeignKey
+  Check
+  NotNull
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Expr {
+  raw : String
+  kind : ExprKind
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExprKind {
+  Constant
+  Stable
+  Volatile
+  Unknown
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IndexDef {
+  name : Name
+  table : Name
+  columns : Array[String]
+  concurrent : Bool
+  unique : Bool
+  partial : Bool
+  simple : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Name {
+  parts : Array[String]
+}
+pub fn Name::key(Self, String) -> String
+pub fn Name::sql(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ParseDiagnostic {
+  message : String
+  span : @lexer.Span
+}
+
+#derive(@debug.Debug)
+pub(all) struct Parsed {
+  statements : Array[Statement]
+  diagnostics : Array[ParseDiagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Statement {
+  kind : Stmt
+  raw : String
+  span : @lexer.Span
+}
+pub fn Statement::tag(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Stmt {
+  Begin
+  Commit
+  Rollback
+  Savepoint(String)
+  Release(String)
+  RollbackTo(String)
+  Setting(String, String, Bool, Bool)
+  CreateTable(Name, Array[Column], Array[Constraint], Bool, Bool)
+  AlterTable(Name, Array[Action])
+  CreateIndex(IndexDef)
+  DropIndex(Array[Name], Bool)
+  DropTable(Array[Name])
+  Maintenance(String, Array[Name], Bool, Bool)
+  Dml(String, Name)
+  Lock(Array[Name], String)
+  OtherStmt(String)
+}
+
+// Type aliases
+
+// Traits
