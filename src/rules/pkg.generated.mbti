@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/rules"
+
+import {
+  "local/pg-lockcheck/src/lexer",
+  "local/pg-lockcheck/src/parser",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn analyze(String, Int32, Int32) -> Analysis
+
+pub fn safe_default(@parser.Expr?, Int32) -> Bool
+
+pub fn safe_type(@parser.ColumnType?, @parser.ColumnType, Bool) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct Analysis {
+  diagnostics : Array[Diagnostic]
+  snapshots : Array[String]
+  parse_errors : Array[@parser.ParseDiagnostic]
+  unknown_count : Int32
+  final_state : String
+  queue : String
+  critical_count : Int32
+  warning_count : Int32
+  info_count : Int32
+  statement_count : Int32
+  complete : Bool
+}
+pub fn Analysis::json(Self, Int32) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Diagnostic {
+  rule_id : String
+  slug : String
+  severity : Severity
+  lock : Int32
+  span : @lexer.Span
+  message_zh : String
+  message_en : String
+  fix_hint : String
+  pg_version_note : String
+  statement_index : Int32
+}
+pub fn Diagnostic::json(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Critical
+  Warning
+  Info
+}
+pub fn Severity::text(Self) -> String
+
+// Type aliases
+
+// Traits

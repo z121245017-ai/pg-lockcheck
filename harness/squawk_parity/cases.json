@@ -1,0 +1,362 @@
+[
+  {
+    "name": "PG001 positive",
+    "sql": "ALTER TABLE t ADD a int;",
+    "pg": 17,
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG001 negative",
+    "sql": "SET lock_timeout='2s';ALTER TABLE t ADD a int;",
+    "pg": 17,
+    "rule_id": "PG001",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG002 positive",
+    "sql": "CREATE INDEX CONCURRENTLY ix ON t(a);",
+    "pg": 17,
+    "rule_id": "PG002",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG002 negative",
+    "sql": "SET statement_timeout='30s';CREATE INDEX CONCURRENTLY ix ON t(a);",
+    "pg": 17,
+    "rule_id": "PG002",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG003 positive",
+    "sql": "CREATE INDEX ix ON t(a);",
+    "pg": 17,
+    "rule_id": "PG003",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG003 negative",
+    "sql": "CREATE INDEX CONCURRENTLY ix ON t(a);",
+    "pg": 17,
+    "rule_id": "PG003",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG004 positive",
+    "sql": "DROP INDEX ix;",
+    "pg": 17,
+    "rule_id": "PG004",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG004 negative",
+    "sql": "DROP INDEX CONCURRENTLY ix;",
+    "pg": 17,
+    "rule_id": "PG004",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG005 positive",
+    "sql": "BEGIN;CREATE INDEX CONCURRENTLY ix ON t(a);COMMIT;",
+    "pg": 17,
+    "rule_id": "PG005",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG005 negative",
+    "sql": "CREATE INDEX CONCURRENTLY ix ON t(a);",
+    "pg": 17,
+    "rule_id": "PG005",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG006 positive",
+    "sql": "ALTER TABLE t ADD a float DEFAULT random();",
+    "pg": 11,
+    "rule_id": "PG006",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG006 negative",
+    "sql": "ALTER TABLE t ADD a timestamp DEFAULT now();",
+    "pg": 11,
+    "rule_id": "PG006",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG007 positive",
+    "sql": "ALTER TABLE t ADD a int NOT NULL;",
+    "pg": 17,
+    "rule_id": "PG007",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG007 negative",
+    "sql": "ALTER TABLE t ADD a int NOT NULL DEFAULT 0;",
+    "pg": 17,
+    "rule_id": "PG007",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG008 positive",
+    "sql": "ALTER TABLE t ALTER a SET NOT NULL;",
+    "pg": 12,
+    "rule_id": "PG008",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG008 negative",
+    "sql": "ALTER TABLE t ADD CONSTRAINT nn CHECK(a IS NOT NULL) NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT nn;ALTER TABLE t ALTER a SET NOT NULL;",
+    "pg": 12,
+    "rule_id": "PG008",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG009 positive",
+    "sql": "ALTER TABLE t ALTER a TYPE bigint;",
+    "pg": 17,
+    "rule_id": "PG009",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG009 negative",
+    "sql": "CREATE TABLE t(a varchar(50));ALTER TABLE t ALTER a TYPE varchar(200);",
+    "pg": 17,
+    "rule_id": "PG009",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG010 positive",
+    "sql": "ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY(a) REFERENCES p(id);",
+    "pg": 17,
+    "rule_id": "PG010",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG010 negative",
+    "sql": "ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY(a) REFERENCES p(id) NOT VALID;",
+    "pg": 17,
+    "rule_id": "PG010",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG011 positive",
+    "sql": "ALTER TABLE t ADD CONSTRAINT ck CHECK(a>0);",
+    "pg": 17,
+    "rule_id": "PG011",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG011 negative",
+    "sql": "ALTER TABLE t ADD CONSTRAINT ck CHECK(a>0) NOT VALID;",
+    "pg": 17,
+    "rule_id": "PG011",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG012 positive",
+    "sql": "BEGIN;ALTER TABLE t ADD CONSTRAINT ck CHECK(a>0) NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT ck;COMMIT;",
+    "pg": 17,
+    "rule_id": "PG012",
+    "expect_risk": true,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG012 negative",
+    "sql": "ALTER TABLE t ADD CONSTRAINT ck CHECK(a>0) NOT VALID;ALTER TABLE t VALIDATE CONSTRAINT ck;",
+    "pg": 17,
+    "rule_id": "PG012",
+    "expect_risk": false,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG013 positive",
+    "sql": "ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY(a,b) REFERENCES p(a,b) NOT VALID;",
+    "pg": 17,
+    "rule_id": "PG013",
+    "expect_risk": true,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG013 negative",
+    "sql": "CREATE INDEX CONCURRENTLY ix ON t(a,b,c);ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY(a,b) REFERENCES p(a,b) NOT VALID;",
+    "pg": 17,
+    "rule_id": "PG013",
+    "expect_risk": false,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG014 positive",
+    "sql": "ALTER TABLE t ADD CONSTRAINT uq UNIQUE(a);",
+    "pg": 17,
+    "rule_id": "PG014",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG014 negative",
+    "sql": "CREATE UNIQUE INDEX CONCURRENTLY ix ON t(a);ALTER TABLE t ADD CONSTRAINT uq UNIQUE USING INDEX ix;",
+    "pg": 17,
+    "rule_id": "PG014",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG015 positive",
+    "sql": "ALTER TABLE t DROP COLUMN a;",
+    "pg": 17,
+    "rule_id": "PG015",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG015 negative",
+    "sql": "ALTER TABLE t ADD a int;",
+    "pg": 17,
+    "rule_id": "PG015",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG016 positive",
+    "sql": "ALTER TABLE t RENAME COLUMN a TO b;",
+    "pg": 17,
+    "rule_id": "PG016",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG016 negative",
+    "sql": "ALTER TABLE t ADD b int;",
+    "pg": 17,
+    "rule_id": "PG016",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG017 positive",
+    "sql": "ALTER TABLE t DETACH PARTITION p;",
+    "pg": 14,
+    "rule_id": "PG017",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG017 negative",
+    "sql": "ALTER TABLE t DETACH PARTITION p CONCURRENTLY;",
+    "pg": 14,
+    "rule_id": "PG017",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG018 positive",
+    "sql": "VACUUM FULL t;",
+    "pg": 17,
+    "rule_id": "PG018",
+    "expect_risk": true,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG018 negative",
+    "sql": "VACUUM t;",
+    "pg": 17,
+    "rule_id": "PG018",
+    "expect_risk": false,
+    "basis": "squawk documented analogous rule",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG019 positive",
+    "sql": "BEGIN;ALTER TABLE t ADD a int;UPDATE t SET a=1;COMMIT;",
+    "pg": 17,
+    "rule_id": "PG019",
+    "expect_risk": true,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG019 negative",
+    "sql": "ALTER TABLE t ADD a int;UPDATE t SET a=1;",
+    "pg": 17,
+    "rule_id": "PG019",
+    "expect_risk": false,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG020 positive",
+    "sql": "BEGIN;ALTER TABLE t ADD a int;ALTER TABLE p ADD a int;COMMIT;",
+    "pg": 17,
+    "rule_id": "PG020",
+    "expect_risk": true,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG020 negative",
+    "sql": "ALTER TABLE t ADD a int;ALTER TABLE p ADD a int;",
+    "pg": 17,
+    "rule_id": "PG020",
+    "expect_risk": false,
+    "basis": "pg-lockcheck script-state enhancement",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  }
+]
