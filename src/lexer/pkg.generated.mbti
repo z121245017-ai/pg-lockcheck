@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/lexer"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn lex(String) -> Lexed
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct LexDiagnostic {
+  message : String
+  span : Span
+}
+
+#derive(@debug.Debug)
+pub(all) struct Lexed {
+  tokens : Array[Token]
+  diagnostics : Array[LexDiagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start_offset : Int32
+  end_offset : Int32
+  start_line : Int32
+  start_col : Int32
+  end_line : Int32
+  end_col : Int32
+}
+pub fn Span::json(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Token {
+  kind : TokenKind
+  text : String
+  norm : String
+  span : Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TokenKind {
+  Word
+  QuotedIdentifier
+  Literal
+  Number
+  Symbol
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,6 @@
+export MOON_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.tools/moon"
+export PATH="$MOON_HOME/bin${NODE_BIN:+:$NODE_BIN}:$PATH"
+export npm_config_cache="$MOON_HOME/../npm-cache"
+export PLAYWRIGHT_BROWSERS_PATH="$MOON_HOME/../browsers"
+export TMPDIR="$MOON_HOME/../tmp"
+mkdir -p "$TMPDIR"

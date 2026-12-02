@@ -1,0 +1,7 @@
+.tools/
+_build/
+.moon/
+node_modules/
+.DS_Store
+verification/install.log
+verification/stages/*.log

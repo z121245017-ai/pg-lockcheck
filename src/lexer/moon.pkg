@@ -1,0 +1,3 @@
+import {
+  "local/pg-lockcheck/src/common",
+}

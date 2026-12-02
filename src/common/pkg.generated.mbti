@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/pg-lockcheck/src/common"
+
+// Values
+pub fn arr(Array[String]) -> String
+
+pub fn bool(Bool) -> String
+
+pub fn num(Int32) -> String
+
+pub fn obj(Array[(String, String)]) -> String
+
+pub fn optional(Int32?) -> String
+
+pub fn quote(String) -> String
+
+pub fn slice(String, Int32, Int32) -> String
+
+pub fn strings(Array[String]) -> String
+
+pub fn unit(String, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
