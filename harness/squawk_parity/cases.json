@@ -358,5 +358,23 @@
     "expect_risk": false,
     "basis": "pg-lockcheck script-state enhancement",
     "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG006 serial bigserial positive",
+    "sql": "SET lock_timeout='2s';SET statement_timeout='30s';ALTER TABLE accounts ADD COLUMN shard_id BIGSERIAL;",
+    "pg": 17,
+    "rule_id": "PG006",
+    "expect_risk": true,
+    "basis": "PostgreSQL 17 ALTER TABLE rewrite semantics for serial pseudo-types",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
+  },
+  {
+    "name": "PG006 serial control nullable bigint",
+    "sql": "SET lock_timeout='2s';SET statement_timeout='30s';ALTER TABLE accounts ADD COLUMN shard_id BIGINT;",
+    "pg": 17,
+    "rule_id": "PG006",
+    "expect_risk": false,
+    "basis": "PostgreSQL 17 ALTER TABLE metadata-only nullable column",
+    "oracle": "reviewed expectation, not live PostgreSQL execution"
   }
 ]

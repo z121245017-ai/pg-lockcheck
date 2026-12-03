@@ -740,3 +740,38 @@ test "audit control enforced check remains proof" {
     content="false",
   )
 }
+
+///|
+test "audit serial pseudo-types trigger PG006 rewrite risk" {
+  let variants = [
+    "smallserial", "serial", "bigserial", "BIGSERIAL", "serial2", "serial4", "serial8",
+    "pg_catalog.bigserial", "pg_catalog.serial",
+  ]
+  for typ in variants {
+    let sql = "SET lock_timeout = '2s'; SET statement_timeout = '30s'; ALTER TABLE accounts ADD COLUMN shard_id " +
+      typ +
+      ";"
+    let a = @rules.analyze(sql, 17, 15)
+    inspect(
+      a.diagnostics.any(d => {
+        d.rule_id == "PG006" && d.severity == @rules.Critical
+      }),
+      content="true",
+    )
+    inspect(a.critical_count > 0, content="true")
+  }
+}
+
+///|
+test "audit serial control nullable integer and new table remain safe" {
+  let plain = @rules.analyze(
+    "SET lock_timeout = '2s'; SET statement_timeout = '30s'; ALTER TABLE accounts ADD COLUMN shard_id bigint;",
+    17, 15,
+  )
+  inspect(plain.critical_count, content="0")
+  let new_tbl = @rules.analyze(
+    "SET lock_timeout = '2s'; SET statement_timeout = '30s'; BEGIN; CREATE TABLE fresh_accounts (id int); ALTER TABLE fresh_accounts ADD COLUMN shard_id bigserial; COMMIT;",
+    17, 15,
+  )
+  inspect(new_tbl.critical_count, content="0")
+}

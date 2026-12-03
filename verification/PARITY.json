@@ -1,6 +1,6 @@
 {
-  "cases": 40,
-  "passed": 40,
+  "cases": 42,
+  "passed": 42,
   "accuracy_on_labeled_corpus": 1,
   "external_squawk_executed": false,
   "scope": "Curated positive/negative rule expectations, not a benchmark of squawk agreement or real PostgreSQL safety.",
@@ -163,6 +163,14 @@
     },
     {
       "name": "PG020 negative",
+      "passed": true
+    },
+    {
+      "name": "PG006 serial bigserial positive",
+      "passed": true
+    },
+    {
+      "name": "PG006 serial control nullable bigint",
       "passed": true
     }
   ]

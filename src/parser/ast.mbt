@@ -80,6 +80,7 @@ pub(all) struct Column {
   default_expr : Expr?
   not_null : Bool
   generated : Bool
+  serial : Bool
   constraints : Array[Constraint]
 }
 

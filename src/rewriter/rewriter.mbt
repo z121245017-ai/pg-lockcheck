@@ -255,14 +255,19 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
                 )
               }
             @parser.AddColumn(c) if c.generated ||
+              c.serial ||
               (
                 c.default_expr != None &&
                 !@rules.fast_default(c.default_expr, pg)
               ) ||
               (c.not_null && !@rules.safe_default(c.default_expr, pg)) =>
-              if c.generated || !c.constraints.is_empty() {
+              if c.generated || c.serial || !c.constraints.is_empty() {
                 manual.push(
-                  "Generated/inline-constrained column requires a reviewed schema and backfill plan.",
+                  if c.serial {
+                    "Serial pseudo-type expands to NOT NULL DEFAULT nextval(...) and rewrites existing tables; add a nullable integer column, attach a sequence default, backfill in bounded batches, then validate NOT NULL."
+                  } else {
+                    "Generated/inline-constrained column requires a reviewed schema and backfill plan."
+                  },
                 )
                 deferred.push(table + " " + a.raw + ";")
               } else {

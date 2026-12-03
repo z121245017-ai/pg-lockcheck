@@ -472,6 +472,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
           match a.kind {
             @parser.AddColumn(c) if !exempt => {
               if c.generated ||
+                c.serial ||
                 (
                   c.default_expr != None &&
                   !fast_default(c.default_expr, pg) &&
@@ -487,7 +488,11 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
                   a.span,
                   idx,
                   pg,
-                  "PG11+ non-volatile defaults are fast; now() is STABLE; unknown functions require review",
+                  if c.serial {
+                    "SERIAL/BIGSERIAL/SMALLSERIAL (serial2/serial4/serial8) expands to NOT NULL DEFAULT nextval(...), a volatile default that rewrites existing tables"
+                  } else {
+                    "PG11+ non-volatile defaults are fast; now() is STABLE; unknown functions require review"
+                  },
                 )
               }
               if c.not_null && !safe_default(c.default_expr, pg) {

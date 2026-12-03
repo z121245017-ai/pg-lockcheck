@@ -204,6 +204,37 @@ pub fn expression(ts : Array[@lexer.Token]) -> Expr {
 }
 
 ///|
+fn is_serial_name(s : String) -> Bool {
+  ["smallserial", "serial", "bigserial", "serial2", "serial4", "serial8"].contains(
+    s,
+  )
+}
+
+///|
+fn is_serial_type(ts : Array[@lexer.Token]) -> Bool {
+  if ts.any(t => t.text == "[") {
+    return false
+  }
+  if ts.length() == 1 {
+    let t = ts[0]
+    (t.kind == @lexer.Word || t.kind == @lexer.QuotedIdentifier) &&
+    is_serial_name(t.norm)
+  } else if ts.length() == 3 {
+    let s = ts[0]
+    let dot = ts[1]
+    let t = ts[2]
+    (s.kind == @lexer.Word || s.kind == @lexer.QuotedIdentifier) &&
+    s.norm == "pg_catalog" &&
+    dot.kind == @lexer.Symbol &&
+    dot.text == "." &&
+    (t.kind == @lexer.Word || t.kind == @lexer.QuotedIdentifier) &&
+    is_serial_name(t.norm)
+  } else {
+    false
+  }
+}
+
+///|
 fn parse_type(ts : Array[@lexer.Token]) -> ColumnType {
   let raw = render(ts)
   let first = ts.get(0).map(t => t.norm).unwrap_or("")
@@ -354,6 +385,7 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
   }
   let type_tokens = ts[start:c.pos].to_owned()
   let type_sql = render(type_tokens)
+  let serial = is_serial_type(type_tokens)
   let mut default_expr = None
   let mut not_null = false
   let mut generated = false
@@ -432,6 +464,7 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
     default_expr,
     not_null,
     generated,
+    serial,
     constraints,
   }
 }

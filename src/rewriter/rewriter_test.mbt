@@ -200,3 +200,16 @@ test "audit CASCADE index drop cannot be made concurrent" {
     content="false",
   )
 }
+
+///|
+test "audit BIGSERIAL column requires manual review gate and emits zero critical sql" {
+  let p = @rewriter.rewrite(
+    "SET lock_timeout = '2s'; SET statement_timeout = '30s'; ALTER TABLE accounts ADD COLUMN shard_id bigserial;",
+    17,
+  )
+  let a = @rules.analyze(p.sql, 17, 15)
+  inspect(p.complete, content="false")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.deferred_sql.length() > 0, content="true")
+  inspect(a.critical_count, content="0")
+}
