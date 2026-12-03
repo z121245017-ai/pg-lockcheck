@@ -12,6 +12,7 @@
 | 6 | `cde2e04` | 197 | [06-harness-cli.log](stages/06-harness-cli.log) |
 | 7 | `cbce945` | 198 | [07-workbench.log](stages/07-workbench.log) |
 | 8：最终语义审计与交付 | `192b27d` | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log) |
-| 9：公开文件卫生与界面修复 | `git log -1 --oneline` | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log)、[PUBLIC-HYGIENE.json](PUBLIC-HYGIENE.json) |
+| 9：公开文件卫生与界面修复 | `092ccdb` | 216 | [MOON-GATE.log](MOON-GATE.log)、[FULL-VERIFY.log](FULL-VERIFY.log)、[PUBLIC-HYGIENE.json](PUBLIC-HYGIENE.json) |
+| 10：通用隐私规则与平板布局 | `git log -1 --oneline` | 216 | [FULL-VERIFY.log](FULL-VERIFY.log)、[PUBLIC-HYGIENE.json](PUBLIC-HYGIENE.json)、[BROWSER.json](BROWSER.json) |
 
-阶段 9 保留阶段 8 的核心语义与原始提交历史。当前验证日志对应最新运行；历史阶段门禁保留于 stages/。
+阶段 10 保留核心语义与前 9 个提交历史。当前验证日志对应最新运行；历史阶段门禁保留于 stages/。

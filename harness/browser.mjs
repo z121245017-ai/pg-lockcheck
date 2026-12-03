@@ -23,6 +23,7 @@ const errors = [],
 const checks = [];
 const screenshots = [];
 const geometryChecks = [];
+const tabletChecks = [];
 const sha256 = (file) =>
   crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 page.on("pageerror", (e) => errors.push(e.message));
@@ -125,6 +126,91 @@ async function matrixFits() {
     cells.every((c) => c.content <= c.width && c.end <= c.next),
     JSON.stringify(cells),
   );
+}
+async function tabletLayout(label) {
+  const measured = await page.evaluate(() => {
+    const visible = (node) => {
+      const r = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return (
+        r.width > 0 &&
+        r.height > 0 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none"
+      );
+    };
+    const selectors = [
+      ".topbar > *",
+      ".workspace-heading > *",
+      ".workspace > section",
+      ".tabs > button",
+      ".presets > button",
+      ".counters > div",
+      ".simulation-controls > label",
+      "#view-queue .view-title > *",
+      ".matrix-heading > *",
+      ".queue-caption > *",
+      ".matrix-legend > span",
+      ".catalog-heading > *",
+      ".rewrite-actions > button",
+      ".diff > pre",
+      "#parity-output > div",
+      ".app-footer > span",
+    ];
+    const groups = selectors.map((selector) => [
+      ...document.querySelectorAll(selector),
+    ]);
+    for (const row of document.querySelectorAll(
+      ".matrix-row, .finding-top, .catalog-table tr",
+    ))
+      groups.push([...row.children]);
+    const overlaps = [];
+    let pairs = 0;
+    groups.forEach((nodes, group) => {
+      const boxes = nodes
+        .filter(visible)
+        .map((node) => node.getBoundingClientRect());
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          pairs++;
+          const a = boxes[i],
+            b = boxes[j];
+          if (
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5
+          )
+            overlaps.push({ group, i, j });
+        }
+    });
+    const editor = document
+      .querySelector(".editor-panel")
+      .getBoundingClientRect();
+    const analysis = document
+      .querySelector(".analysis-panel")
+      .getBoundingClientRect();
+    return {
+      horizontal_overflow_px: Math.max(
+        0,
+        document.documentElement.scrollWidth - innerWidth,
+      ),
+      overlap_pairs: overlaps,
+      layout_groups_checked: groups.length,
+      element_pairs_checked: pairs,
+      panel_gap_px: analysis.top - editor.bottom,
+      panel_left_difference_px: Math.abs(analysis.left - editor.left),
+      editor_width_px: editor.width,
+      analysis_width_px: analysis.width,
+    };
+  });
+  assert.equal(measured.horizontal_overflow_px, 0, label);
+  assert.deepEqual(measured.overlap_pairs, [], label);
+  assert(measured.panel_gap_px >= 8, label);
+  assert(measured.panel_left_difference_px < 1, label);
+  assert(
+    measured.editor_width_px >= 700 && measured.analysis_width_px >= 700,
+    label,
+  );
+  tabletChecks.push({ label, ...measured });
 }
 try {
   await page.goto(url);
@@ -367,6 +453,7 @@ try {
   await page.locator('[data-preset="cascade"]').click();
   await page.locator('[data-tab="queue"]').click();
   for (const [width, height] of [
+    [768, 1024],
     [390, 844],
     [320, 568],
   ]) {
@@ -378,20 +465,46 @@ try {
     await noOverflow();
     await matrixFits();
     await queueGeometry(`${width} default`);
-    await screenshot(`${width}-mobile`);
+    if (width === 768) {
+      await tabletLayout("768 Chinese queue");
+      await page.evaluate(() => {
+        const panel = document.querySelector(".analysis-panel");
+        const previous = panel.style.display;
+        panel.style.display = "none";
+        window.dispatchEvent(new Event("resize"));
+        panel.style.display = previous;
+        window.dispatchEvent(new Event("resize"));
+      });
+      await queueGeometry("768 after zero-width layout recovery");
+      for (const engine of ["js", "wasm-gc"]) {
+        await page.locator("#engine").selectOption(engine);
+        await page.waitForFunction(
+          (expected) => window.pgLockcheck.last.engine === expected,
+          engine,
+        );
+        assert.equal(
+          await page.locator("#status").textContent(),
+          "OUTAGE RISK",
+        );
+      }
+    }
+    await screenshot(width === 768 ? "768-tablet" : `${width}-mobile`);
     await page.locator("#force-timeout").check();
     await queueGeometry(`${width} 2s timeout`);
-    await screenshot(`${width}-timeout`);
+    if (width === 768) await tabletLayout("768 Chinese 2s timeout");
+    else await screenshot(`${width}-timeout`);
     await page.locator("#force-timeout").uncheck();
     for (const tab of ["diagnostics", "rewrite", "evidence"]) {
       await page.locator(`[data-tab="${tab}"]`).click();
       await noOverflow();
+      if (width === 768) await tabletLayout(`768 Chinese ${tab}`);
     }
     await page.locator("#language").click();
     for (const tab of ["queue", "diagnostics", "rewrite", "evidence"]) {
       await page.locator(`[data-tab="${tab}"]`).click();
       await noOverflow();
       if (tab === "queue") await queueGeometry(`${width} English`);
+      if (width === 768) await tabletLayout(`768 English ${tab}`);
     }
     await page.locator("#language").click();
     checks.push(
@@ -412,6 +525,14 @@ try {
     parity,
     geometry: geometryChecks,
     screenshots,
+    tablet: {
+      viewport: { width: 768, height: 1024 },
+      offline: true,
+      external_requests: external.length,
+      console_errors: consoleErrors.length,
+      pageerrors: errors.length,
+      checks: tabletChecks,
+    },
     workbench_sha256: sha256("dist/pg-lockcheck-workbench-offline.html"),
   };
   fs.writeFileSync(

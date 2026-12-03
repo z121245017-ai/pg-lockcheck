@@ -1,7 +1,9 @@
 {
   "passed": true,
-  "files_checked": 117,
-  "private_marker_matches": 0,
-  "redaction_controls": 3,
-  "detector_controls": 7
+  "files_checked": 118,
+  "leak_matches": 0,
+  "structural_rules": 3,
+  "dynamic_environment_checks": true,
+  "extra_denylist_enabled": false,
+  "regression_controls": 20
 }

@@ -1,8 +1,8 @@
 {
-  "reviewed_at": "2026-12-03T03:39:33.313970+08:00",
+  "reviewed_at": "2026-12-03T09:56:09.473379+08:00",
   "reviewer": "Codex screenshot inspection; not independent human sign-off",
-  "browser_receipt_sha256": "ede5285e44ca9367c21df7c4e229708cc09f3119e387ccad2cead60c486c2eb6",
-  "workbench_sha256": "3bec0914b2a86a100cf6299ccdc8f6dd4ee84444c0f8c529891b05ed86881924",
+  "browser_receipt_sha256": "67032bda0165e108eb5293900d75860996f5610ff7edb18507c96fc106d1bd1c",
+  "workbench_sha256": "bc34430d611fc2d54acd9c78991c166923c98bcd7308ab39048758ab3c56f4c0",
   "dimensions": [
     "平面视觉",
     "信息层级",
@@ -14,31 +14,31 @@
   "screenshots": [
     {
       "file": "screenshots/1440-light.png",
-      "sha256": "318bb63ca7dd8cfff91b087ad5eaa8d08c2781114b71c813e6dc1ab39f155816",
+      "sha256": "48146cecd12bb3516d2b69a7fff6008ef049997cedd23cdb36116b093ef91ba4",
       "result": "pass",
       "notes": "浅色语义色和细线清楚；双栏层级与对齐稳定；队列结束文字位于蓝线下方独立区域，矩阵完整显示。"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "da16a21833aef4c217f8ca53c474f4f61be31873c031b98dfd510804a4df6e3b",
+      "sha256": "cdda1498de00e7c82ef8692386ae310a0be36110e9e53f003a0f8357647c9ad9",
       "result": "pass",
       "notes": "深色面板、文字和告警色可辨；队列标注与蓝线分离；与浅色保持相同信息层级和布局。"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "0558977fe5b942003e64562f4f0b11aaa3a910e28c86a23f68934f44859921cf",
+      "sha256": "29fbc6b5f6919b3be9e5cde1ec27b338dc5c5f4c713105765cdb4550a8634dbd",
       "result": "pass",
       "notes": "显式紧凑坐标保留 Long SELECT (AS) / Migration (AX)；等待结束标签不再被蓝线穿过；首屏矩阵与页脚无重叠。"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "81354aed0256fd62daa24c92b954ee6fff179d6be83a2eaea5fe5c567c342cea",
+      "sha256": "afacc80dfb811aa86bf1e4eab0bcb4dec84ee747c273affdd04ed8cbef3b21e7",
       "result": "pass",
       "notes": "3.0s 超时退出标签向右展开；未越过 0s 轴或撞击泳道名；短暂等待的文字说明可见。"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "659d2b9f7d6fdd0d5fc88a0a723776167a5ff8eb64e87814dca35065e1de0bbb",
+      "sha256": "eae29fc46ab87c92c376648ad3dfec6f964f687446428902e4275e3c46723f86",
       "result": "pass",
       "notes": "原始与改写 SQL 双栏对齐；自动阶段状态、应用按钮和执行边界可读；维持既有改写语义。"
     },
@@ -56,21 +56,27 @@
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "84e0675ed2b4379771e1280c3854406282a11492fc08a05d36905cba53e28b29",
+      "sha256": "69afbd1499fbb642b8bf17bac01ccd267bf041f8e0ca9750ffcc4957607f7ada",
       "result": "pass",
       "notes": "面板滚动至审核区域，人工步骤、待审 SQL 和禁用应用按钮同时可见；源 SQL 仍为 heavy 原始脚本，灰色按钮状态明确。"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "74c4dd43f30d562405c1b5b2a993587a9a69f7176b758bae62ad9b6f7f1a78c3",
+      "sha256": "c210c8da753b2e37e14cd5206cf6138ad57f224666d978a4363b87a755fcf48d",
       "result": "pass",
       "notes": "SHA-256 一致与两后端统计分层清楚；基准区域保持内部纵向滚动；双语切换后结果文字同步刷新已由 E2E 断言。"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "4ac5ed91bb66cf48bb3d3bb11c56646e19dd0c869229a7c27239450a17e051b8",
+      "sha256": "049abd0272100bdb37359362becbf2a35a03ac9990bedf3bdd52797eb770187d",
       "result": "pass",
       "notes": "5 lines 复数正确；英文控件和说明无重叠；紧凑泳道保留锁模式提示，首屏矩阵完整。"
+    },
+    {
+      "file": "screenshots/768-tablet.png",
+      "sha256": "b04a3620866491f7ec4765ae5a3d0777f4c92928a007b6112bff8d824f2ec1ba",
+      "result": "pass",
+      "notes": "768×1024 平板采用完整单列；编辑器和分析面板宽度充足且上下留距；顶栏、预设、页签、队列、矩阵和页脚无重叠；文字、锁标注与轴线分离，页面无水平溢出。"
     },
     {
       "file": "screenshots/390-mobile.png",

@@ -92,6 +92,6 @@ Real PostgreSQL integration execution, Safari/Firefox validation and independent
 
 Codex assisted code authoring, testing, official-source checks and screenshot inspection. Automated results and AI visual inspection do not replace independent human review. Review migration plans against the actual schema, data constraints and application rollout before execution.
 
-Verification logs replace repository/home paths with `<repo>` / `~` and check public files for private markers.
+Verification logs replace repository/home paths with `<repo>` / `~`. Public-file checks use generic user-directory/private-key patterns and dynamic environment paths. Optionally set `PG_LOCKCHECK_EXTRA_DENYLIST_FILE` to an external UTF-8 file (one term per line, `#` comments); its contents are never copied into reports or artifacts.
 
 Apache-2.0; upstream notices are in `THIRD_PARTY_NOTICES.md` and inside the offline artifact.

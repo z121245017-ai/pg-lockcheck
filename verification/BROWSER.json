@@ -24,6 +24,8 @@
     "1280-english",
     "latency resolution floor, line plurals and existing parity localization",
     "all six presets reanalyzed with honest completeness gates",
+    "768-tablet",
+    "768 mobile all views in both languages: no horizontal overflow",
     "390-mobile",
     "390-timeout",
     "390 mobile all views in both languages: no horizontal overflow",
@@ -37,8 +39,8 @@
       {
         "name": "js",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.01499999761581421,
-        "p95_ms": 0.030000001192092896,
+        "p50_ms": 0.020000004768371583,
+        "p95_ms": 0.0550000011920929,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
@@ -46,7 +48,7 @@
       {
         "name": "wasm-gc",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.034999996423721313,
+        "p50_ms": 0.030000001192092896,
         "p95_ms": 0.0449999988079071,
         "samples": 100,
         "calls_per_sample": 20,
@@ -101,6 +103,54 @@
       "canvas": 690,
       "lane_gap": 26.07451629638672,
       "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "768 default",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 582.25,
+      "release_right": 666,
+      "canvas": 690,
+      "lane_gap": 26.203125,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "768 after zero-width layout recovery",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 582.25,
+      "release_right": 666,
+      "canvas": 690,
+      "lane_gap": 26.203125,
+      "anchor": "end",
+      "hatch_height": 6
+    },
+    {
+      "label": "768 2s timeout",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 229.60000610351562,
+      "release_right": 306.7250061035156,
+      "canvas": 690,
+      "lane_gap": 26.203125,
+      "anchor": "start",
+      "hatch_height": 6
+    },
+    {
+      "label": "768 English",
+      "layout": "mobile",
+      "left": 112,
+      "vertical_gap": 19,
+      "release_left": 560.03125,
+      "release_right": 666,
+      "canvas": 690,
+      "lane_gap": 25.90625,
+      "anchor": "end",
       "hatch_height": 6
     },
     {
@@ -179,23 +229,23 @@
   "screenshots": [
     {
       "file": "screenshots/1440-light.png",
-      "sha256": "318bb63ca7dd8cfff91b087ad5eaa8d08c2781114b71c813e6dc1ab39f155816"
+      "sha256": "48146cecd12bb3516d2b69a7fff6008ef049997cedd23cdb36116b093ef91ba4"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "da16a21833aef4c217f8ca53c474f4f61be31873c031b98dfd510804a4df6e3b"
+      "sha256": "cdda1498de00e7c82ef8692386ae310a0be36110e9e53f003a0f8357647c9ad9"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "0558977fe5b942003e64562f4f0b11aaa3a910e28c86a23f68934f44859921cf"
+      "sha256": "29fbc6b5f6919b3be9e5cde1ec27b338dc5c5f4c713105765cdb4550a8634dbd"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "81354aed0256fd62daa24c92b954ee6fff179d6be83a2eaea5fe5c567c342cea"
+      "sha256": "afacc80dfb811aa86bf1e4eab0bcb4dec84ee747c273affdd04ed8cbef3b21e7"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "659d2b9f7d6fdd0d5fc88a0a723776167a5ff8eb64e87814dca35065e1de0bbb"
+      "sha256": "eae29fc46ab87c92c376648ad3dfec6f964f687446428902e4275e3c46723f86"
     },
     {
       "file": "screenshots/1280-catalog.png",
@@ -207,15 +257,19 @@
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "84e0675ed2b4379771e1280c3854406282a11492fc08a05d36905cba53e28b29"
+      "sha256": "69afbd1499fbb642b8bf17bac01ccd267bf041f8e0ca9750ffcc4957607f7ada"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "74c4dd43f30d562405c1b5b2a993587a9a69f7176b758bae62ad9b6f7f1a78c3"
+      "sha256": "c210c8da753b2e37e14cd5206cf6138ad57f224666d978a4363b87a755fcf48d"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "4ac5ed91bb66cf48bb3d3bb11c56646e19dd0c869229a7c27239450a17e051b8"
+      "sha256": "049abd0272100bdb37359362becbf2a35a03ac9990bedf3bdd52797eb770187d"
+    },
+    {
+      "file": "screenshots/768-tablet.png",
+      "sha256": "b04a3620866491f7ec4765ae5a3d0777f4c92928a007b6112bff8d824f2ec1ba"
     },
     {
       "file": "screenshots/390-mobile.png",
@@ -234,5 +288,116 @@
       "sha256": "05ec529ff0ac4d6e8fb5a0828a55cd56c2b2f7abb79467b2fd9ff659a20c5033"
     }
   ],
-  "workbench_sha256": "3bec0914b2a86a100cf6299ccdc8f6dd4ee84444c0f8c529891b05ed86881924"
+  "tablet": {
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "offline": true,
+    "external_requests": 0,
+    "console_errors": 0,
+    "pageerrors": 0,
+    "checks": [
+      {
+        "label": "768 Chinese queue",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 364,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 Chinese 2s timeout",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 364,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 Chinese diagnostics",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 82,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 Chinese rewrite",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 43,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 Chinese evidence",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 44,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 English queue",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 364,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 English diagnostics",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 82,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 English rewrite",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 43,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      },
+      {
+        "label": "768 English evidence",
+        "horizontal_overflow_px": 0,
+        "overlap_pairs": [],
+        "layout_groups_checked": 29,
+        "element_pairs_checked": 44,
+        "panel_gap_px": 16,
+        "panel_left_difference_px": 0,
+        "editor_width_px": 744,
+        "analysis_width_px": 744
+      }
+    ]
+  },
+  "workbench_sha256": "bc34430d611fc2d54acd9c78991c166923c98bcd7308ab39048758ab3c56f4c0"
 }

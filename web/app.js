@@ -323,16 +323,15 @@ function renderQueue() {
   const events = q.events;
   const hasQueue = q.max_following_wait_ms > 0;
   const end = Math.max(5000, sec * 1000, 3000);
-  const mobile = matchMedia("(max-width:760px)").matches;
+  const mobile = matchMedia("(max-width:900px)").matches;
   const compactDesktop = !mobile && innerHeight <= 850;
+  const panelWidth = document.querySelector(".analysis-panel").clientWidth;
+  if (mobile && panelWidth <= 24) return; // Wait for a measurable layout.
   // Each layout keeps text, bars, and hatch geometry independent.
   const geometry = mobile
     ? {
         mode: "mobile",
-        canvas: Math.min(
-          360,
-          document.querySelector(".analysis-panel").clientWidth - 24,
-        ),
+        canvas: Math.min(690, panelWidth - 24),
         height: 200,
         left: 112,
         blueY: 12,
