@@ -1,10 +1,10 @@
 {
   "mbt_files": 16,
-  "mbt_lines": 5350,
-  "core_mbt_lines": 3474,
-  "test_mbt_lines": 1876,
-  "test_blocks": 219,
+  "mbt_lines": 5656,
+  "core_mbt_lines": 3668,
+  "test_mbt_lines": 1988,
+  "test_blocks": 225,
   "core_implementation_moonbit_percent": 100,
-  "authored_product_moonbit_byte_percent": 57.34820665023391,
-  "source_sha256": "453e8b9e2460a5a5ba2184fc3cd53daece1d3173e9a4d50530c35f75094548b4"
+  "authored_product_moonbit_byte_percent": 58.76094357976653,
+  "source_sha256": "f5770a19d6f27782cc33790010080d0abb15fc1c735b11f43d6964d7e28b43c2"
 }

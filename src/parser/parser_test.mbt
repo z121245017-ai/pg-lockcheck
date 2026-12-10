@@ -352,3 +352,36 @@ test "recover after malformed statement" {
   inspect(p.statements.length(), content="2")
   inspect(p.diagnostics.length(), content="1")
 }
+
+///|
+test "reject split multi-char operators in expressions" {
+  let bad_check = @parser.parse(
+    "ALTER TABLE public.orders ADD CONSTRAINT ck CHECK (total > = 0) NOT VALID;",
+  )
+  inspect(bad_check.diagnostics.length() > 0, content="true")
+  let bad_cast = @parser.parse(
+    "ALTER TABLE public.orders ALTER COLUMN total TYPE numeric(14,2) USING total : : numeric;",
+  )
+  inspect(bad_cast.diagnostics.length() > 0, content="true")
+  let bad_where = @parser.parse(
+    "CREATE INDEX CONCURRENTLY ix ON public.orders (a) WHERE a ! = 1;",
+  )
+  inspect(bad_where.diagnostics.length() > 0, content="true")
+  let empty_check = @parser.parse(
+    "ALTER TABLE public.orders ADD CONSTRAINT ck CHECK () NOT VALID;",
+  )
+  inspect(empty_check.diagnostics.length() > 0, content="true")
+}
+
+///|
+test "concurrent index and reindex preserve source expressions" {
+  let ix = @parser.render_index_concurrent(
+    "CREATE INDEX ix ON public.orders ((meta->>'tier')) WHERE total >= 0 AND status != 'void'",
+  )
+  inspect(ix.contains("CONCURRENTLY ix"), content="true")
+  inspect(ix.contains("meta->>'tier'"), content="true")
+  inspect(ix.contains("total >= 0"), content="true")
+  inspect(ix.contains("status != 'void'"), content="true")
+  let ri = @parser.concurrent_reindex("REINDEX (VERBOSE) TABLE public.orders")
+  inspect(ri, content="REINDEX (VERBOSE) TABLE CONCURRENTLY public.orders")
+}

@@ -149,3 +149,20 @@ test "UTF8 identifiers only fold ASCII" {
   let r = @lexer.lex("ÄBC")
   inspect(r.tokens[0].norm, content="Äbc")
 }
+
+///|
+test "multi-character SQL operators stay intact" {
+  let r = @lexer.lex(
+    "CHECK (total >= 0 AND total <= 10 AND a <> b AND c != d AND (x::text || data->>'k') !~* 'z')",
+  )
+  let texts = r.tokens.map(t => t.text)
+  inspect(texts.contains(">="), content="true")
+  inspect(texts.contains("<="), content="true")
+  inspect(texts.contains("<>"), content="true")
+  inspect(texts.contains("!="), content="true")
+  inspect(texts.contains("::"), content="true")
+  inspect(texts.contains("||"), content="true")
+  inspect(texts.contains("->>"), content="true")
+  inspect(texts.contains("!~*"), content="true")
+  inspect(r.diagnostics.length(), content="0")
+}

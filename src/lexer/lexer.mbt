@@ -65,6 +65,29 @@ fn digit(c : Int32) -> Bool {
 }
 
 ///|
+fn multi_op_len(sql : String, i : Int32, n : Int32) -> Int32 {
+  if i + 3 <= n {
+    let s3 = @common.slice(sql, i, i + 3)
+    if [
+        "->>", "#>>", "!~*", "<<=", ">>=", "||/", "<->", "<#>", "<=>", "<+>", "<<|",
+        "|>>", "&<|", "|&>", "-|-",
+      ].contains(s3) {
+      return 3
+    }
+  }
+  if i + 2 <= n {
+    let s2 = @common.slice(sql, i, i + 2)
+    if [
+        ">=", "<=", "<>", "!=", "::", "||", "->", "#>", "@>", "<@", "&&", "<<", ">>",
+        "!~", "~*", "?|", "?&", ":=", "=>", "@?", "@@", "|/", "!!", "&<", "&>", "..",
+      ].contains(s2) {
+      return 2
+    }
+  }
+  1
+}
+
+///|
 pub fn lex(sql : String) -> Lexed {
   let tokens : Array[Token] = []
   let diagnostics : Array[LexDiagnostic] = []
@@ -177,12 +200,12 @@ pub fn lex(sql : String) -> Lexed {
         i += 1
       }
       kind = Number
-    } else {
+    } else if c < 32 || c == 127 {
       i += 1
-      if c < 32 || c == 127 {
-        error = "Invalid control character"
-        emit = false
-      }
+      error = "Invalid control character"
+      emit = false
+    } else {
+      i += multi_op_len(sql, i, n)
     }
     for p = start; p < i; p = p + 1 {
       if @common.unit(sql, p) == 10 {

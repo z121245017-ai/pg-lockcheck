@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "files_checked": 118,
+  "files_checked": 119,
   "leak_matches": 0,
   "structural_rules": 3,
   "dynamic_environment_checks": true,

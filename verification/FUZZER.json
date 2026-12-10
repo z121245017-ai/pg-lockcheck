@@ -4,8 +4,8 @@
   "api_comparisons": 3000,
   "panics": 0,
   "timeouts": 0,
-  "max_seed_ms": 11.87966600000027,
-  "digest": "2bb79955a670e8b5857b953740e65a8b37a53e95574444fad181c4423421240c",
+  "max_seed_ms": 4.9211669999999685,
+  "digest": "a034e2922ec1f6c55ed6eb8ff69a3f1c11a9e9ae43165bfb00d6193316e1a71b",
   "corpus_cases_used": 42,
   "mutation_counts": [
     104,

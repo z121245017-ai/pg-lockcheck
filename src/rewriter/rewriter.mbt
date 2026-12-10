@@ -87,6 +87,7 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
   ]
   let state = @catalog.initial()
   let mut split_transactions = false
+  let emitted_validations : Array[String] = []
   // Rollback/savepoint scripts are not flattened: changing their control flow loses intent.
   let control = parsed.statements.any(s => {
     match s.kind {
@@ -193,7 +194,7 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
                 !c.columns.is_empty() {
                 phase(
                   out,
-                  "Phase 2 (Validate / Concurrent Index)",
+                  "Phase 1 (Expand — Supporting Concurrent Index)",
                   "CREATE INDEX CONCURRENTLY " +
                   ident(name + "_fk") +
                   " ON " +
@@ -221,6 +222,18 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
                 "Phase 2 (Validate / Concurrent Index)",
                 table + " VALIDATE CONSTRAINT " + ident(cname),
               )
+              emitted_validations.push(state.key(n) + "\u0000" + cname)
+            }
+            @parser.ValidateConstraint(vname) => {
+              let vkey = state.key(n) + "\u0000" + vname
+              if !emitted_validations.contains(vkey) {
+                phase(
+                  out,
+                  "Phase 2 (Validate / Concurrent Index)",
+                  table + " " + a.raw,
+                )
+                emitted_validations.push(vkey)
+              }
             }
             @parser.AddConstraint(c) if (
                 c.kind == @parser.Unique || c.kind == @parser.PrimaryKey
@@ -388,9 +401,13 @@ pub fn rewrite(sql : String, pg : Int32) -> Plan {
 ///|
 pub fn Plan::json(p : Plan, pg : Int32) -> String {
   let after = @rules.analyze(p.sql, pg, 15)
+  let deferred_ok = p.deferred_sql.all(s => {
+    @parser.parse(s).diagnostics.is_empty()
+  })
+  let plan_complete = p.complete && after.complete && deferred_ok
   @common.obj([
     ("sql", @common.quote(p.sql)),
-    ("complete", @common.bool(p.complete && after.complete)),
+    ("complete", @common.bool(plan_complete)),
     ("atomicity_changed", @common.bool(p.atomicity_changed)),
     ("manual_steps", @common.strings(p.manual_steps)),
     ("deferred_sql", @common.strings(p.deferred_sql)),
@@ -398,7 +415,7 @@ pub fn Plan::json(p : Plan, pg : Int32) -> String {
     (
       "status",
       @common.quote(
-        if !p.complete {
+        if !plan_complete {
           "REVIEW REQUIRED"
         } else if after.critical_count > 0 {
           "OUTAGE RISK"

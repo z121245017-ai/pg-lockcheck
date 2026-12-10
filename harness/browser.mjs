@@ -448,6 +448,12 @@ try {
     const plan = await page.evaluate(() => window.pgLockcheck.ui.plan);
     assert.equal(plan.critical_after, 0, p);
     assert.equal(plan.complete, !["defaults", "heavy"].includes(p), p);
+    if (p === "validate") {
+      assert(plan.sql.includes("CHECK (total >= 0) NOT VALID"));
+      assert(!plan.sql.includes("> ="));
+      assert.equal((plan.sql.match(/VALIDATE CONSTRAINT/g) ?? []).length, 1);
+      await screenshot("1280-validate-rewrite");
+    }
   }
   checks.push("all six presets reanalyzed with honest completeness gates");
   await page.locator('[data-preset="cascade"]').click();

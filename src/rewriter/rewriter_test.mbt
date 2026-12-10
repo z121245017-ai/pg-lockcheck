@@ -213,3 +213,65 @@ test "audit BIGSERIAL column requires manual review gate and emits zero critical
   inspect(p.deferred_sql.length() > 0, content="true")
   inspect(a.critical_count, content="0")
 }
+
+///|
+test "rewrite CHECK NOT VALID preserves >= operator and does not duplicate VALIDATE" {
+  let sql = "BEGIN;\nSET LOCAL lock_timeout = '2s';\nALTER TABLE public.orders\n  ADD CONSTRAINT orders_total_check\n  CHECK (total >= 0) NOT VALID;\nALTER TABLE public.orders\n  VALIDATE CONSTRAINT orders_total_check;\nCOMMIT;"
+  let p = @rewriter.rewrite(sql, 17)
+  inspect(p.sql.contains("CHECK (total >= 0) NOT VALID"), content="true")
+  inspect(p.sql.contains("> ="), content="false")
+  let parsed = @parser.parse(p.sql)
+  inspect(parsed.diagnostics.length(), content="0")
+  let validate_count = parsed.statements
+    .filter(s => {
+      match s.kind {
+        @parser.AlterTable(_, actions) =>
+          actions.any(a => a.kind is @parser.ValidateConstraint(_))
+        _ => false
+      }
+    })
+    .length()
+  inspect(validate_count, content="1")
+  inspect(p.json(17).contains("\"status\":\"SAFE\""), content="true")
+}
+
+///|
+test "rewrite preserves multi-char operators in index, cast and volatile defaults" {
+  let idx_plan = @rewriter.rewrite(
+    "CREATE INDEX \"My Index\" ON \"OrderItems\" ((meta->>'tier')) WHERE \"Total\" >= 0 AND \"Title\" != 'x';",
+    17,
+  )
+  inspect(idx_plan.sql.contains("meta->>'tier'"), content="true")
+  inspect(idx_plan.sql.contains("\"Total\" >= 0"), content="true")
+  inspect(idx_plan.sql.contains("\"Title\" != 'x'"), content="true")
+  inspect(idx_plan.sql.contains("! ="), content="false")
+  inspect(idx_plan.sql.contains("> ="), content="false")
+  let cast_plan = @rewriter.rewrite(
+    "ALTER TABLE public.orders ALTER COLUMN total TYPE numeric(14,2) USING total::numeric;",
+    17,
+  )
+  inspect(
+    cast_plan.deferred_sql[0].contains("numeric(14,2) USING total::numeric"),
+    content="true",
+  )
+  inspect(cast_plan.deferred_sql[0].contains(": :"), content="false")
+  let def_plan = @rewriter.rewrite(
+    "ALTER TABLE public.orders ADD COLUMN observed_at timestamptz DEFAULT clock_timestamp();",
+    17,
+  )
+  inspect(
+    def_plan.sql.contains("SET DEFAULT clock_timestamp();"),
+    content="true",
+  )
+  inspect(def_plan.sql.contains("clock_timestamp ( )"), content="false")
+}
+
+///|
+test "malformed split-operator SQL is never marked SAFE" {
+  let bad = "SET lock_timeout = '2s'; SET statement_timeout = '30s'; ALTER TABLE public.orders ADD CONSTRAINT ck CHECK (total > = 0) NOT VALID;"
+  let p = @rewriter.rewrite(bad, 17)
+  let j = p.json(17)
+  inspect(p.complete, content="false")
+  inspect(j.contains("\"status\":\"REVIEW REQUIRED\""), content="true")
+  inspect(j.contains("\"status\":\"SAFE\""), content="false")
+}

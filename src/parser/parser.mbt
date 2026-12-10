@@ -67,8 +67,97 @@ fn Cursor::rest(c : Cursor) -> Array[@lexer.Token] {
 }
 
 ///|
+fn slice_tokens(sql : String, ts : Array[@lexer.Token]) -> String {
+  if ts.is_empty() {
+    ""
+  } else {
+    let first = ts[0].span.start_offset
+    let last = ts[ts.length() - 1].span.end_offset
+    @common.slice(sql, first, last)
+  }
+}
+
+///|
+fn no_space_before(s : String) -> Bool {
+  [".", ",", ")", "]", "::", "->", "->>", "#>", "#>>"].contains(s)
+}
+
+///|
+fn no_space_after(s : String) -> Bool {
+  [".", "(", "[", "::", "->", "->>", "#>", "#>>"].contains(s)
+}
+
+///|
 pub fn render(ts : Array[@lexer.Token]) -> String {
-  ts.map(t => t.text).join(" ")
+  let out = StringBuilder()
+  let mut prev : @lexer.Token? = None
+  for t in ts {
+    if prev is Some(p) {
+      let tight = (p.kind == @lexer.Symbol && no_space_after(p.text)) ||
+        (t.kind == @lexer.Symbol && no_space_before(t.text)) ||
+        (
+          (p.kind == @lexer.Word || p.kind == @lexer.QuotedIdentifier) &&
+          t.kind == @lexer.Symbol &&
+          (t.text == "(" || t.text == "[")
+        )
+      if !tight {
+        out.write_string(" ")
+      }
+    }
+    out.write_string(t.text)
+    prev = Some(t)
+  }
+  out.to_string()
+}
+
+///|
+fn is_binary_only_op(s : String) -> Bool {
+  [
+    "=", ">", "<", ">=", "<=", "<>", "!=", "::", ":", "||", "->", "->>", "#>", "#>>",
+    "@>", "<@", "&&", "<<", ">>", "/", "%", "^", "|", "&", "!~", "!~*", "~*", "?|",
+    "?&", ":=", "=>", "@?", "@@", "<<=", ">>=",
+  ].contains(s)
+}
+
+///|
+fn is_op_prefix_blocker(s : String) -> Bool {
+  is_binary_only_op(s) || ["+", "-", "*", "!", "~", "."].contains(s)
+}
+
+///|
+fn validate_expr(
+  ts : Array[@lexer.Token],
+  context : String,
+) -> Unit raise ParseError {
+  if ts.is_empty() {
+    raise Invalid("Empty " + context + " expression")
+  }
+  for i, t in ts {
+    if t.kind == @lexer.Symbol && is_binary_only_op(t.text) {
+      if i == 0 || i == ts.length() - 1 {
+        raise Invalid("Malformed operator in " + context + " expression")
+      }
+      let prev = ts[i - 1]
+      let next = ts[i + 1]
+      if prev.kind == @lexer.Symbol &&
+        (
+          prev.text == "(" ||
+          prev.text == "[" ||
+          prev.text == "," ||
+          is_op_prefix_blocker(prev.text)
+        ) {
+        raise Invalid(
+          "Malformed operator sequence in " + context + " expression",
+        )
+      }
+      if next.kind == @lexer.Symbol &&
+        (next.text == ")" || next.text == "]" || next.text == ",") {
+        raise Invalid(
+          "Malformed trailing operator in " + context + " expression",
+        )
+      }
+    }
+  }
 }
 
 ///|
@@ -161,7 +250,7 @@ fn names(ts : Array[@lexer.Token]) -> Array[String] raise ParseError {
 }
 
 ///|
-pub fn expression(ts : Array[@lexer.Token]) -> Expr {
+fn expression_with_raw(ts : Array[@lexer.Token], raw : String) -> Expr {
   let mut kind = Constant
   for i, t in ts {
     if keyword(t, "current_timestamp") ||
@@ -200,7 +289,12 @@ pub fn expression(ts : Array[@lexer.Token]) -> Expr {
       }
     }
   }
-  { raw: render(ts), kind, non_null: !has(ts, "null") && !ts.is_empty(), }
+  { raw, kind, non_null: !has(ts, "null") && !ts.is_empty(), }
+}
+
+///|
+pub fn expression(ts : Array[@lexer.Token]) -> Expr {
+  expression_with_raw(ts, render(ts))
 }
 
 ///|
@@ -235,8 +329,8 @@ fn is_serial_type(ts : Array[@lexer.Token]) -> Bool {
 }
 
 ///|
-fn parse_type(ts : Array[@lexer.Token]) -> ColumnType {
-  let raw = render(ts)
+fn parse_type(sql : String, ts : Array[@lexer.Token]) -> ColumnType {
+  let raw = slice_tokens(sql, ts)
   let first = ts.get(0).map(t => t.norm).unwrap_or("")
   if ts.any(t => t.text == "[") {
     return Named(raw)
@@ -278,7 +372,11 @@ pub fn decimal(s : String) -> Int32 {
 }
 
 ///|
-fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
+fn constraint(
+  sql : String,
+  c : Cursor,
+  inline_col : String?,
+) -> Constraint raise ParseError {
   let start = c.pos
   let name = if c.eat("constraint") { c.ident() } else { "" }
   let kind = if c.eat("primary") {
@@ -306,6 +404,7 @@ fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
   let mut using_index = None
   if kind == Check {
     let body = c.group()
+    validate_expr(body, "CHECK")
     if body.length() == 4 &&
       keyword(body[1], "is") &&
       keyword(body[2], "not") &&
@@ -353,12 +452,12 @@ fn constraint(c : Cursor, inline_col : String?) -> Constraint raise ParseError {
     enforced,
     using_index,
     check_column,
-    raw: render(c.ts[start:].to_owned()),
+    raw: slice_tokens(sql, c.ts[start:].to_owned()),
   }
 }
 
 ///|
-fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
+fn column(sql : String, ts : Array[@lexer.Token]) -> Column raise ParseError {
   let c = Cursor::{ ts, pos: 0, }
   let name = c.ident()
   let start = c.pos
@@ -384,7 +483,7 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
     raise Invalid("Column type missing")
   }
   let type_tokens = ts[start:c.pos].to_owned()
-  let type_sql = render(type_tokens)
+  let type_sql = slice_tokens(sql, type_tokens)
   let serial = is_serial_type(type_tokens)
   let mut default_expr = None
   let mut not_null = false
@@ -415,7 +514,11 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
       if a == c.pos {
         raise Invalid("DEFAULT expression missing")
       }
-      default_expr = Some(expression(ts[a:c.pos].to_owned()))
+      let expr_tokens = ts[a:c.pos].to_owned()
+      validate_expr(expr_tokens, "DEFAULT")
+      default_expr = Some(
+        expression_with_raw(expr_tokens, slice_tokens(sql, expr_tokens)),
+      )
     } else if c.eat("not") {
       c.expect("null")
       not_null = true
@@ -453,13 +556,13 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
         }
       }
       let part = Cursor::{ ts: rest[:end].to_owned(), pos: 0, }
-      constraints.push(constraint(part, Some(name)))
+      constraints.push(constraint(sql, part, Some(name)))
       c.pos += end
     }
   }
   {
     name,
-    typ: parse_type(type_tokens),
+    typ: parse_type(sql, type_tokens),
     type_sql,
     default_expr,
     not_null,
@@ -470,20 +573,21 @@ fn column(ts : Array[@lexer.Token]) -> Column raise ParseError {
 }
 
 ///|
-fn alter(ts : Array[@lexer.Token]) -> Action raise ParseError {
+fn alter(sql : String, ts : Array[@lexer.Token]) -> Action raise ParseError {
   let c = Cursor::{ ts, pos: 0, }
+  let raw_all = slice_tokens(sql, ts)
   let kind = if c.eat("add") {
     if ["constraint", "foreign", "check", "unique", "primary", "not"].contains(
         c.peek(),
       ) {
-      AddConstraint(constraint(c, None))
+      AddConstraint(constraint(sql, c, None))
     } else {
       ignore(c.eat("column"))
       if c.eat("if") {
         c.expect("not")
         c.expect("exists")
       }
-      AddColumn(column(c.rest()))
+      AddColumn(column(sql, c.rest()))
     }
   } else if c.eat("drop") {
     if c.eat("constraint") {
@@ -506,13 +610,27 @@ fn alter(ts : Array[@lexer.Token]) -> Action raise ParseError {
         c.expect("null")
         SetNotNull(col)
       } else if c.eat("default") {
-        SetDefault(col, Some(expression(c.rest())))
+        let expr_tokens = c.rest()
+        validate_expr(expr_tokens, "DEFAULT")
+        SetDefault(
+          col,
+          Some(expression_with_raw(expr_tokens, slice_tokens(sql, expr_tokens))),
+        )
       } else if c.eat("data") {
         c.expect("type")
         let t = c.rest()
-        SetType(col, parse_type(t), render(t), has(t, "using"))
+        let end = t.search_by(p => keyword(p, "using")).unwrap_or(t.length())
+        if end < t.length() {
+          validate_expr(t[end + 1:].to_owned(), "USING")
+        }
+        SetType(
+          col,
+          parse_type(sql, t[:end].to_owned()),
+          slice_tokens(sql, t),
+          end < t.length(),
+        )
       } else {
-        OtherAction(render(ts))
+        OtherAction(raw_all)
       }
     } else if c.eat("drop") {
       if c.eat("not") {
@@ -525,9 +643,17 @@ fn alter(ts : Array[@lexer.Token]) -> Action raise ParseError {
     } else if c.eat("type") {
       let t = c.rest()
       let end = t.search_by(p => keyword(p, "using")).unwrap_or(t.length())
-      SetType(col, parse_type(t[:end].to_owned()), render(t), end < t.length())
+      if end < t.length() {
+        validate_expr(t[end + 1:].to_owned(), "USING")
+      }
+      SetType(
+        col,
+        parse_type(sql, t[:end].to_owned()),
+        slice_tokens(sql, t),
+        end < t.length(),
+      )
     } else {
-      OtherAction(render(ts))
+      OtherAction(raw_all)
     }
   } else if c.eat("validate") {
     c.expect("constraint")
@@ -548,15 +674,15 @@ fn alter(ts : Array[@lexer.Token]) -> Action raise ParseError {
     let n = c.name()
     Partition(op, n, has(c.rest(), "concurrently"))
   } else if c.peek() == "enable" || c.peek() == "disable" {
-    Trigger(render(ts))
+    Trigger(raw_all)
   } else {
-    OtherAction(render(ts))
+    OtherAction(raw_all)
   }
-  { kind, raw: render(ts), span: span(ts), }
+  { kind, raw: raw_all, span: span(ts), }
 }
 
 ///|
-fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
+fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
   let c = Cursor::{ ts, pos: 0, }
   let head = c.peek()
   c.pos += 1
@@ -587,7 +713,7 @@ fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
       let name = c.ident()
       ignore(c.eat("="))
       ignore(c.eat("to"))
-      Setting(name, render(c.rest()), is_local, head == "reset")
+      Setting(name, slice_tokens(sql, c.rest()), is_local, head == "reset")
     }
     "create" => {
       let unique = c.eat("unique")
@@ -607,9 +733,9 @@ fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
           if ["constraint", "primary", "unique", "foreign", "check"].contains(
               pc.peek(),
             ) {
-            constraints.push(constraint(pc, None))
+            constraints.push(constraint(sql, pc, None))
           } else {
-            columns.push(column(part))
+            columns.push(column(sql, part))
           }
         }
         CreateTable(
@@ -636,18 +762,25 @@ fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
         if parts.is_empty() {
           raise Invalid("Index column list is empty")
         }
+        for part in parts {
+          validate_expr(part, "INDEX")
+        }
         let columns = parts.map(p => p[0].norm)
         let simple = parts.all(p => {
           p.length() == 1 &&
           (p[0].kind == @lexer.Word || p[0].kind == @lexer.QuotedIdentifier)
         })
+        let tail = c.rest()
+        if tail.search_by(t => keyword(t, "where")) is Some(wi) {
+          validate_expr(tail[wi + 1:].to_owned(), "WHERE")
+        }
         CreateIndex({
           name,
           table,
           columns,
           concurrent,
           unique,
-          partial: has(c.rest(), "where"),
+          partial: has(tail, "where"),
           simple,
         })
       } else {
@@ -667,7 +800,7 @@ fn parse_stmt(ts : Array[@lexer.Token]) -> Stmt raise ParseError {
         if parts.is_empty() {
           raise Invalid("ALTER action missing")
         }
-        AlterTable(table, parts.map(alter))
+        AlterTable(table, parts.map(p => alter(sql, p)))
       }
     "drop" => {
       let index = c.eat("index")
@@ -752,7 +885,7 @@ pub fn parse(sql : String) -> Parsed {
         let raw = @common.slice(sql, loc.start_offset, loc.end_offset)
         let kind = try {
           ignore(split(part))
-          parse_stmt(part)
+          parse_stmt(sql, part)
         } catch {
           Invalid(msg) => {
             diagnostics.push({ message: msg, span: loc, })
@@ -772,8 +905,10 @@ pub fn render_index_concurrent(sql : String) -> String {
   let ts = @lexer.lex(sql).tokens
   let found = ts.search_by(t => keyword(t, "index"))
   if found is Some(i) {
-    let before = render(ts[:i + 1].to_owned())
-    before + " CONCURRENTLY " + render(ts[i + 1:].to_owned())
+    let cut = ts[i].span.end_offset
+    @common.slice(sql, 0, cut) +
+    " CONCURRENTLY" +
+    @common.slice(sql, cut, sql.length())
   } else {
     ""
   }
@@ -785,10 +920,29 @@ pub fn concurrent_reindex(sql : String) -> String {
   if has(ts, "concurrently") {
     return sql
   }
-  if ts.length() < 3 {
+  let mut idx = 1
+  if ts
+    .get(idx)
+    .map(t => t.kind == @lexer.Symbol && t.text == "(")
+    .unwrap_or(false) {
+    let mut depth = 1
+    idx += 1
+    while idx < ts.length() && depth > 0 {
+      if ts[idx].kind == @lexer.Symbol && ts[idx].text == "(" {
+        depth += 1
+      } else if ts[idx].kind == @lexer.Symbol && ts[idx].text == ")" {
+        depth -= 1
+      }
+      idx += 1
+    }
+  }
+  if idx + 1 >= ts.length() {
     return sql
   }
-  render(ts[:2].to_owned()) + " CONCURRENTLY " + render(ts[2:].to_owned())
+  let cut = ts[idx].span.end_offset
+  @common.slice(sql, 0, cut) +
+  " CONCURRENTLY" +
+  @common.slice(sql, cut, sql.length())
 }
 
 ///|

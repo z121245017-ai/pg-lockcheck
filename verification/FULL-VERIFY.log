@@ -1,14 +1,14 @@
-Total tests: 219, passed: 219, failed: 0.
-Total tests: 219, passed: 219, failed: 0.
-Total tests: 219, passed: 219, failed: 0.
-Finished. moon: no work to do
-Finished. moon: no work to do
+Total tests: 225, passed: 225, failed: 0.
+Total tests: 225, passed: 225, failed: 0.
+Total tests: 225, passed: 225, failed: 0.
+Finished. moon: ran 25 tasks, now up to date
+Finished. moon: ran 4 tasks, now up to date
 
 Artifacts:
   local/pg-lockcheck/src/api  js  <repo>/_build/js/release/build/src/api/api.js
 Artifacts:
   local/pg-lockcheck/src/api  wasm-gc  <repo>/_build/wasm-gc/release/build/src/api/api.wasm
-Offline workbench: 698358 bytes
+Offline workbench: 718443 bytes
 Corpus 42/42; CLI 18 checks passed
 Preset reanalysis [
   {
@@ -60,30 +60,30 @@ Preset reanalysis [
     status: 'REVIEW REQUIRED'
   }
 ]
-Fuzzer: {"seeds":1000,"byte_equal_inputs":1000,"api_comparisons":3000,"panics":0,"timeouts":0,"max_seed_ms":11.87966600000027,"digest":"2bb79955a670e8b5857b953740e65a8b37a53e95574444fad181c4423421240c","corpus_cases_used":42,"mutation_counts":[104,100,104,100,104,100,94,101,96,97]}
+Fuzzer: {"seeds":1000,"byte_equal_inputs":1000,"api_comparisons":3000,"panics":0,"timeouts":0,"max_seed_ms":4.9211669999999685,"digest":"a034e2922ec1f6c55ed6eb8ff69a3f1c11a9e9ae43165bfb00d6193316e1a71b","corpus_cases_used":42,"mutation_counts":[104,100,104,100,104,100,94,101,96,97]}
 # Measured benchmark
 
-2026-12-03T12:26:55.165Z · v24.14.1 · darwin arm64 · Apple M5 Pro
+2026-12-10T06:11:00.770Z · v24.14.1 · darwin arm64 · Apple M5 Pro
 
 Release builds. 15 warmups, 100 sequential in-process samples per row. Includes analysis and JSON serialization, excludes module startup, file IO and JSON parsing. These are local microbenchmarks, not database execution timings.
 
 | Engine | Raw KB | Gzip KB |
 |---|---:|---:|
-| js | 357.88 | 49.19 |
-| wasm-gc | 92.79 | 40.70 |
+| js | 369.87 | 50.71 |
+| wasm-gc | 95.88 | 42.04 |
 
 | Engine | DDL lines | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| js | 10 | 0.282 | 0.931 | 1.846 |
-| wasm-gc | 10 | 0.398 | 0.649 | 0.901 |
-| js | 100 | 2.388 | 3.906 | 4.726 |
-| wasm-gc | 100 | 4.665 | 6.137 | 6.971 |
-| js | 500 | 13.788 | 15.852 | 16.316 |
-| wasm-gc | 500 | 24.520 | 31.439 | 35.250 |
+| js | 10 | 0.125 | 0.259 | 0.336 |
+| wasm-gc | 10 | 0.184 | 0.265 | 0.339 |
+| js | 100 | 0.954 | 1.353 | 1.495 |
+| wasm-gc | 100 | 2.036 | 2.544 | 2.848 |
+| js | 500 | 6.510 | 7.195 | 7.679 |
+| wasm-gc | 500 | 11.670 | 12.681 | 13.356 |
 
 Squawk is not installed locally. No Squawk latency, binary size or relative speedup is claimed. See its public documentation for architecture; no numeric baseline is invented.
 
-Offline workbench: 698347 bytes
+Offline workbench: 718452 bytes
 {
   "passed": true,
   "browser": "159.0.8154.6",
@@ -109,6 +109,7 @@ Offline workbench: 698347 bytes
     "1280-evidence",
     "1280-english",
     "latency resolution floor, line plurals and existing parity localization",
+    "1280-validate-rewrite",
     "all six presets reanalyzed with honest completeness gates",
     "768-tablet",
     "768 mobile all views in both languages: no horizontal overflow",
@@ -125,8 +126,8 @@ Offline workbench: 698347 bytes
       {
         "name": "js",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.034999996423721313,
-        "p95_ms": 0.06999999880790711,
+        "p50_ms": 0.020000004768371583,
+        "p95_ms": 0.044999992847442626,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
@@ -134,8 +135,8 @@ Offline workbench: 698347 bytes
       {
         "name": "wasm-gc",
         "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.0550000011920929,
-        "p95_ms": 0.075,
+        "p50_ms": 0.03499999046325684,
+        "p95_ms": 0.045000004768371585,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
@@ -315,43 +316,47 @@ Offline workbench: 698347 bytes
   "screenshots": [
     {
       "file": "screenshots/1440-light.png",
-      "sha256": "4b8fe246d8ff2edd312fc1a64fc2503d2020a4b79442e9eb304a918fa064f71e"
+      "sha256": "f19d8804b5028e93e259f5a8ead335afbfb598fbea4024a578e2d00542c07a2d"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "ed2b5b6f2dceb0760e10eb20d782a1feedee3b145ec95df8887e7a20241368e1"
+      "sha256": "24c5c8b232d42d0ca3073fee6f0fefddf03ec83607d82a76763b6e688035e986"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "3acf36abd568f89eae19ae09ae5aaa0b9be6d34719caf84b7519a8b329a5de19"
+      "sha256": "32338dd34eea0213499c438571ff762ff5f65202f83f9a2f4a33789c983ecd9f"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "76cffd38430da563c2da94dfb9eb3637cb236bb3ed4b831c5aebf2842076f3db"
+      "sha256": "8f0f37079e4eaa084ff9e8fc37813b99791c66e56752c772d9f7ee66db627636"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "27df76a01391193f315b198a5a68b5ef96bb65c8f1370c3cce531a7513637aae"
+      "sha256": "0099b6b28c5383e6cd37555ea395c6b2b3b7f254d8f9ce492f2969f1235ea8e9"
     },
     {
       "file": "screenshots/1280-catalog.png",
-      "sha256": "9f5d4329c5784f9956ebc4992614324968b7525eb8a222af7d11a2fa5dd84b08"
+      "sha256": "25274d66f5524d5899478546275bc901241cdd4efaae8faf0c8b6fff2411bc1a"
     },
     {
       "file": "screenshots/1280-findings.png",
-      "sha256": "4f8d6d6d5b21ba2ef6c3df843cef38fce976830ba8fdbe8d3739abff8b0ac69b"
+      "sha256": "e889b33c0840013fe05acf2f3652e1e1e248c09928ce102b754e892e9747a61c"
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "8738913ba284ada846af453885a845c6a5823494f019a94573ad57d0efd9dfac"
+      "sha256": "cc22263f9ebfe4aa87f5040abb52598e6134af93cb47f7a76af1955fd2357265"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "ae5f46a8242c8bf269959552ed2da1cbcf044c5aa4344fc358414c62abaf8770"
+      "sha256": "6a898fe1d2469dac41ca5e3d0578751b5c70162ebf3a8c6c0aa3ccf4cab7ed6e"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "df945a1153c563b8ce3a81099f7ab8a99e8770927ae75baace4caba658a78f28"
+      "sha256": "2561eb63c0985c28c43fef5009f16233cc613aa4e1e757f1a8673191f7e759eb"
+    },
+    {
+      "file": "screenshots/1280-validate-rewrite.png",
+      "sha256": "1178b26204d3e8e5f55f93dbdc0d235afb1a11d392ba1531c6ae8370902c568d"
     },
     {
       "file": "screenshots/768-tablet.png",
@@ -485,9 +490,9 @@ Offline workbench: 698347 bytes
       }
     ]
   },
-  "workbench_sha256": "8c7bf7c2256596ddc5ef556108da1e2e3f49778b3b2d13177353818d6e13b2bc"
+  "workbench_sha256": "473c2fd7acf51309e6580a084c4c9392b3c1876cf651b86970b5c28041b56d00"
 }
-Verification passed in 17721 ms
-Report generated: 219 tests; 3474 core MoonBit lines
-Finished. moon: ran 7 tasks, now up to date
-Finished. moon: ran 7 tasks, now up to date
+Verification passed in 11501 ms
+Report generated: 225 tests; 3668 core MoonBit lines
+Finished. moon: ran 3 tasks, now up to date
+Finished. moon: ran 3 tasks, now up to date

@@ -9,7 +9,34 @@ const rows = presets.map((p) => {
   const plan = JSON.parse(raw),
     after = JSON.parse(js.analyze_migration_json(plan.sql, 17, 15));
   assert.equal(after.critical_count, 0, p.id);
+  assert.equal(after.complete, true, p.id);
+  assert.equal(after.parse_diagnostics.length, 0, p.id);
   assert.equal(plan.complete, !["defaults", "heavy"].includes(p.id), p.id);
+  for (const snippet of [plan.sql, ...(plan.deferred_sql ?? [])]) {
+    for (const broken of ["> =", "< =", "! =", "< >", ": :"]) {
+      assert.equal(
+        snippet.includes(broken),
+        false,
+        `${p.id} contains broken operator "${broken}"`,
+      );
+    }
+  }
+  if (p.id === "validate") {
+    assert.equal(plan.sql.includes("CHECK (total >= 0) NOT VALID"), true);
+    assert.equal(
+      (plan.sql.match(/VALIDATE CONSTRAINT/g) ?? []).length,
+      1,
+      "validate preset must not emit duplicate VALIDATE CONSTRAINT",
+    );
+  }
+  if (p.id === "heavy") {
+    assert.equal(
+      plan.deferred_sql.some((s) =>
+        s.includes("numeric(14,2) USING total::numeric"),
+      ),
+      true,
+    );
+  }
   return {
     id: p.id,
     before: before.critical_count,
