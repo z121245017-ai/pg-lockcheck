@@ -118,6 +118,7 @@ pub(all) struct IndexDef {
   table : Name
   columns : Array[String]
   concurrent : Bool
+  conditional : Bool
   unique : Bool
   partial : Bool
   simple : Bool

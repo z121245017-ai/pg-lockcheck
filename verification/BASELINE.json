@@ -1,0 +1,514 @@
+{
+  "server": "postgres (PostgreSQL) 18.7 (Homebrew)",
+  "runner": "v4.19.0",
+  "baseline": "813660ab",
+  "isolated": true,
+  "artifacts": {
+    "baseline": {
+      "cli": "804950edd9dab5abf523ef5bd44310ddc14b94dd00764024a2f397c7ff15075b",
+      "js": "4524c7a09f2cb4bf4a1c1320ecf31f57a6576675dd18b5578dc34a96de06c40d",
+      "wasm": "c9223243fb8740d3dba09333b08741f44448dc4718bdc8f9c34ad449c5ade640"
+    }
+  },
+  "plans": [
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate",
+      "source": "CREATE INDEX CONCURRENTLY idx_u ON users(email);\n",
+      "source_exit": 0,
+      "source_status": "CAUTION",
+      "exit": 0,
+      "status": "SAFE",
+      "sql": "-- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE INDEX CONCURRENTLY idx_u ON users(email);\n",
+      "sha256": "b1f670036a31ce0858131b07b68a932e33f9c9fae90c22344a99e6b8edfc7fba"
+    },
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate-multi",
+      "source": "CREATE INDEX CONCURRENTLY idx_u ON users(email);\n",
+      "source_exit": 0,
+      "source_status": "CAUTION",
+      "exit": 0,
+      "status": "SAFE",
+      "sql": "-- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE INDEX CONCURRENTLY idx_u ON users(email);\n",
+      "sha256": "b1f670036a31ce0858131b07b68a932e33f9c9fae90c22344a99e6b8edfc7fba"
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate",
+      "source": "ALTER TABLE users ADD CONSTRAINT fk_team FOREIGN KEY (team_id) REFERENCES teams(id);\n",
+      "source_exit": 1,
+      "source_status": "OUTAGE RISK",
+      "exit": 0,
+      "status": "SAFE",
+      "sql": "-- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand — Supporting Concurrent Index)\nCREATE INDEX CONCURRENTLY \"pglock_100_fk\" ON \"users\" (\"team_id\");\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT fk_team FOREIGN KEY (team_id) REFERENCES teams(id) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT \"fk_team\";",
+      "sha256": "4a6b1bfc981a85d44a8bdeb088ec004699dcb77864ea2644fe2500426ef4df97"
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate-multi",
+      "source": "ALTER TABLE users ADD CONSTRAINT fk_team FOREIGN KEY (team_id) REFERENCES teams(id);\n",
+      "source_exit": 1,
+      "source_status": "OUTAGE RISK",
+      "exit": 0,
+      "status": "SAFE",
+      "sql": "-- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand — Supporting Concurrent Index)\nCREATE INDEX CONCURRENTLY \"pglock_100_fk\" ON \"users\" (\"team_id\");\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT fk_team FOREIGN KEY (team_id) REFERENCES teams(id) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT \"fk_team\";",
+      "sha256": "4a6b1bfc981a85d44a8bdeb088ec004699dcb77864ea2644fe2500426ef4df97"
+    }
+  ],
+  "runs": [
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate",
+      "kind": "source",
+      "negative_control": false,
+      "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
+      "exit": 0,
+      "output": "1/u probe (1.578459ms)",
+      "sqlstates": [],
+      "version": "1",
+      "dirty": false,
+      "indexes": [
+        {
+          "name": "idx_u",
+          "valid": true,
+          "ready": true,
+          "definition": "CREATE INDEX idx_u ON public.users USING btree (email)"
+        }
+      ],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate",
+      "kind": "preview",
+      "negative_control": false,
+      "sha256": "b1f670036a31ce0858131b07b68a932e33f9c9fae90c22344a99e6b8edfc7fba",
+      "exit": 1,
+      "output": "error: migration failed: CREATE INDEX CONCURRENTLY cannot run inside a transaction block in line 0: -- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE INDEX CONCURRENTLY idx_u ON users(email);\n (details: pq: CREATE INDEX CONCURRENTLY cannot run inside a transaction block)",
+      "sqlstates": [
+        "25001"
+      ],
+      "version": "1",
+      "dirty": true,
+      "indexes": [],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate-multi",
+      "kind": "source",
+      "negative_control": false,
+      "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
+      "exit": 0,
+      "output": "1/u probe (1.460167ms)",
+      "sqlstates": [],
+      "version": "1",
+      "dirty": false,
+      "indexes": [
+        {
+          "name": "idx_u",
+          "valid": true,
+          "ready": true,
+          "definition": "CREATE INDEX idx_u ON public.users USING btree (email)"
+        }
+      ],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "index",
+      "mode": "migrate-multi",
+      "kind": "preview",
+      "negative_control": false,
+      "sha256": "b1f670036a31ce0858131b07b68a932e33f9c9fae90c22344a99e6b8edfc7fba",
+      "exit": 1,
+      "output": "error: migration failed: syntax error at or near \"stop\" (column 2) in line 1:  stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s'; (details: pq: syntax error at or near \"stop\")",
+      "sqlstates": [
+        "42601"
+      ],
+      "version": "1",
+      "dirty": true,
+      "indexes": [],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate",
+      "kind": "source",
+      "negative_control": false,
+      "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
+      "exit": 0,
+      "output": "1/u probe (1.563875ms)",
+      "sqlstates": [],
+      "version": "1",
+      "dirty": false,
+      "indexes": [],
+      "fk_exists": true,
+      "fk_validated": true,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate",
+      "kind": "preview",
+      "negative_control": false,
+      "sha256": "4a6b1bfc981a85d44a8bdeb088ec004699dcb77864ea2644fe2500426ef4df97",
+      "exit": 1,
+      "output": "error: migration failed: CREATE INDEX CONCURRENTLY cannot run inside a transaction block in line 0: -- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand — Supporting Concurrent Index)\nCREATE INDEX CONCURRENTLY \"pglock_100_fk\" ON \"users\" (\"team_id\");\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT fk_team FOREIGN KEY (team_id) REFERENCES teams(id) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT \"fk_team\"; (details: pq: CREATE INDEX CONCURRENTLY cannot run inside a transaction block)",
+      "sqlstates": [
+        "25001"
+      ],
+      "version": "1",
+      "dirty": true,
+      "indexes": [],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate-multi",
+      "kind": "source",
+      "negative_control": false,
+      "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
+      "exit": 0,
+      "output": "1/u probe (1.638333ms)",
+      "sqlstates": [],
+      "version": "1",
+      "dirty": false,
+      "indexes": [],
+      "fk_exists": true,
+      "fk_validated": true,
+      "note_added": false
+    },
+    {
+      "label": "baseline",
+      "scenario": "fk",
+      "mode": "migrate-multi",
+      "kind": "preview",
+      "negative_control": false,
+      "sha256": "4a6b1bfc981a85d44a8bdeb088ec004699dcb77864ea2644fe2500426ef4df97",
+      "exit": 1,
+      "output": "error: migration failed: syntax error at or near \"stop\" (column 2) in line 1:  stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s'; (details: pq: syntax error at or near \"stop\")",
+      "sqlstates": [
+        "42601"
+      ],
+      "version": "1",
+      "dirty": true,
+      "indexes": [],
+      "fk_exists": false,
+      "fk_validated": false,
+      "note_added": false
+    }
+  ],
+  "observations": [
+    {
+      "name": "separate",
+      "commands": [
+        "SHOW lock_timeout",
+        "SET LOCAL lock_timeout='1234ms'",
+        "SHOW lock_timeout"
+      ],
+      "values": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "batch",
+      "commands": [
+        "SHOW lock_timeout",
+        "SET LOCAL lock_timeout='1234ms'; SHOW lock_timeout",
+        "SHOW lock_timeout"
+      ],
+      "values": [
+        "0",
+        "1234ms",
+        "0"
+      ]
+    },
+    {
+      "name": "explicit",
+      "commands": [
+        "SHOW lock_timeout",
+        "BEGIN",
+        "SET LOCAL lock_timeout='1234ms'",
+        "SHOW lock_timeout",
+        "COMMIT",
+        "SHOW lock_timeout"
+      ],
+      "values": [
+        "0",
+        "1234ms",
+        "0"
+      ]
+    },
+    {
+      "name": "same transaction",
+      "commands": [
+        "BEGIN",
+        "ALTER TABLE users ADD CONSTRAINT fk_team FOREIGN KEY(team_id) REFERENCES teams(id) NOT VALID",
+        "ALTER TABLE users VALIDATE CONSTRAINT fk_team",
+        "SELECT mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation='users'::regclass AND granted ORDER BY mode",
+        "ROLLBACK"
+      ],
+      "values": [
+        "AccessShareLock",
+        "ShareRowExclusiveLock",
+        "ShareUpdateExclusiveLock"
+      ]
+    },
+    {
+      "name": "separate commits",
+      "commands": [
+        "ALTER TABLE users ADD CONSTRAINT fk_team FOREIGN KEY(team_id) REFERENCES teams(id) NOT VALID",
+        "BEGIN",
+        "ALTER TABLE users VALIDATE CONSTRAINT fk_team",
+        "SELECT mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation='users'::regclass AND granted ORDER BY mode",
+        "COMMIT"
+      ],
+      "values": [
+        "AccessShareLock",
+        "ShareUpdateExclusiveLock"
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "name": "lock in implicit block",
+      "sql": "LOCK TABLE users IN SHARE MODE; SELECT 1",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": "1"
+    },
+    {
+      "name": "savepoint in implicit block",
+      "sql": "SAVEPOINT sp; SELECT 1",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25P01: SAVEPOINT can only be used in transaction blocks\nLOCATION:  DefineSavepoint, xact.c:4443",
+      "stdout": "",
+      "sqlstate": "25P01"
+    },
+    {
+      "name": "commit followed by index",
+      "sql": "BEGIN; COMMIT; CREATE INDEX CONCURRENTLY idx_post ON users(email)",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: CREATE INDEX CONCURRENTLY cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "reindex option",
+      "sql": "REINDEX (CONCURRENTLY FALSE) INDEX users_pkey",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex false in batch",
+      "sql": "SET lock_timeout='2s'; REINDEX (CONCURRENTLY FALSE) INDEX users_pkey",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex true in batch",
+      "sql": "SET lock_timeout='2s'; REINDEX (CONCURRENTLY TRUE) INDEX users_pkey",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "reindex outside",
+      "sql": "REINDEX INDEX CONCURRENTLY users_pkey",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex in batch",
+      "sql": "SET lock_timeout='2s'; REINDEX INDEX CONCURRENTLY users_pkey",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "drop in batch",
+      "sql": "SET lock_timeout='2s'; DROP INDEX CONCURRENTLY IF EXISTS no_idx",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: DROP INDEX CONCURRENTLY cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "vacuum in batch",
+      "sql": "SET lock_timeout='2s'; VACUUM users",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: VACUUM cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "unnamed concurrent",
+      "sql": "CREATE INDEX CONCURRENTLY ON users(email)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex system",
+      "sql": "REINDEX SYSTEM postgres",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex system implicit target",
+      "sql": "REINDEX SYSTEM",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "reindex system concurrently",
+      "sql": "REINDEX SYSTEM CONCURRENTLY postgres",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  0A000: cannot reindex system catalogs concurrently\nLOCATION:  ReindexMultipleTables, indexcmds.c:3160",
+      "stdout": "",
+      "sqlstate": "0A000"
+    },
+    {
+      "name": "reindex option system",
+      "sql": "REINDEX (CONCURRENTLY TRUE) SYSTEM postgres",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  0A000: cannot reindex system catalogs concurrently\nLOCATION:  ReindexMultipleTables, indexcmds.c:3160",
+      "stdout": "",
+      "sqlstate": "0A000"
+    },
+    {
+      "name": "reindex database in batch",
+      "sql": "SET lock_timeout='2s'; REINDEX DATABASE",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: REINDEX DATABASE cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "direct REINDEX after option",
+      "sql": "SET lock_timeout='2s'; REINDEX (CONCURRENTLY FALSE) INDEX CONCURRENTLY users_pkey",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block\nLOCATION:  PreventInTransactionBlock, xact.c:3677",
+      "stdout": "",
+      "sqlstate": "25001"
+    },
+    {
+      "name": "unnamed conditional",
+      "sql": "CREATE INDEX IF NOT EXISTS ON users(email)",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  42601: syntax error at or near \"ON\"\nLINE 1: CREATE INDEX IF NOT EXISTS ON users(email)\n                                   ^\nLOCATION:  scanner_yyerror, scan.l:1240",
+      "stdout": "",
+      "sqlstate": "42601"
+    },
+    {
+      "name": "qualified index name",
+      "sql": "CREATE INDEX public.ix_users ON users(email)",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  42601: syntax error at or near \".\"\nLINE 1: CREATE INDEX public.ix_users ON users(email)\n                           ^\nLOCATION:  scanner_yyerror, scan.l:1240",
+      "stdout": "",
+      "sqlstate": "42601"
+    },
+    {
+      "name": "quoted ON",
+      "sql": "CREATE INDEX IF NOT EXISTS \"on\" ON users(email)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "conditional existing",
+      "sql": "CREATE INDEX IF NOT EXISTS users_pkey ON users(email)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "NOTICE:  42P07: relation \"users_pkey\" already exists, skipping\nLOCATION:  index_create, index.c:901",
+      "stdout": ""
+    },
+    {
+      "name": "conditional definition",
+      "sql": "SELECT pg_get_indexdef('users_pkey'::regclass)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+    },
+    {
+      "name": "partitioned parent",
+      "sql": "CREATE TABLE partitioned(id bigint, email text) PARTITION BY RANGE(id)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    },
+    {
+      "name": "partitioned concurrent",
+      "sql": "CREATE INDEX CONCURRENTLY ON partitioned(email)",
+      "send": "psql -c",
+      "exit": 1,
+      "error": "ERROR:  0A000: cannot create index on partitioned table \"partitioned\" concurrently\nLOCATION:  DefineIndex, indexcmds.c:742",
+      "stdout": "",
+      "sqlstate": "0A000"
+    },
+    {
+      "name": "partitioned ordinary",
+      "sql": "CREATE INDEX ON partitioned(email)",
+      "send": "psql -c",
+      "exit": 0,
+      "error": "",
+      "stdout": ""
+    }
+  ],
+  "version": "18.7 (Homebrew)",
+  "stopped": true,
+  "cleaned": true,
+  "passed": true
+}

@@ -1,83 +1,99 @@
-# pg-lockcheck 实机验收报告
+# pg-lockcheck v0.2.0 本地验收
 
-2026年12月10日星期四 GMT+8 14:11:10
+2026-12-15T18:01:18.607Z · v24.14.1 · darwin arm64 · Apple M5 Pro
 
-**自动化验证通过。** 四个预设可完整自动改写；两个预设保留人工审核步骤。静态分析结果仍需结合真实 PostgreSQL 数据与应用验证。
+**自动验证通过。** 本轮在全新、仅 Unix socket 的临时集群上核对了迁移实际结果。不同发送方式可能改变结论。请结合数据、依赖和回滚要求审阅。
 
-## MoonBit 编译器与测试
+[产物 SHA-256](../dist/SHA256SUMS) · [完整日志](FULL-VERIFY.log) · [验证入口](../docs/EXECUTION.md)
 
-- MoonBit 1.0 RC1；完整版本见 [TOOLCHAIN.txt](TOOLCHAIN.txt)。
-- `moon fmt --check`、`moon check --deny-warn`、默认测试、JS 与 Wasm-GC 测试均成功，警告按错误处理。
-- 原生快照测试：**225 / 225**（每个后端；不把重复运行相加）。
-- `.mbt` 合计 5656 行，其中核心 3668 行、测试 1988 行。核心实现语言占比 100%；手写产品源码按字节统计 MoonBit 58.76%（分母含 Web JS/CSS/HTML 与 CLI，排除测试、文档和生成物）。
-- 源码指纹：`f5770a19d6f27782cc33790010080d0abb15fc1c735b11f43d6964d7e28b43c2`。原始日志见 [MOON-GATE.log](MOON-GATE.log)，历次提交前的记录见 [STAGE-GATES.md](STAGE-GATES.md)。
-
-## Harness、CLI 与对标
-
-公开文件防泄露检查：119 个文件，0 命中；20 项通用规则/动态路径正反例通过，见 PUBLIC-HYGIENE.json。
+## 构建和回归
 
 | 检查 | 实测 |
-|---|---|
-| 标注语料 | 42/42，双后端通过；未运行 squawk |
-| Fuzzer | 1000/1000 输入字节一致，3000 次 API 对比；0 panic，0 超时 |
-| Fuzzer 语料覆盖 | 42/40 基础语料；固定种子与变异分布见 FUZZER.json |
-| CLI | 18 项格式、重写、双后端、退出码及错误输入检查通过 |
-| 生产依赖审计 | 0 漏洞；运行时无 npm 第三方依赖 |
-| 最终语义反例 | 13 项真实失败先留痕，修复后与所有控制用例一起通过 |
+| --- | --- |
+| [MoonBit](MOON-GATE.log) | 格式、零警告检查、默认 / JS / Wasm-GC 分别通过 233 / 233 / 233 项 |
+| [原始标签](PARITY.md) | 42/42。未运行外部 Squawk |
+| [v0.2 执行用例](EXECUTION.json) | 109/109，分别断言两个后端的实际产物 |
+| [CLI](CLI.json) | 18 项回归，另有 24 项运行器及退出码测试 |
+| [随机对拍](FUZZER.json) | 1000/1000 个固定种子，5000 次 API 比较，42/42 条语料，0 panic，0 超时 |
+| [生产依赖审计](NPM-AUDIT.json) | npm audit --omit=dev 记录 0 项 |
+| [公开文件](PUBLIC-HYGIENE.json) | 140 个文件，0 命中，20 项回归对照 |
 
-随机测试未发现 panic，不等于任意输入安全证明。40/40 是对本项目语料标签的符合率，不是对 squawk 或真实数据库的测量准确率。
+[工具链](TOOLCHAIN.txt) · [源码统计](SOURCE-STATS.json) · 核心 MoonBit 4800 行，测试 2121 行，233 个测试块。手写产品源码按字节计算 MoonBit 占 58.68%，含 Web 和 CLI，排除测试、文档及生成物。
 
-## 六预设改写
+源码指纹 `67dc284a5aa1cd3dc37472622ba379463c23e96a0a0e9550e285f879de7f072b`。
 
-| 预设 | 原始 Critical | 自动前置 SQL Critical | 完整计划 |
-|---|---:|---:|---|
-| defaults | 4 | 0 | REVIEW REQUIRED |
-| cascade | 1 | 0 | SAFE |
-| concurrent | 1 | 0 | SAFE |
-| validate | 1 | 0 | SAFE |
-| newtable | 0 | 0 | SAFE |
-| heavy | 8 | 0 | REVIEW REQUIRED |
+## PostgreSQL 与迁移器
 
-defaults 与 heavy 的回填、类型转换和业务切换仍需人工协调；工作台禁用不完整计划的应用按钮，原始/待审 SQL 没有被静默删除。
+postgres (PostgreSQL) 18.7 (Homebrew)，golang-migrate v4.19.0。共 32 次实际迁移，含 10 次预期失败。每行的原句和预览都在独立库执行，拒绝应用的预览只用于反向验证。CLI 列显示状态和退出码，实跑列显示迁移器退出码、实际采集的 SQLSTATE、版本状态和对象核验。
 
-## 体积与延迟
+| 版本 | 用例 | 运行器 | CLI 改写判断 | 原句实跑 | 预览实跑 |
+| --- | --- | --- | --- | --- | --- |
+| baseline | index | migrate | SAFE / 0 | 0 clean idx_u ✓ | 1 25001 dirty |
+| baseline | index | migrate-multi | SAFE / 0 | 0 clean idx_u ✓ | 1 42601 dirty |
+| baseline | fk | migrate | SAFE / 0 | 0 clean FK ✓ | 1 25001 dirty |
+| baseline | fk | migrate-multi | SAFE / 0 | 0 clean FK ✓ | 1 42601 dirty |
+| candidate | index | migrate | CAUTION / 0 | 0 clean idx_u ✓ | 0 clean idx_u ✓ |
+| candidate | index | migrate-multi | CAUTION / 0 | 0 clean idx_u ✓ | 0 clean idx_u ✓ |
+| candidate | fk | migrate | EXECUTION CONFLICT / 1 | 0 clean FK ✓ | 1 25001 dirty |
+| candidate | fk | migrate-multi | REVIEW REQUIRED / 1 | 0 clean FK ✓ | 0 clean pglock_100_fk ✓ FK ✓ |
+| candidate | ordinary | migrate | EXECUTION CONFLICT / 1 | 0 clean idx_u ✓ | 1 25001 dirty |
+| candidate | ordinary | migrate-multi | SAFE / 0 | 0 clean idx_u ✓ | 0 clean idx_u ✓ |
+| candidate | prefix | migrate | EXECUTION CONFLICT / 1 | 1 25001 dirty | 1 25001 dirty |
+| candidate | prefix | migrate-multi | SAFE / 0 | 0 clean idx_u ✓ | 0 clean idx_u ✓ |
+| candidate | quoted | migrate | CAUTION / 0 | 0 clean idx;u ✓ | 0 clean idx;u ✓ |
+| candidate | quoted | migrate-multi | REVIEW REQUIRED / 1 | 1 42601 dirty | 1 42601 dirty |
+| candidate | simple | migrate | SAFE / 0 | 0 clean column ✓ | 0 clean column ✓ |
+| candidate | simple | migrate-multi | SAFE / 0 | 0 clean column ✓ | 0 clean column ✓ |
 
-单位 KB = 1,000 bytes；release 产物。15 次预热、100 次采样，耗时包含分析与 JSON 序列化，不含数据库执行、启动或 IO。
+[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 25 组直接命令和 5 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。临时实例已停止并核验清理。
+
+## 逐句自动提交下的预设
+
+| 预设 | 原始 Critical | 预览 Critical | 整体判断 | 允许替换 |
+| --- | --- | --- | --- | --- |
+| index | 2 | 0 | SAFE | 是 |
+| standalone | 0 | 0 | CAUTION | 否 |
+| foreign | 2 | 0 | REVIEW REQUIRED | 否 |
+| defaults | 4 | 0 | REVIEW REQUIRED | 否 |
+| cascade | 1 | 0 | SAFE | 是 |
+| concurrent | 1 | 0 | EXECUTION CONFLICT | 否 |
+| validate | 1 | 0 | REVIEW REQUIRED | 否 |
+| newtable | 0 | 0 | SAFE | 否 |
+| heavy | 8 | 0 | REVIEW REQUIRED | 否 |
+
+Critical 保留兼容计数，包含 PG005。锁风险和发送兼容性在 JSON 中另列。未改变 SQL、存在冲突、拆分事务、缺失覆盖或有人工步骤时均不能一键替换。
+
+## 离线工作台
+
+Chrome / Chromium 158.0.8127.108。实际载入单文件 886.4 KB，0 次外部请求，0 次控制台错误，0 次页面异常。另测 1280、768、320 宽度，含中英文、深浅主题、触屏模拟、行定位、编辑失效、文件导入、应用和撤销。平板 9 个布局状态，0 处检测到的重叠。
+
+| 同一离线文件 | 桌面 | 手机视口 |
+| --- | --- | --- |
+| 整批 | [1440](screenshots/1440-batch.png) | [390](screenshots/390-batch.png) |
+| 逐句 | [1440](screenshots/1440-statement.png) | [390](screenshots/390-statement.png) |
+| 待确认 | [1440](screenshots/1440-conditional.png) | [390](screenshots/390-conditional.png) |
+| 保留原句 | [1440](screenshots/1440-retained.png) | [390](screenshots/390-retained.png) |
+
+[浏览器回执](BROWSER.json) · [匹配本轮截图的视觉自审](VISUAL_REVIEW.md)。浏览器执行检查对拍 SHA-256 为 `5626470fdfc5b8885e6d479503e6ee5f62cf1653ec78a9567797e0baca30e7a8`，两端相同。单端计时取 100 组，每组 20 次的均值。
+
+## 构建体积与实测耗时
+
+[完整基准](BENCHMARK.md) 记录 15 次预热、100 次采样的分析和序列化耗时。单位为十进制 KB 和毫秒。未计入数据库执行时间。
 
 | 后端 | 原始 KB | gzip KB |
-|---|---:|---:|
-| js | 369.87 | 50.71 |
-| wasm-gc | 95.88 | 42.04 |
+| --- | --- | --- |
+| js | 451.34 | 66.69 |
+| wasm-gc | 122.35 | 53.48 |
 
-| 后端 | DDL 行数 | P50 ms | P95 ms | P99 ms |
-|---|---:|---:|---:|---:|
-| js | 10 | 0.125 | 0.259 | 0.336 |
-| wasm-gc | 10 | 0.184 | 0.265 | 0.339 |
-| js | 100 | 0.954 | 1.353 | 1.495 |
-| wasm-gc | 100 | 2.036 | 2.544 | 2.848 |
-| js | 500 | 6.510 | 7.195 | 7.679 |
-| wasm-gc | 500 | 11.670 | 12.681 | 13.356 |
+| 后端 | DDL 行数 | P50 | P95 | P99 |
+| --- | --- | --- | --- | --- |
+| js | 10 | 0.149 | 0.288 | 0.372 |
+| wasm-gc | 10 | 0.210 | 0.253 | 0.268 |
+| js | 100 | 1.189 | 1.391 | 1.433 |
+| wasm-gc | 100 | 2.192 | 2.507 | 2.822 |
+| js | 500 | 7.446 | 9.141 | 9.603 |
+| wasm-gc | 500 | 13.784 | 18.469 | 20.862 |
 
-单文件离线工作台：718.45 KB，包含两个编译核心及许可证。环境：v24.14.1 / darwin arm64 / Apple M5 Pro。未安装 squawk，没有其本机体积或耗时数字。
+## 边界
 
-## 离线浏览器与视觉自审
-
-Chromium 159.0.8154.6，offline=true：**0 external requests / 0 console errors / 0 pageerrors**。
-
-- 1440×900 浅/深主题；1280×800 队列、Diff、Catalog、实证与英文视图；768×1024 平板单列布局（溢出/布局重叠检查）；390×844 与 320×568 移动端；另覆盖 2s 超时、真实诊断卡片和 heavy 人工审核视图。
-- JS/Wasm 真切换、滑块、源行定位、六预设与人工门禁、SAFE 重验、全视图移动端无横向溢出。
-- 平板中英文 9 个布局状态、1430 对可见兄弟元素边界检查：检测到的重叠 0，最大水平溢出 0 px；详见 BROWSER.json。
-- 首屏矩阵底边不越过面板和视口；初版真实截图发现的越界与移动 SVG 小字均已修复并加入断言。
-- 浏览器 SHA-256：`ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c`，两端一致。100 组 × 20 次分析，展示每组单次均值的 P50/P95，避免计时精度导致的假 0。
-- 最新截图的实际读取审查：截图已生成；当前回执尚未匹配新的逐图审查记录。
-
-## 交付与复跑
-
-- 核心包：src/；CLI：bin/pg-lockcheck.mjs。
-- 离线单文件：dist/pg-lockcheck-workbench-offline.html；静态站点：web/dist/。
-- 产物校验：dist/SHA256SUMS。阶段验证见 [STAGE-GATES.md](STAGE-GATES.md)，提交历史通过 `git log --oneline` 查看。
-- 本机复跑：`source scripts/env.sh && npm run verify`（bash）；安装与跨机步骤见 README。
-
-## 验证范围
-
-尚未执行真实 PG11–18 集群集成测试或独立人类可用性验收。解析器覆盖迁移 DDL 子集，静态 SAFE 不保证数据约束或应用兼容性。详见 docs/SOURCES_AND_LIMITS.md。
+仅覆盖受支持的 DDL 和列出的测试条件。未在 PG 11–17 上集成执行，未验证其他驱动、真实负载、Safari、Firefox、物理手机或独立人类可用性。自动测试和静态判断无法证明生产迁移成功。详见 [依据与限制](../docs/SOURCES_AND_LIMITS.md)。

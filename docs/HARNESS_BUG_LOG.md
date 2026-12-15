@@ -28,6 +28,12 @@ First 1,000-seed run: 0 panics and 0 byte mismatches, not 1,000 proofs of Postgr
 - Empty index column lists and mismatched bracket kinds were accepted. Both now emit parse diagnostics.
 - DROP INDEX rewriting lost IF EXISTS and silently discarded CASCADE. IF EXISTS is preserved; CASCADE blocks automatic completion.
 
-Related controls cover pg_catalog.now(), literal versus actual NULL, enforced checks, and ASCII-only identifier folding. Fuzzer corpus selection was also improved to exercise all 40 labeled inputs, with mutation distribution recorded in FUZZER.json.
+Related controls cover pg_catalog.now(), literal versus actual NULL, enforced checks, and ASCII-only identifier folding. Fuzzer corpus selection was also improved to exercise the original 40 labeled inputs available at that time, with mutation distribution recorded in FUZZER.json.
 
 - Full verify exposed a Unicode-path harness failure: URL.pathname left Chinese directory names percent-encoded in PLAYWRIGHT_BROWSERS_PATH. Use fileURLToPath and import Playwright only after setting its isolated cache path; direct and npm-driven browser runs now use the same project-local browser.
+
+## v0.2 · Runner-sensitive rewrites
+
+The shipped 813660ab CLI marked both the concurrent-index and foreign-key rewrites SAFE. Actual PG 18.7 executions failed with 25001 in a single file send and 42601 near stop with the literal delimiter splitter. Both left a dirty migration version. The new execution regression suite keeps the standalone command intact and separately checks the FK plan, implicit locks and the literal-semicolon hazard. See [the isolated runs](../verification/POSTGRES.json) and [execution checks](../verification/EXECUTION.json).
+
+A follow-up check caught the rewriter offering concurrent system catalog maintenance and accepting invalid index names. The PG 18.7 probes rejected concurrent system reindexing and concurrent indexing of a partitioned parent with 0A000. The latter already triggered a generic review in the analyzer. It now keeps the source and explains the partition-specific restriction. Unnamed conditional indexes and qualified index names failed with 42601. A conditional creation using the existing primary key name succeeded but left its original columns unchanged. The catalog now withholds coverage for that conditional definition.

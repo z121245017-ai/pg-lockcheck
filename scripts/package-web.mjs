@@ -19,11 +19,8 @@ let html = read("web/index.html")
   .replace("__STYLE__", () => read("web/style.css"))
   .replace(
     "__PG__",
-    [11, 13, 15, 17, 18]
-      .map(
-        (n) =>
-          `<button data-pg="${n}" class="${n === 17 ? "active" : ""}">${n}</button>`,
-      )
+    [18, 17, 16, 15, 14, 13, 12, 11]
+      .map((n) => '<option value="' + n + '">PostgreSQL ' + n + "</option>")
       .join(""),
   )
   .replace("__BOOT_DATA__", () =>

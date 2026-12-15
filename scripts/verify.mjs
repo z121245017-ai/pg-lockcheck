@@ -7,7 +7,10 @@ const result = spawnSync(process.execPath, ["harness/verify.mjs"], {
   encoding: "utf8",
   maxBuffer: 16e6,
 });
-const log = redactPaths((result.stdout ?? "") + (result.stderr ?? ""));
+const log = redactPaths((result.stdout ?? "") + (result.stderr ?? "")).replace(
+  /[ \t]+$/gm,
+  "",
+);
 fs.writeFileSync("verification/FULL-VERIFY.log", log);
 process.stdout.write(log);
 try {

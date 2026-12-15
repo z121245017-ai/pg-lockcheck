@@ -3,83 +3,97 @@
   "checks": [
     {
       "engine": "js",
+      "runner": "statement",
       "format": "text",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "js",
+      "runner": "statement",
       "format": "text",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "js",
+      "runner": "statement",
       "format": "json",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "js",
+      "runner": "statement",
       "format": "json",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "js",
+      "runner": "statement",
       "format": "sarif",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "js",
+      "runner": "statement",
       "format": "sarif",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "text",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "text",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "json",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "json",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "sarif",
       "safe": true,
       "exit": 0
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "format": "sarif",
       "safe": false,
       "exit": 1
     },
     {
       "engine": "js",
+      "runner": "statement",
       "rewrite": true,
       "exit": 0
     },
     {
       "engine": "wasm-gc",
+      "runner": "statement",
       "rewrite": true,
       "exit": 0
     },

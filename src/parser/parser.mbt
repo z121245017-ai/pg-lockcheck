@@ -686,6 +686,9 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
   let c = Cursor::{ ts, pos: 0, }
   let head = c.peek()
   c.pos += 1
+  if head == "" {
+    return OtherStmt("unknown")
+  }
   match head {
     "begin" => Begin
     "start" => {
@@ -694,7 +697,7 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
     }
     "commit" | "end" => Commit
     "rollback" | "abort" => {
-      ignore(c.eat("work"))
+      ignore(c.eat("work") || c.eat("transaction"))
       if c.eat("to") {
         ignore(c.eat("savepoint"))
         RollbackTo(c.ident())
@@ -747,11 +750,25 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
         )
       } else if c.eat("index") {
         let concurrent = c.eat("concurrently")
-        if c.eat("if") {
+        let conditional = c.eat("if")
+        if conditional {
           c.expect("not")
           c.expect("exists")
         }
-        let name = c.name()
+        // PostgreSQL chooses the index schema from the table. Only an
+        // unconditional creation can omit the name.
+        let name = if c.peek() == "on" {
+          if conditional {
+            raise Invalid("IF NOT EXISTS requires an explicit index name")
+          }
+          Name::{ parts: [], }
+        } else {
+          let ident = c.ident()
+          if c.peek() == "." {
+            raise Invalid("Qualify the indexed table, not the index name")
+          }
+          Name::{ parts: [ident], }
+        }
         c.expect("on")
         ignore(c.eat("only"))
         let table = c.name()
@@ -779,6 +796,7 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
           table,
           columns,
           concurrent,
+          conditional,
           unique,
           partial: has(tail, "where"),
           simple,
@@ -844,10 +862,53 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
       Lock(tables, modes.join(" "))
     }
     "vacuum" | "cluster" | "truncate" | "reindex" => {
-      let full = has(c.rest(), "full")
-      let concurrent = has(c.rest(), "concurrently")
+      let mut full = false
+      let mut option_cc : Bool? = None
       if c.peek() == "(" {
-        ignore(c.group())
+        for option in split(c.group()) {
+          if option.is_empty() {
+            raise Invalid("Empty maintenance option")
+          }
+          let key = option[0].norm
+          if (head == "reindex" && key == "concurrently") ||
+            (head == "vacuum" && key == "full") {
+            let value = option
+              .get(1)
+              .map(t => t.norm.to_lower().replace_all(old="'", new=""))
+              .unwrap_or("true")
+            let on = match value {
+              "true" | "on" | "1" | "yes" => true
+              "false" | "off" | "0" | "no" => false
+              _ => raise Invalid("Expected a boolean maintenance option")
+            }
+            if key == "full" {
+              full = on
+            } else {
+              option_cc = Some(on)
+            }
+          }
+        }
+      } else if head == "vacuum" {
+        full = has(c.rest(), "full")
+      }
+      if head == "reindex" {
+        let scope = c.peek()
+        if !["index", "table", "schema", "system", "database"].contains(scope) {
+          raise Invalid("Expected REINDEX scope")
+        }
+        c.pos += 1
+        let concurrent = c.eat("concurrently") || option_cc.unwrap_or(false)
+        let targets = if c.pos < ts.length() {
+          [c.name()]
+        } else if scope == "database" || scope == "system" {
+          []
+        } else {
+          raise Invalid("Missing REINDEX target")
+        }
+        if c.pos != ts.length() {
+          raise Invalid("REINDEX accepts a single target")
+        }
+        return Maintenance(head, targets, concurrent, full)
       }
       while [
               "full", "verbose", "analyze", "concurrently", "table", "index", "only",
@@ -861,7 +922,7 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
           tables.push(c.name())
         }
       }
-      Maintenance(head, tables, concurrent, full)
+      Maintenance(head, tables, false, full)
     }
     _ => OtherStmt(head)
   }
@@ -959,4 +1020,28 @@ fn token_pair(ts : Array[@lexer.Token], a : String, b : String) -> Bool {
 ///|
 pub fn has_keyword(sql : String, word : String) -> Bool {
   has(@lexer.lex(sql).tokens, word)
+}
+
+///|
+/// Return the scope keyword after options, independently of the object name.
+pub fn reindex_scope(sql : String) -> String {
+  let ts = @lexer.lex(sql).tokens
+  let mut depth = 0
+  for i, t in ts {
+    if i == 0 {
+      continue
+    }
+    if t.text == "(" {
+      depth += 1
+      continue
+    }
+    if t.text == ")" {
+      depth -= 1
+      continue
+    }
+    if depth == 0 {
+      return if t.kind == @lexer.Word { t.norm } else { "" }
+    }
+  }
+  ""
 }

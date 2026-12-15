@@ -4,22 +4,22 @@
 
 [中文](README.md) · [Measured verification](verification/REPORT.md) · [Observed bugs](docs/HARNESS_BUG_LOG.md) · [Sources and limits](docs/SOURCES_AND_LIMITS.md)
 
-![Control Room Slate](verification/screenshots/1440-dark.png)
+![Execution check](verification/screenshots/1440-batch.png)
 
 ## Run without installing anything
 
 Open `dist/pg-lockcheck-workbench-offline.html`. Both compiled runtimes, all UI assets, examples, measured benchmark receipts and licenses are embedded. No server, database, CDN or sign-in is needed. `web/dist/` contains the static-site artifact; no deployment has been performed.
 
-Try the queue-cascade example, simulate a two-second timeout, apply its rewrite and recheck, then inspect the new-table transaction exemption and compare both runtimes' SHA-256 hashes.
+Start with the user email index. Compare a single batch with per-statement autocommit. Click a finding to jump to its exact location. Applying a rewrite only edits and rechecks the local SQL. The standalone concurrent index example shows why the original can be preferable. See [execution profiles and reproduction](docs/EXECUTION.md) and [the measured matrix](verification/REPORT.md).
 
 ```sh
 node bin/pg-lockcheck.mjs check migration.sql --pg 17 --format text
 node bin/pg-lockcheck.mjs check migration.sql --pg 18 --engine wasm-gc --format json
 node bin/pg-lockcheck.mjs check migration.sql --format sarif
-node bin/pg-lockcheck.mjs check migration.sql --rewrite --format json
+node bin/pg-lockcheck.mjs check migration.sql --runner migrate --rewrite --format json
 ```
 
-Exit codes: 0 for no critical/unknown result, 1 for blocking findings or incomplete coverage/rewrites, 2 for usage/IO errors. Warnings alone do not fail CI. The CLI never executes SQL.
+Choose `--runner statement` (same connection, autocommit), `batch` (one simple query), `transaction` (an outer transaction), `migrate` (golang-migrate v4.19.0 defaults) or `migrate-multi` (literal semicolon splitting). Without a runner the default is `unknown`. Exit 0 allows warnings, 1 covers conflicts, conditional outcomes and review gates, and 2 covers usage and IO errors. Warnings alone do not fail CI. The CLI never executes SQL.
 
 ## Architecture and language choices
 
@@ -44,7 +44,9 @@ flowchart LR
 
 All parsing, state, rules, rewrites and JSON production live in `.mbt`. JavaScript handles IO, rendering, timing and hashing only. MoonBit ADTs model statements, actions, constraints, types and expressions; typed `suberror` handles parse failures. The RC foreign-library export mechanism exposes the same functions from both targets. JS offers simple loading and smaller compressed delivery; Wasm-GC validates an independent compiler backend using host string builtins. This project's measured workloads favor JS latency; no universal performance claim is made.
 
-Packages: `src/lexer`, `parser`, `catalog`, `locks`, `rules`, `rewriter`, `api`, plus a small common JSON utility. Public functions are `analyze_migration_json(sql, pg_version, long_query_sec)`, `rewrite_migration_json(sql, pg_version)`, `lock_matrix_json()`, and the UI's `queue_projection_json(sql, pg, seconds, override_ms)`.
+Packages include `src/lexer`, `parser`, `catalog`, `locks`, `rules`, `rewriter`, `api`, plus a small common JSON utility. The original exports are `analyze_migration_json(sql, pg_version, long_query_sec)`, `rewrite_migration_json(sql, pg_version)`, `lock_matrix_json()`, and the UI's `queue_projection_json(sql, pg, seconds, override_ms)`.
+
+Call `execution_check_json(sql, pg, seconds, runner)` to get `original` and `analysis` (the preview). Each contains `lock_risk`, runner compatibility, transaction context and send units in `execution`. Use top-level `can_apply` before editing a file. In text mode, blocked previews go to stderr. Also available are `analyze_runner_json(sql, pg, seconds, runner)` and `queue_runner_json(sql, pg, seconds, override_ms, runner)`.
 
 The catalog restores transactional settings, schema evidence and post-savepoint locks on rollback. It preserves all held lock modes because the modes are not totally ordered. New tables are exempt only when creation is proven within the current transaction; IF NOT EXISTS does not establish that proof. Existing referenced parent relations still matter.
 
@@ -59,7 +61,7 @@ The rules cover missing lock/statement timeouts; nonconcurrent indexes; concurre
 | Implementation | Pure MoonBit, JS + Wasm-GC | Established migration linter; see official docs |
 | Scope | 20 rules and a documented DDL subset | Broader rule set; no replacement claim |
 | Project focus | Catalog trace, rollback evidence, illustrative lock queue, rechecked rewrite plan | No unsupported feature-absence claims |
-| Corpus | 40 labeled cases, both local backends | Squawk executable was not installed/run |
+| Corpus | 42 labeled cases, both local backends | Squawk executable was not run |
 | Measurements | Local release artifact sizes and latency | No fabricated binary size, speedup or timing |
 
 [Squawk rule reference](https://squawkhq.com/docs/rules). Corpus accuracy is against fixture labels, not measured agreement with Squawk or production safety. See `verification/PARITY.md` and `BENCHMARK.md`.
@@ -76,9 +78,9 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.tools/browsers" npx playwright install chromium
 npm run verify
 ```
 
-Verification checks formatting and compilation with warnings denied, native snapshots on both targets, all labeled fixtures, CLI formats/exit codes, six preset rewrites, 1,000 deterministic mutated inputs, three-API byte parity, measured sizes and 10/100/500-line latency, offline browser interactions and production-dependency audit. Reports, screenshots, before/after failure evidence and SHA-256 receipts are included.
+Verification checks formatting and compilation with warnings denied, native snapshots on both targets, all labeled fixtures, CLI formats/exit codes, nine presets and separate runner regressions, 1,000 deterministic mutated inputs, five-API byte parity, measured sizes and 10/100/500-line latency, offline browser interactions and production-dependency audit. Reports, screenshots, before/after failure evidence and SHA-256 receipts are included.
 
-The final adversarial audit reproduced 13 failures before fixing them: quoted/custom functions, cast NULL, array widening, invalidated/non-enforced proofs, stale dependent indexes, swallowed inline constraints, malformed syntax and index-drop rewrite semantics. Random fuzzing found no panic or mismatch; that result is not advertised as a universal proof. Browser timing uses 100 batches of 20 calls and clearly labels per-call batch means to avoid zero values caused by timer precision.
+The earlier adversarial audit reproduced 13 failures before fixing them: quoted/custom functions, cast NULL, array widening, invalidated/non-enforced proofs, stale dependent indexes, swallowed inline constraints, malformed syntax and index-drop rewrite semantics. Random fuzzing found no panic or mismatch; that result is not advertised as a universal proof. Browser timing uses 100 batches of 20 calls and clearly labels per-call batch means to avoid zero values caused by timer precision.
 
 CI requires only Node and the delivered core artifacts. For GitHub Actions/GitLab examples, see the Chinese README; the essential command is `node bin/pg-lockcheck.mjs check migrations/next.sql --pg 17 --format sarif`. Adapt the migration path to your CI job.
 
@@ -86,9 +88,9 @@ CI requires only Node and the delivered core artifacts. For GitHub Actions/GitLa
 
 This is a runnable candidate, not a complete PostgreSQL grammar or a database execution oracle. Dynamic SQL, arbitrary expressions/extensions, full partition dependencies and complex CTE DML are outside the complete model. Existing catalog contents, row counts, data validity, dependency objects and application compatibility are unknown. Statements are modeled assuming success, not with a full aborted-transaction executor.
 
-The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Four presets have complete automatic rewrites. Volatile-default backfill and the heavy type/backfill example retain explicit manual gates; their preparatory SQL has zero critical findings, but their full plans remain REVIEW REQUIRED and cannot be applied as SAFE.
+The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Plans that split a transaction or turn one constraint into multiple steps require explicit review. An already suitable concurrent command can be retained verbatim.
 
-Real PostgreSQL integration execution, Safari/Firefox validation and independent human usability review have not been performed. Static SAFE does not guarantee data validity or application compatibility.
+The integration suite used a private PG 18.7 cluster and both postgres driver profiles of golang-migrate v4.19.0. To rerun, set `MIGRATE` to the executable, put PG 18 pg_config on PATH, retain the baseline Git object 813660ab, and run `PG_LOCKCHECK_POSTGRES=1 npm run verify`. Set `PG_LOCKCHECK_CHROMIUM` to a local Chrome executable to use it in place of Playwright’s bundled Chromium. See [the database receipt](verification/POSTGRES.json). Other server versions, live workloads, Safari, Firefox and real mobile hardware remain unverified.
 
 Codex assisted code authoring, testing, official-source checks and screenshot inspection. Automated results and AI visual inspection do not replace independent human review. Review migration plans against the actual schema, data constraints and application rollout before execution.
 

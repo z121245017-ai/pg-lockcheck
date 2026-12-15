@@ -35,7 +35,7 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   "verification/PARITY.md",
-  `# Labeled migration corpus\n\n${passed}/${cases.length} expectations passed on both backends (${(100 * passed) / cases.length}%). This is accuracy against reviewed fixture labels, **not measured agreement with a squawk executable**. Squawk is not installed. Rule mapping is in cases.json; unsupported external rules are not compared.\n`,
+  `# Labeled migration corpus\n\n${passed}/${cases.length} expectations passed on both backends (${(100 * passed) / cases.length}%). This is accuracy against reviewed fixture labels, **not measured agreement with a squawk executable**. The original labels remain in [cases.json](../harness/squawk_parity/cases.json). Runner and rewrite checks are reported separately in [EXECUTION.json](EXECUTION.json).\n`,
 );
 fs.mkdirSync("verification/fixtures", { recursive: true });
 fs.writeFileSync(
@@ -60,6 +60,8 @@ for (const engine of ["js", "wasm-gc"])
           "bin/pg-lockcheck.mjs",
           "check",
           `verification/fixtures/${safe ? "safe" : "unsafe"}.sql`,
+          "--runner",
+          "statement",
           "--engine",
           engine,
           "--format",
@@ -69,7 +71,7 @@ for (const engine of ["js", "wasm-gc"])
       );
       assert.equal(r.status, safe ? 0 : 1, r.stderr);
       if (format !== "text") JSON.parse(r.stdout);
-      cli.push({ engine, format, safe, exit: r.status });
+      cli.push({ engine, runner: "statement", format, safe, exit: r.status });
     }
 for (const engine of ["js", "wasm-gc"]) {
   const r = spawnSync(
@@ -78,6 +80,8 @@ for (const engine of ["js", "wasm-gc"]) {
       "bin/pg-lockcheck.mjs",
       "check",
       "verification/fixtures/unsafe.sql",
+      "--runner",
+      "statement",
       "--engine",
       engine,
       "--format",
@@ -88,7 +92,7 @@ for (const engine of ["js", "wasm-gc"]) {
   );
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(r.stdout).critical_after, 0);
-  cli.push({ engine, rewrite: true, exit: r.status });
+  cli.push({ engine, runner: "statement", rewrite: true, exit: r.status });
 }
 for (const [name, args, code] of [
   ["unknown", ["check", "verification/fixtures/unknown.sql"], 1],

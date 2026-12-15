@@ -17,6 +17,8 @@ pub fn has_keyword(String, String) -> Bool
 
 pub fn parse(String) -> Parsed
 
+pub fn reindex_scope(String) -> String
+
 pub fn render(Array[@lexer.Token]) -> String
 
 pub fn render_index_concurrent(String) -> String
@@ -115,6 +117,7 @@ pub(all) struct IndexDef {
   table : Name
   columns : Array[String]
   concurrent : Bool
+  conditional : Bool
   unique : Bool
   partial : Bool
   simple : Bool

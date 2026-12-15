@@ -1,6 +1,6 @@
 {
   "name": "pg-lockcheck",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -13,6 +13,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
+    "test:postgres": "node harness/postgres.mjs",
+    "test:execution": "node harness/execution.mjs",
     "test:browser": "node harness/browser.mjs",
     "bench": "node harness/bench/run.mjs",
     "test:public": "node harness/public-hygiene.mjs"

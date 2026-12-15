@@ -195,7 +195,14 @@ fn State::restore(s : State, f : Frame) -> Unit {
 }
 
 ///|
-fn State::clear_tx(s : State) -> Unit {
+pub fn State::start_tx(s : State) -> Unit {
+  s.tx_start = Some(s.frame("$tx"))
+  s.in_tx = true
+  s.tx_index += 1
+}
+
+///|
+pub fn State::clear_tx(s : State) -> Unit {
   s.in_tx = false
   s.created = []
   s.held = []
@@ -364,9 +371,7 @@ pub fn State::apply(
       if s.in_tx {
         notes.push("Nested BEGIN does not start a new PostgreSQL transaction")
       } else {
-        s.tx_start = Some(s.frame("$tx"))
-        s.in_tx = true
-        s.tx_index += 1
+        s.start_tx()
       }
     @parser.Commit => s.clear_tx()
     @parser.Rollback => {
@@ -481,14 +486,22 @@ pub fn State::apply(
         }
       }
     }
-    @parser.CreateIndex(i) =>
+    @parser.CreateIndex(i) => {
+      let schema = if i.table.parts.length() >= 2 {
+        i.table.parts[i.table.parts.length() - 2]
+      } else {
+        s.schema()
+      }
+      // A name collision can leave an unrelated index in place. Neither
+      // its key columns nor its validity follow from IF NOT EXISTS.
       s.data.indexes.push({
-        key: s.key(i.name),
+        key: i.name.key(schema),
         table: s.key(i.table),
         columns: i.columns,
-        usable: i.simple && !i.partial,
+        usable: i.simple && !i.partial && !i.conditional,
         owner: None,
       })
+    }
     @parser.DropIndex(ns, _) =>
       for n in ns {
         s.data.indexes = s.data.indexes.filter(i => i.key != s.key(n))

@@ -3,6 +3,12 @@ function $i64_reinterpret_f64(a) {
   $reinterpret_view.setBigUint64(0, BigInt.asUintN(64, a), false);
   return $reinterpret_view.getFloat64(0, false);
 }
+function _M0TP45local14pg_2dlockcheck3src5rules7Profile(param0, param1, param2, param3) {
+  this.mode = param0;
+  this.splitter = param1;
+  this.send = param2;
+  this.outer = param3;
+}
 function _M0TPC16string10StringView(param0, param1, param2) {
   this.str = param0;
   this.start = param1;
@@ -83,6 +89,14 @@ function _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt(param0) {
   this._0 = param0;
 }
 _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt.prototype.$tag = 15;
+function _M0TP45local14pg_2dlockcheck3src5lexer4Span(param0, param1, param2, param3, param4, param5) {
+  this.start_offset = param0;
+  this.end_offset = param1;
+  this.start_line = param2;
+  this.start_col = param3;
+  this.end_line = param4;
+  this.end_col = param5;
+}
 function $oob() {
   throw new Error("Index out of bounds");
 }
@@ -96,7 +110,7 @@ function _M0TPB13StringBuilder(param0) {
 var _M0FPB19int__to__string__js = (x, radix) => {
   return x.toString(radix);
 };
-function _M0TPB4IterGRP45local14pg_2dlockcheck3src6parser6ColumnE(param0, param1) {
+function _M0TPB4IterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(param0, param1) {
   this.f = param0;
   this.size_hint = param1;
 }
@@ -123,7 +137,7 @@ var _M0FPB22js__code__unit__string = (c) => String.fromCharCode(c);
 function _M0TPB8MutLocalGiE(param0) {
   this.val = param0;
 }
-function _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src6parser6ColumnE(param0, param1, param2) {
+function _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(param0, param1, param2) {
   this.buf = param0;
   this.start = param1;
   this.end = param2;
@@ -200,14 +214,6 @@ function _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenE(param0, param1)
 function _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5lexer13LexDiagnosticE(param0, param1) {
   this.buf = param0;
   this.len = param1;
-}
-function _M0TP45local14pg_2dlockcheck3src5lexer4Span(param0, param1, param2, param3, param4, param5) {
-  this.start_offset = param0;
-  this.end_offset = param1;
-  this.start_line = param2;
-  this.start_col = param3;
-  this.end_line = param4;
-  this.end_col = param5;
 }
 function _M0TP45local14pg_2dlockcheck3src5lexer13LexDiagnostic(param0, param1) {
   this.message = param0;
@@ -438,14 +444,15 @@ function _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45loc
   this._0 = param0;
 }
 _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok.prototype.$tag = 1;
-function _M0TP45local14pg_2dlockcheck3src6parser8IndexDef(param0, param1, param2, param3, param4, param5, param6) {
+function _M0TP45local14pg_2dlockcheck3src6parser8IndexDef(param0, param1, param2, param3, param4, param5, param6, param7) {
   this.name = param0;
   this.table = param1;
   this.columns = param2;
   this.concurrent = param3;
-  this.unique = param4;
-  this.partial = param5;
-  this.simple = param6;
+  this.conditional = param4;
+  this.unique = param5;
+  this.partial = param6;
+  this.simple = param7;
 }
 function _M0DTPC16result6ResultGRPB5ArrayGRP45local14pg_2dlockcheck3src6parser6ActionERP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(param0) {
   this._0 = param0;
@@ -571,87 +578,128 @@ function _M0TP45local14pg_2dlockcheck3src5rules10Diagnostic(param0, param1, para
   this.pg_version_note = param8;
   this.statement_index = param9;
 }
+function _M0TP45local14pg_2dlockcheck3src5rules5Issue(param0, param1, param2, param3, param4, param5, param6) {
+  this.code = param0;
+  this.kind = param1;
+  this.span = param2;
+  this.zh = param3;
+  this.en = param4;
+  this.next_zh = param5;
+  this.next_en = param6;
+}
+function _M0TP45local14pg_2dlockcheck3src5rules9Execution(param0, param1, param2, param3, param4) {
+  this.runner = param0;
+  this.issues = param1;
+  this.units = param2;
+  this.compatibility = param3;
+  this.review_required = param4;
+}
+function _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5rules5IssueE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
-function _M0TP45local14pg_2dlockcheck3src5rules8Analysis(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11) {
-  this.diagnostics = param0;
-  this.snapshots = param1;
-  this.parse_errors = param2;
-  this.unknown_count = param3;
-  this.final_state = param4;
-  this.queue = param5;
-  this.queue_lock = param6;
-  this.critical_count = param7;
-  this.warning_count = param8;
-  this.info_count = param9;
-  this.statement_count = param10;
-  this.complete = param11;
+function _M0TP45local14pg_2dlockcheck3src5rules8Analysis(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12) {
+  this.execution = param0;
+  this.diagnostics = param1;
+  this.snapshots = param2;
+  this.parse_errors = param3;
+  this.unknown_count = param4;
+  this.final_state = param5;
+  this.queue = param6;
+  this.queue_lock = param7;
+  this.critical_count = param8;
+  this.warning_count = param9;
+  this.info_count = param10;
+  this.statement_count = param11;
+  this.complete = param12;
 }
-function _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(param0, param1, param2, param3, param4) {
-  this.sql = param0;
-  this.manual_steps = param1;
-  this.deferred_sql = param2;
-  this.atomicity_changed = param3;
-  this.complete = param4;
+function _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(param0, param1, param2, param3, param4, param5, param6) {
+  this.original = param0;
+  this.sql = param1;
+  this.manual_steps = param2;
+  this.manual_steps_zh = param3;
+  this.deferred_sql = param4;
+  this.atomicity_changed = param5;
+  this.complete = param6;
 }
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
 var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
-var _M0MPB4Iter4nextN6constrS599GRP45local14pg_2dlockcheck3src6parser6ColumnE = 0;
-var _M0MPB4Iter4nextN6constrS600GRP45local14pg_2dlockcheck3src6parser6ColumnE = 0;
-var _M0MPB4Iter4nextN6constrS615GcE = 0;
-var _M0MPB4Iter4nextN6constrS616GcE = 0;
-var _M0MPB4Iter4IterN6constrS649GRP45local14pg_2dlockcheck3src6parser6ColumnE = 0;
-var _M0MPB4Iter4IterN6constrS661GcE = 0;
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2769 = { _0: "missing-lock-timeout", _1: "重锁操作缺少不超过 5s 的有效锁等待上限", _2: "Heavy lock without an effective lock timeout of at most 5s", _3: "SET lock_timeout = '2s'; use short isolated transactions; retry after abort." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2770 = { _0: "missing-statement-timeout", _1: "DDL、索引或回填缺少执行时长上限", _2: "DDL, index build or backfill lacks a statement timeout", _3: "SET statement_timeout = '30s'; tune to measured work and use bounded backfills." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2771 = { _0: "require-concurrent-index-creation", _1: "普通索引构建持 SHARE 锁阻塞写入", _2: "Non-concurrent index build blocks writes", _3: "CREATE INDEX CONCURRENTLY outside an explicit transaction." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2772 = { _0: "require-concurrent-index-deletion", _1: "普通删除索引需要 ACCESS EXCLUSIVE 锁", _2: "Non-concurrent index drop takes AccessExclusive", _3: "DROP INDEX CONCURRENTLY outside a transaction; verify constraint dependencies." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2773 = { _0: "concurrent-op-in-transaction", _1: "此并发操作在显式事务块内无效", _2: "This concurrent operation cannot run in an explicit transaction", _3: "Move this operation outside BEGIN/COMMIT; review the loss of atomicity." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2774 = { _0: "volatile-default-table-rewrite", _1: "默认值或生成列可能触发表重写", _2: "Default or generated column can rewrite the table", _3: "Add nullable column first, set future default separately, backfill bounded batches; now() is STABLE." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2775 = { _0: "adding-not-nullable-field", _1: "新非空列缺少已知安全且非 NULL 的默认值", _2: "New required column lacks a known safe non-null default", _3: "Add nullable column, backfill, validate a not-null proof, then constrain." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2776 = { _0: "setting-not-null-full-scan", _1: "缺少已验证非空证明，SET NOT NULL 会在重锁下扫描", _2: "SET NOT NULL scans without a validated not-null proof", _3: "PG12+: add CHECK NOT VALID, commit, validate, commit, SET NOT NULL. PG18: named NOT NULL NOT VALID." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2777 = { _0: "changing-column-type-rewrite", _1: "类型变更缺少免重写证明", _2: "Type change has no known no-rewrite proof", _3: "Use shadow-column expand/contract with application dual writes and reviewed conversion." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2778 = { _0: "adding-fk-without-not-valid", _1: "外键会立即校验存量数据并锁住父子表", _2: "Foreign key immediately validates existing rows and locks both relations", _3: "ADD ... FOREIGN KEY ... NOT VALID; commit; VALIDATE separately." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2779 = { _0: "adding-check-without-not-valid", _1: "CHECK 约束在 ACCESS EXCLUSIVE 下扫描存量数据", _2: "CHECK validates existing rows under AccessExclusive", _3: "ADD CHECK ... NOT VALID; commit; VALIDATE in a separate transaction." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2780 = { _0: "validate-in-same-transaction", _1: "NOT VALID 与 VALIDATE 同事务，先前重锁仍未释放", _2: "Validation in the adding transaction retains the earlier heavy lock", _3: "Commit the ADD NOT VALID transaction before validation." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2781 = { _0: "foreign-key-missing-index", _1: "脚本中没有可证明覆盖外键前导列的索引", _2: "No usable leading-column child index is known from this script", _3: "Verify the real catalog or create a non-partial leading-column index concurrently." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2782 = { _0: "adding-unique-without-using-index", _1: "UNIQUE/PRIMARY KEY 直接构建索引并持重锁", _2: "UNIQUE/PRIMARY KEY builds an index under a heavy lock", _3: "Build a unique index concurrently, then attach USING INDEX; validate data uniqueness first." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2783 = { _0: "ban-destructive-drop", _1: "删除可能破坏仍在运行的旧版应用", _2: "Destructive drop may break old application versions", _3: "Defer contract until old readers/writers are retired and recovery is approved." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2784 = { _0: "ban-rename-breaking-live-app", _1: "直接重命名会打断旧 SQL", _2: "Direct rename can break live application SQL", _3: "Expand with compatible names, migrate clients, then schedule contract." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2785 = { _0: "detach-partition-without-concurrently", _1: "分区分离缺少可用的并发模式", _2: "Partition detach does not use the available concurrent mode", _3: "PG14+: DETACH PARTITION ... CONCURRENTLY outside a transaction; check default partition restrictions." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2786 = { _0: "ban-heavy-maintenance-lock", _1: "维护操作持高冲突锁，可能阻断线上流量", _2: "Heavy maintenance can block live traffic", _3: "Schedule separately; use concurrent reindex where available. TRUNCATE needs explicit operational approval." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2787 = { _0: "mixed-ddl-and-dml-backfill", _1: "DDL 与回填同事务，事务持锁时间被延长", _2: "DDL and backfill in one transaction extend heavy-lock lifetime", _3: "Commit DDL promptly; backfill in independent bounded batches with monitoring." };
-var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2788 = { _0: "multi-table-lock-deadlock-risk", _1: "单事务涉及多张存量表重锁或显式独占锁", _2: "Multiple existing-table heavy locks or explicit exclusive locking", _3: "Use short transactions and a consistent global lock order; deadlock is a possibility, not a prediction." };
-var _M0FP45local14pg_2dlockcheck3src6common3arrN6recordS2006 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src6common3objN6recordS2003 = new _M0TPC16string10StringView(",", 0, 1);
-var _M0MP45local14pg_2dlockcheck3src5rules8Analysis4jsonN5tupleS2982 = { _0: "schema_version", _1: "1" };
-var _M0MPC16string10StringView4findN6constrS837 = 0;
-var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2410 = new _M0TPC16string10StringView("\"", 0, 1);
-var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2411 = new _M0TPC16string10StringView("\"\"", 0, 2);
-var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2412 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2305 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2038 = new _M0TPC16string10StringView("\"\"", 0, 2);
-var _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2039 = new _M0TPC16string10StringView("\"", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src6parser5parseN6constrS2367 = new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt("invalid");
-var _M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2483 = { _0: "at_ms", _1: "0" };
-var _M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2484 = { _0: "at_ms", _1: "1000" };
-var _M0MPC16string6String4trimN6recordS1228 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2510 = new _M0TPC16string10StringView("'", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2511 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2512 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2513 = new _M0TPC16string10StringView("", 0, 0);
-var _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2588 = new _M0TPC16string10StringView("'", 0, 1);
-var _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2589 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS2987 = new _M0TPC16string10StringView("\"", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS2988 = new _M0TPC16string10StringView("\"\"", 0, 2);
-var _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3003 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3004 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3005 = new _M0TPC16string10StringView(", ", 0, 2);
-var _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3006 = new _M0TPC16string10StringView("\n", 0, 1);
-var _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3007 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0MPB4Iter4nextN6constrS628GRP45local14pg_2dlockcheck3src5rules10DiagnosticE = 0;
+var _M0MPB4Iter4nextN6constrS629GRP45local14pg_2dlockcheck3src5rules10DiagnosticE = 0;
+var _M0MPB4Iter4nextN6constrS652GcE = 0;
+var _M0MPB4Iter4nextN6constrS653GcE = 0;
+var _M0MPB4Iter4IterN6constrS702GRP45local14pg_2dlockcheck3src5rules10DiagnosticE = 0;
+var _M0MPB4Iter4IterN6constrS720GcE = 0;
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2973 = { _0: "missing-lock-timeout", _1: "重锁操作缺少不超过 5s 的有效锁等待上限", _2: "Heavy lock without an effective lock timeout of at most 5s", _3: "SET lock_timeout = '2s'; use short isolated transactions; retry after abort." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2974 = { _0: "missing-statement-timeout", _1: "DDL、索引或回填缺少执行时长上限", _2: "DDL, index build or backfill lacks a statement timeout", _3: "SET statement_timeout = '30s'; tune to measured work and use bounded backfills." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2975 = { _0: "require-concurrent-index-creation", _1: "普通建索引持有 SHARE 锁，阻塞写入", _2: "Non-concurrent index build blocks writes", _3: "CREATE INDEX CONCURRENTLY outside an explicit transaction." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2976 = { _0: "require-concurrent-index-deletion", _1: "普通删除索引需要 ACCESS EXCLUSIVE 锁", _2: "Non-concurrent index drop takes AccessExclusive", _3: "DROP INDEX CONCURRENTLY outside a transaction; verify constraint dependencies." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2977 = { _0: "concurrent-op-in-transaction", _1: "此命令不能在事务块内执行", _2: "This command cannot run in a transaction block", _3: "Send the command alone outside a transaction. Review the change in atomicity." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2978 = { _0: "volatile-default-table-rewrite", _1: "默认值或生成列可能触发表重写", _2: "Default or generated column can rewrite the table", _3: "Add nullable column first, set future default separately, backfill bounded batches; now() is STABLE." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2979 = { _0: "adding-not-nullable-field", _1: "新非空列缺少已知安全且非 NULL 的默认值", _2: "New required column lacks a known safe non-null default", _3: "Add nullable column, backfill, validate a not-null proof, then constrain." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2980 = { _0: "setting-not-null-full-scan", _1: "缺少已验证非空证明，SET NOT NULL 会在重锁下扫描", _2: "SET NOT NULL scans without a validated not-null proof", _3: "PG12+: add CHECK NOT VALID, commit, validate, commit, SET NOT NULL. PG18: named NOT NULL NOT VALID." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2981 = { _0: "changing-column-type-rewrite", _1: "类型变更缺少免重写证明", _2: "Type change has no known no-rewrite proof", _3: "Use shadow-column expand/contract with application dual writes and reviewed conversion." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2982 = { _0: "adding-fk-without-not-valid", _1: "外键会立即校验存量数据并锁住父子表", _2: "Foreign key immediately validates existing rows and locks both relations", _3: "ADD ... FOREIGN KEY ... NOT VALID; commit; VALIDATE separately." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2983 = { _0: "adding-check-without-not-valid", _1: "CHECK 约束在 ACCESS EXCLUSIVE 下扫描存量数据", _2: "CHECK validates existing rows under AccessExclusive", _3: "ADD CHECK ... NOT VALID; commit; VALIDATE in a separate transaction." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2984 = { _0: "validate-in-same-transaction", _1: "NOT VALID 与 VALIDATE 同事务，先前重锁仍未释放", _2: "Validation in the adding transaction retains the earlier heavy lock", _3: "Commit the ADD NOT VALID transaction before validation." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2985 = { _0: "foreign-key-missing-index", _1: "脚本中没有可证明覆盖外键前导列的索引", _2: "No usable leading-column child index is known from this script", _3: "Verify the real catalog or create a non-partial leading-column index concurrently." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2986 = { _0: "adding-unique-without-using-index", _1: "UNIQUE/PRIMARY KEY 直接构建索引并持重锁", _2: "UNIQUE/PRIMARY KEY builds an index under a heavy lock", _3: "Build a unique index concurrently, then attach USING INDEX; validate data uniqueness first." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2987 = { _0: "ban-destructive-drop", _1: "删除可能破坏仍在运行的旧版应用", _2: "Destructive drop may break old application versions", _3: "Defer contract until old readers/writers are retired and recovery is approved." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2988 = { _0: "ban-rename-breaking-live-app", _1: "直接重命名会打断旧 SQL", _2: "Direct rename can break live application SQL", _3: "Expand with compatible names, migrate clients, then schedule contract." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2989 = { _0: "detach-partition-without-concurrently", _1: "分区分离缺少可用的并发模式", _2: "Partition detach does not use the available concurrent mode", _3: "PG14+: DETACH PARTITION ... CONCURRENTLY outside a transaction; check default partition restrictions." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2990 = { _0: "ban-heavy-maintenance-lock", _1: "维护操作持高冲突锁，可能阻断线上流量", _2: "Heavy maintenance can block live traffic", _3: "Schedule separately; use concurrent reindex where available. TRUNCATE needs explicit operational approval." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2991 = { _0: "mixed-ddl-and-dml-backfill", _1: "DDL 与回填同事务，事务持锁时间被延长", _2: "DDL and backfill in one transaction extend heavy-lock lifetime", _3: "Commit DDL promptly; backfill in independent bounded batches with monitoring." };
+var _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2992 = { _0: "multi-table-lock-deadlock-risk", _1: "单事务涉及多张存量表重锁或显式独占锁", _2: "Multiple existing-table heavy locks or explicit exclusive locking", _3: "Use short transactions and a consistent global lock order; deadlock is a possibility, not a prediction." };
+var _M0FP45local14pg_2dlockcheck3src5rules7profileN6recordS3184 = new _M0TP45local14pg_2dlockcheck3src5rules7Profile("unknown", "unknown", "unknown", false);
+var _M0FP45local14pg_2dlockcheck3src6common3arrN6recordS2179 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src6common3objN6recordS2176 = new _M0TPC16string10StringView(",", 0, 1);
+var _M0MPC16string10StringView4findN6constrS908 = 0;
+var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2610 = new _M0TPC16string10StringView("\"", 0, 1);
+var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2611 = new _M0TPC16string10StringView("\"\"", 0, 2);
+var _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2612 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2211 = new _M0TPC16string10StringView("\"\"", 0, 2);
+var _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2212 = new _M0TPC16string10StringView("\"", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6constrS2478 = new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt("unknown");
+var _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2479 = new _M0TPC16string10StringView("'", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2480 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2481 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src6parser5parseN6constrS2558 = new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt("invalid");
+var _M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2683 = { _0: "at_ms", _1: "0" };
+var _M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2684 = { _0: "at_ms", _1: "1000" };
+var _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3085 = { _0: "运行器用外层事务包住整份迁移。", _1: "The runner wraps the migration in a transaction. " };
+var _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3086 = { _0: "多条语句整批发送会开启隐式事务。", _1: "PostgreSQL opens an implicit transaction for a multi-command send. " };
+var _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3087 = { _0: "SQL 自带的事务尚未结束。", _1: "The SQL transaction is still open. " };
+var _M0MPC16string6String4trimN6recordS1313 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2710 = new _M0TPC16string10StringView("'", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2711 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2712 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2713 = new _M0TPC16string10StringView("", 0, 0);
+var _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2789 = new _M0TPC16string10StringView("'", 0, 1);
+var _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2790 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP45local14pg_2dlockcheck3src5rules9executionN6recordS3152 = new _M0TP45local14pg_2dlockcheck3src5lexer4Span(0, 0, 1, 1, 1, 1);
+var _M0MP45local14pg_2dlockcheck3src5rules8Analysis4jsonN5tupleS3349 = { _0: "schema_version", _1: "2" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS3356 = new _M0TPC16string10StringView("\"", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS3357 = new _M0TPC16string10StringView("\"\"", 0, 2);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3373 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3374 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3375 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3376 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3377 = new _M0TPC16string10StringView(", ", 0, 2);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3378 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3379 = new _M0TPC16string10StringView("\n", 0, 1);
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3516 = { _0: "系统目录不能并发重建", _1: "System catalogs cannot be reindexed concurrently" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3517 = { _0: "分区父表不能并发建索引", _1: "Concurrent builds cannot target a partitioned parent" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3518 = { _0: "验证时仍持有重锁", _1: "Heavy lock retained through validation" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3519 = { _0: "需要确认执行方式", _1: "Confirm how the file is sent" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3520 = { _0: "分号会切开 SQL 原文", _1: "The runner splits inside SQL" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3521 = { _0: "需要人工复核", _1: "Review needed" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3522 = { _0: "", _1: "" };
+var _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3523 = { _0: "target", _1: "\"original\"" };
 function _M0MPC16string10StringView12unsafe__view(self, start, end) {
   return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
 }
@@ -869,7 +917,7 @@ function _M0MPC16string6String16unsafe__char__at(self, index) {
     return c1;
   }
 }
-function _M0MPC14byte4Byte7to__hexN14to__hex__digitS562(i) {
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS591(i) {
   if (i < 10) {
     const _p = (i + 48 | 0) & 255;
     return _p;
@@ -881,8 +929,8 @@ function _M0MPC14byte4Byte7to__hexN14to__hex__digitS562(i) {
 }
 function _M0MPC14byte4Byte7to__hex(b) {
   const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS562((b / 16 | 0) & 255));
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS562((b % 16 | 0) & 255));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS591((b / 16 | 0) & 255));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS591((b % 16 | 0) & 255));
   const _p = _self;
   return _p.val;
 }
@@ -967,18 +1015,18 @@ function _M0IP016_24default__implPB4Show6outputGiE(self, logger) {
 function _M0IP016_24default__implPB4Show6outputGdE(self, logger) {
   logger.method_table.method_0(logger.self, _M0IPC16double6DoublePB4Show10to__string(self));
 }
-function _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(self) {
+function _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self) {
   const _func = self.f;
   const result = _func();
   const _bind = self.size_hint;
   if (result === undefined) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS600GRP45local14pg_2dlockcheck3src6parser6ColumnE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS629GRP45local14pg_2dlockcheck3src5rules10DiagnosticE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS599GRP45local14pg_2dlockcheck3src6parser6ColumnE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS628GRP45local14pg_2dlockcheck3src5rules10DiagnosticE;
     }
   }
   return result;
@@ -988,13 +1036,13 @@ function _M0MPB4Iter4nextGcE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === -1) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS616GcE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS653GcE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS615GcE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS652GcE;
     }
   }
   return result;
@@ -1002,16 +1050,16 @@ function _M0MPB4Iter4nextGcE(self) {
 function _M0MPC13int3Int18to__string_2einner(self, radix) {
   return _M0FPB19int__to__string__js(self, radix);
 }
-function _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src6parser6ColumnE(f, size_hint) {
+function _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(f, size_hint) {
   let size_hint$2;
   if (size_hint === undefined) {
     size_hint$2 = undefined;
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS649GRP45local14pg_2dlockcheck3src6parser6ColumnE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS702GRP45local14pg_2dlockcheck3src5rules10DiagnosticE;
   }
-  return new _M0TPB4IterGRP45local14pg_2dlockcheck3src6parser6ColumnE(f, size_hint$2);
+  return new _M0TPB4IterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(f, size_hint$2);
 }
 function _M0MPB4Iter4IterGcE(f, size_hint) {
   let size_hint$2;
@@ -1020,7 +1068,7 @@ function _M0MPB4Iter4IterGcE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS661GcE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS720GcE;
   }
   return new _M0TPB4IterGcE(f, size_hint$2);
 }
@@ -1335,7 +1383,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS837;
+      return _M0MPC16string10StringView4findN6constrS908;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -1766,7 +1814,7 @@ function _M0MPC16string6String12trim_2einner(self, chars) {
 function _M0MPC16string6String4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String4trimN6recordS1228;
+    chars = _M0MPC16string6String4trimN6recordS1313;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -2052,10 +2100,10 @@ function _M0FPB19join__string__viewsGsE(parts, separator) {
 function _M0IPC13int3IntPB4Show10to__string(self) {
   return _M0MPC13int3Int18to__string_2einner(self, 10);
 }
-function _M0MPC15array9ArrayView4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(self) {
+function _M0MPC15array9ArrayView4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self) {
   const i = new _M0TPB8MutLocalGiE(0);
   const len = self.end - self.start | 0;
-  return _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src6parser6ColumnE(() => {
+  return _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(() => {
     if (i.val < len) {
       const elem = self.buf[self.start + i.val | 0];
       i.val = i.val + 1 | 0;
@@ -2065,8 +2113,8 @@ function _M0MPC15array9ArrayView4iterGRP45local14pg_2dlockcheck3src6parser6Colum
     }
   }, len);
 }
-function _M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(self) {
-  return _M0MPC15array9ArrayView4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(new _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src6parser6ColumnE(self.buf, 0, self.len));
+function _M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self) {
+  return _M0MPC15array9ArrayView4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(new _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self.buf, 0, self.len));
 }
 function _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(len) {
   return new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src6parser6ColumnE(new Array(len), len);
@@ -2089,21 +2137,6 @@ function _M0IPC16option6OptionPB2Eq5equalGiE(self, other) {
     }
   }
 }
-function _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4ExprE(self, other) {
-  if (self === undefined) {
-    return other === undefined;
-  } else {
-    const _Some = self;
-    const _x = _Some;
-    if (other === undefined) {
-      return false;
-    } else {
-      const _Some$2 = other;
-      const _y = _Some$2;
-      return _M0IP45local14pg_2dlockcheck3src6parser4ExprPB2Eq5equal(_x, _y);
-    }
-  }
-}
 function _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4NameE(self, other) {
   if (self === undefined) {
     return other === undefined;
@@ -2116,6 +2149,21 @@ function _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4N
       const _Some$2 = other;
       const _y = _Some$2;
       return _M0IP45local14pg_2dlockcheck3src6parser4NamePB2Eq5equal(_x, _y);
+    }
+  }
+}
+function _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4ExprE(self, other) {
+  if (self === undefined) {
+    return other === undefined;
+  } else {
+    const _Some = self;
+    const _x = _Some;
+    if (other === undefined) {
+      return false;
+    } else {
+      const _Some$2 = other;
+      const _y = _Some$2;
+      return _M0IP45local14pg_2dlockcheck3src6parser4ExprPB2Eq5equal(_x, _y);
     }
   }
 }
@@ -2179,6 +2227,15 @@ function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(s
     return f(_t);
   }
 }
+function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser9StatementRP45local14pg_2dlockcheck3src5lexer4SpanE(self, f) {
+  if (self === undefined) {
+    return undefined;
+  } else {
+    const _Some = self;
+    const _t = _Some;
+    return f(_t);
+  }
+}
 function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser6ColumnRP45local14pg_2dlockcheck3src6parser10ColumnTypeE(self, f) {
   if (self === undefined) {
     return undefined;
@@ -2227,6 +2284,15 @@ function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser4ExprbE(s
 function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src7catalog5IndexbE(self, f) {
   if (self === undefined) {
     return -1;
+  } else {
+    const _Some = self;
+    const _t = _Some;
+    return f(_t);
+  }
+}
+function _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5rules10DiagnosticsE(self, f) {
+  if (self === undefined) {
+    return undefined;
   } else {
     const _Some = self;
     const _t = _Some;
@@ -2283,7 +2349,7 @@ function _M0MPB3Map4iterGsRPC14json4JsonE(self) {
   const curr_entry = new _M0TPB8MutLocalGORPB5EntryGsRPC14json4JsonEE(self.head);
   const len = self.size;
   const remaining = new _M0TPB8MutLocalGiE(len);
-  return _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src6parser6ColumnE(() => {
+  return _M0MPB4Iter4IterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(() => {
     _L: {
       if (remaining.val > 0) {
         const _bind = curr_entry.val;
@@ -2306,9 +2372,24 @@ function _M0MPB3Map4iterGsRPC14json4JsonE(self) {
     return undefined;
   }, len);
 }
+function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self, f) {
+  while (true) {
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _x = _Some;
+      if (f(_x)) {
+        return _x;
+      }
+      continue;
+    }
+  }
+}
 function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser6ColumnE(self, f) {
   while (true) {
-    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(self);
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
     if (_bind === undefined) {
       return undefined;
     } else {
@@ -2323,7 +2404,37 @@ function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser6ColumnE(s
 }
 function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(self, f) {
   while (true) {
-    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(self);
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _x = _Some;
+      if (f(_x)) {
+        return _x;
+      }
+      continue;
+    }
+  }
+}
+function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules5IssueE(self, f) {
+  while (true) {
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _x = _Some;
+      if (f(_x)) {
+        return _x;
+      }
+      continue;
+    }
+  }
+}
+function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser9StatementE(self, f) {
+  while (true) {
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
     if (_bind === undefined) {
       return undefined;
     } else {
@@ -2338,7 +2449,7 @@ function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(s
 }
 function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5lexer5TokenE(self, f) {
   while (true) {
-    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(self);
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
     if (_bind === undefined) {
       return undefined;
     } else {
@@ -2353,7 +2464,7 @@ function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5lexer5TokenE(sel
 }
 function _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5TableE(self, f) {
   while (true) {
-    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(self);
+    const _bind = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self);
     if (_bind === undefined) {
       return undefined;
     } else {
@@ -2414,7 +2525,7 @@ function _M0MPC15array5Array4copyGRP45local14pg_2dlockcheck3src7catalog4HeldE(se
   _M0MPC15array5Array12unsafe__blitGRP45local14pg_2dlockcheck3src7catalog4HeldE(arr, 0, self, 0, len);
   return arr;
 }
-function _M0MPC15array5Array3getGsE(self, index) {
+function _M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(self, index) {
   const len = self.len;
   return index >= 0 && index < len ? self.buf[index] : undefined;
 }
@@ -2689,7 +2800,7 @@ function _M0MPC14json4Json17stringify_2einner(self, escape_slash, indent, replac
           const _Object = _x;
           const _iterator = _Object._0;
           const _first = _Object._1;
-          const _bind$2 = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src6parser6ColumnE(_iterator);
+          const _bind$2 = _M0MPB4Iter4nextGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(_iterator);
           if (_bind$2 === undefined) {
             depth = depth - 1 | 0;
             _M0MPC15array5Array3popGsE(stack);
@@ -2839,10 +2950,10 @@ function _M0FP45local14pg_2dlockcheck3src6common3obj(items) {
       break;
     }
   }
-  return `{${_M0MPC15array5Array4joinGsE(_p, _M0FP45local14pg_2dlockcheck3src6common3objN6recordS2003)}}`;
+  return `{${_M0MPC15array5Array4joinGsE(_p, _M0FP45local14pg_2dlockcheck3src6common3objN6recordS2176)}}`;
 }
 function _M0FP45local14pg_2dlockcheck3src6common3arr(items) {
-  return `[${_M0MPC15array5Array4joinGsE(items, _M0FP45local14pg_2dlockcheck3src6common3arrN6recordS2006)}]`;
+  return `[${_M0MPC15array5Array4joinGsE(items, _M0FP45local14pg_2dlockcheck3src6common3arrN6recordS2179)}]`;
 }
 function _M0FP45local14pg_2dlockcheck3src6common7strings(items) {
   const _p = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(items.len);
@@ -2987,7 +3098,7 @@ function _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql) {
         if (c === 45 && next === 45) {
           i = i + 2 | 0;
           while (true) {
-            if (i < n && _M0FP45local14pg_2dlockcheck3src6common4unit(sql, i) !== 10) {
+            if (i < n && (_M0FP45local14pg_2dlockcheck3src6common4unit(sql, i) !== 10 && _M0FP45local14pg_2dlockcheck3src6common4unit(sql, i) !== 13)) {
               i = i + 1 | 0;
               continue;
             } else {
@@ -3176,7 +3287,7 @@ function _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql) {
       while (true) {
         const p = _tmp;
         if (p < i) {
-          if (_M0FP45local14pg_2dlockcheck3src6common4unit(sql, p) === 10) {
+          if (_M0FP45local14pg_2dlockcheck3src6common4unit(sql, p) === 10 || _M0FP45local14pg_2dlockcheck3src6common4unit(sql, p) === 13 && _M0FP45local14pg_2dlockcheck3src6common4unit(sql, p + 1 | 0) !== 10) {
             line = line + 1 | 0;
             col = 1;
           } else {
@@ -3202,7 +3313,7 @@ function _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql) {
         } else {
           if (_M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(kind, 1)) {
             const _p$3 = text.length - 1 | 0;
-            norm = _M0MPC16string6String12replace__all(_M0FP45local14pg_2dlockcheck3src6common5slice(text, 1, _p$3 > 1 ? _p$3 : 1), _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2038, _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2039);
+            norm = _M0MPC16string6String12replace__all(_M0FP45local14pg_2dlockcheck3src6common5slice(text, 1, _p$3 > 1 ? _p$3 : 1), _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2211, _M0FP45local14pg_2dlockcheck3src5lexer3lexN6recordS2212);
           } else {
             norm = text;
           }
@@ -3216,38 +3327,38 @@ function _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql) {
   }
   return new _M0TP45local14pg_2dlockcheck3src5lexer5Lexed(tokens, diagnostics);
 }
-function _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_x_597, _x_598) {
-  switch (_x_597) {
+function _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_x_612, _x_613) {
+  switch (_x_612) {
     case 0: {
-      if (_x_598 === 0) {
+      if (_x_613 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_598 === 1) {
+      if (_x_613 === 1) {
         return true;
       } else {
         return false;
       }
     }
     case 2: {
-      if (_x_598 === 2) {
+      if (_x_613 === 2) {
         return true;
       } else {
         return false;
       }
     }
     case 3: {
-      if (_x_598 === 3) {
+      if (_x_613 === 3) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_598 === 4) {
+      if (_x_613 === 4) {
         return true;
       } else {
         return false;
@@ -3255,84 +3366,84 @@ function _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_x_5
     }
   }
 }
-function _M0IP45local14pg_2dlockcheck3src6parser10ColumnTypePB2Eq5equal(_x_579, _x_580) {
-  switch (_x_579.$tag) {
+function _M0IP45local14pg_2dlockcheck3src6parser10ColumnTypePB2Eq5equal(_x_594, _x_595) {
+  switch (_x_594.$tag) {
     case 0: {
-      const _Varchar = _x_579;
-      const _$42$x0_581 = _Varchar._0;
-      if (_x_580.$tag === 0) {
-        const _Varchar$2 = _x_580;
-        const _$42$y0_582 = _Varchar$2._0;
-        return _M0IPC16option6OptionPB2Eq5equalGiE(_$42$x0_581, _$42$y0_582);
+      const _Varchar = _x_594;
+      const _$42$x0_596 = _Varchar._0;
+      if (_x_595.$tag === 0) {
+        const _Varchar$2 = _x_595;
+        const _$42$y0_597 = _Varchar$2._0;
+        return _M0IPC16option6OptionPB2Eq5equalGiE(_$42$x0_596, _$42$y0_597);
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_580.$tag === 1) {
+      if (_x_595.$tag === 1) {
         return true;
       } else {
         return false;
       }
     }
     case 2: {
-      if (_x_580.$tag === 2) {
+      if (_x_595.$tag === 2) {
         return true;
       } else {
         return false;
       }
     }
     case 3: {
-      if (_x_580.$tag === 3) {
+      if (_x_595.$tag === 3) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      const _Named = _x_579;
-      const _$42$x0_583 = _Named._0;
-      if (_x_580.$tag === 4) {
-        const _Named$2 = _x_580;
-        const _$42$y0_584 = _Named$2._0;
-        return _$42$x0_583 === _$42$y0_584;
+      const _Named = _x_594;
+      const _$42$x0_598 = _Named._0;
+      if (_x_595.$tag === 4) {
+        const _Named$2 = _x_595;
+        const _$42$y0_599 = _Named$2._0;
+        return _$42$x0_598 === _$42$y0_599;
       } else {
         return false;
       }
     }
   }
 }
-function _M0IP45local14pg_2dlockcheck3src6parser4ExprPB2Eq5equal(_x_569, _x_570) {
-  return _x_569.raw === _x_570.raw && _M0IP45local14pg_2dlockcheck3src6parser8ExprKindPB2Eq5equal(_x_569.kind, _x_570.kind) && _x_569.non_null === _x_570.non_null;
+function _M0IP45local14pg_2dlockcheck3src6parser4ExprPB2Eq5equal(_x_584, _x_585) {
+  return _x_584.raw === _x_585.raw && _M0IP45local14pg_2dlockcheck3src6parser8ExprKindPB2Eq5equal(_x_584.kind, _x_585.kind) && _x_584.non_null === _x_585.non_null;
 }
-function _M0IP45local14pg_2dlockcheck3src6parser4NamePB2Eq5equal(_x_563, _x_564) {
-  return _M0IPC15array5ArrayPB2Eq5equalGsE(_x_563.parts, _x_564.parts);
+function _M0IP45local14pg_2dlockcheck3src6parser4NamePB2Eq5equal(_x_578, _x_579) {
+  return _M0IPC15array5ArrayPB2Eq5equalGsE(_x_578.parts, _x_579.parts);
 }
-function _M0IP45local14pg_2dlockcheck3src6parser8ExprKindPB2Eq5equal(_x_219, _x_220) {
-  switch (_x_219) {
+function _M0IP45local14pg_2dlockcheck3src6parser8ExprKindPB2Eq5equal(_x_234, _x_235) {
+  switch (_x_234) {
     case 0: {
-      if (_x_220 === 0) {
+      if (_x_235 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_220 === 1) {
+      if (_x_235 === 1) {
         return true;
       } else {
         return false;
       }
     }
     case 2: {
-      if (_x_220 === 2) {
+      if (_x_235 === 2) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_220 === 3) {
+      if (_x_235 === 3) {
         return true;
       } else {
         return false;
@@ -3341,7 +3452,7 @@ function _M0IP45local14pg_2dlockcheck3src6parser8ExprKindPB2Eq5equal(_x_219, _x_
   }
 }
 function _M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) {
-  return _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGsE(c.ts, c.pos), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 0) || _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 4) ? t.norm : ""), "");
+  return _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(c.ts, c.pos), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 0) || _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 4) ? t.norm : ""), "");
 }
 function _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, s) {
   if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) === s && c.pos < c.ts.len) {
@@ -3360,7 +3471,7 @@ function _M0MP45local14pg_2dlockcheck3src6parser6Cursor6expect(c, s) {
 }
 function _M0MP45local14pg_2dlockcheck3src6parser6Cursor5ident(c) {
   _L: {
-    const _bind = _M0MPC15array5Array3getGsE(c.ts, c.pos);
+    const _bind = _M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(c.ts, c.pos);
     if (_bind === undefined) {
       break _L;
     } else {
@@ -3653,7 +3764,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser21expression__with__raw(ts, raw)
           kind = 1;
         }
       }
-      if ((_M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 0) || _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 1)) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGsE(ts, i + 1 | 0), (x) => x.text === "("), false)) {
+      if ((_M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 0) || _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 1)) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(ts, i + 1 | 0), (x) => x.text === "("), false)) {
         let custom;
         if (_M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 1)) {
           custom = true;
@@ -3798,7 +3909,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser7decimal(s) {
 }
 function _M0FP45local14pg_2dlockcheck3src6parser11parse__type(sql, ts) {
   const raw = _M0FP45local14pg_2dlockcheck3src6parser13slice__tokens(sql, ts);
-  const first = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGsE(ts, 0), (t) => t.norm), "");
+  const first = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(ts, 0), (t) => t.norm), "");
   let _tmp;
   let _p;
   _L: {
@@ -3829,7 +3940,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__type(sql, ts) {
     return new _M0DTP45local14pg_2dlockcheck3src6parser10ColumnType5Named(raw);
   }
   if (first === "varchar" || first === "character" && _M0FP45local14pg_2dlockcheck3src6parser3has(ts, "varying")) {
-    const n = _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokeniE(_M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5lexer5TokenE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(ts), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 3)), (t) => _M0FP45local14pg_2dlockcheck3src6parser7decimal(t.text));
+    const n = _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokeniE(_M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5lexer5TokenE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(ts), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 3)), (t) => _M0FP45local14pg_2dlockcheck3src6parser7decimal(t.text));
     return _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGibE(n, (v) => v <= 0), false) ? new _M0DTP45local14pg_2dlockcheck3src6parser10ColumnType5Named(raw) : new _M0DTP45local14pg_2dlockcheck3src6parser10ColumnType7Varchar(n);
   } else {
     if (ts.len === 1) {
@@ -3861,7 +3972,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser11token__pair(ts, a, b) {
     const i = _tmp;
     if (i < _bind) {
       const t = _bind$2[i];
-      if (_M0FP45local14pg_2dlockcheck3src6parser7keyword(t, a) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGsE(ts, i + 1 | 0), (x) => _M0FP45local14pg_2dlockcheck3src6parser7keyword(x, b)), false)) {
+      if (_M0FP45local14pg_2dlockcheck3src6parser7keyword(t, a) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(ts, i + 1 | 0), (x) => _M0FP45local14pg_2dlockcheck3src6parser7keyword(x, b)), false)) {
         found = true;
       }
       _tmp = i + 1 | 0;
@@ -4022,7 +4133,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser10constraint(sql, c, inline_col)
         const _col = _Some;
         columns = new _M0TPB5ArrayGsE([_col], 1);
       }
-      check_column = _M0MPC15array5Array3getGsE(columns, 0);
+      check_column = _M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(columns, 0);
     } else {
       if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) === "(") {
         const _bind = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5group(c);
@@ -4261,7 +4372,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser6column(sql, ts) {
                           if (_tmp$7) {
                             _tmp$6 = true;
                           } else {
-                            _tmp$6 = t.norm === "not" && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGsE(rest, i + 1 | 0), (x) => _M0FP45local14pg_2dlockcheck3src6parser7keyword(x, "null")), false);
+                            _tmp$6 = t.norm === "not" && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(rest, i + 1 | 0), (x) => _M0FP45local14pg_2dlockcheck3src6parser7keyword(x, "null")), false);
                           }
                           _tmp$5 = _tmp$6;
                         }
@@ -4634,6 +4745,9 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
   const c = new _M0TP45local14pg_2dlockcheck3src6parser6Cursor(ts, 0);
   const head = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c);
   c.pos = c.pos + 1 | 0;
+  if (head === "") {
+    return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(_M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6constrS2478);
+  }
   _L: {
     _L$2: {
       _L$3: {
@@ -4780,7 +4894,8 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
                 } else {
                   if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "index")) {
                     const concurrent = _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "concurrently");
-                    if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "if")) {
+                    const conditional = _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "if");
+                    if (conditional) {
                       const _bind$4 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor6expect(c, "not");
                       if (_bind$4.$tag === 1) {
                         const _ok = _bind$4;
@@ -4796,71 +4911,83 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
                         return _bind$5;
                       }
                     }
-                    const _bind$4 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4name(c);
                     let name;
+                    if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) === "on") {
+                      if (conditional) {
+                        return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("IF NOT EXISTS requires an explicit index name"));
+                      }
+                      name = new _M0TP45local14pg_2dlockcheck3src6parser4Name(new _M0TPB5ArrayGsE([], 0));
+                    } else {
+                      const _bind$4 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5ident(c);
+                      let ident;
+                      if (_bind$4.$tag === 1) {
+                        const _ok = _bind$4;
+                        ident = _ok._0;
+                      } else {
+                        return _bind$4;
+                      }
+                      if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) === ".") {
+                        return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Qualify the indexed table, not the index name"));
+                      }
+                      name = new _M0TP45local14pg_2dlockcheck3src6parser4Name(new _M0TPB5ArrayGsE([ident], 1));
+                    }
+                    const _bind$4 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor6expect(c, "on");
                     if (_bind$4.$tag === 1) {
                       const _ok = _bind$4;
-                      name = _ok._0;
+                      _ok._0;
                     } else {
                       return _bind$4;
                     }
-                    const _bind$5 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor6expect(c, "on");
+                    _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "only");
+                    const _bind$5 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4name(c);
+                    let table;
                     if (_bind$5.$tag === 1) {
                       const _ok = _bind$5;
-                      _ok._0;
+                      table = _ok._0;
                     } else {
                       return _bind$5;
                     }
-                    _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "only");
-                    const _bind$6 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4name(c);
-                    let table;
+                    if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "using")) {
+                      const _bind$6 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5ident(c);
+                      if (_bind$6.$tag === 1) {
+                        const _ok = _bind$6;
+                        _ok._0;
+                      } else {
+                        return _bind$6;
+                      }
+                    }
+                    const _bind$6 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5group(c);
+                    let _tmp$3;
                     if (_bind$6.$tag === 1) {
                       const _ok = _bind$6;
-                      table = _ok._0;
+                      _tmp$3 = _ok._0;
                     } else {
                       return _bind$6;
                     }
-                    if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "using")) {
-                      const _bind$7 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5ident(c);
-                      if (_bind$7.$tag === 1) {
-                        const _ok = _bind$7;
-                        _ok._0;
-                      } else {
-                        return _bind$7;
-                      }
-                    }
-                    const _bind$7 = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5group(c);
-                    let _tmp$3;
+                    const _bind$7 = _M0FP45local14pg_2dlockcheck3src6parser5split(_tmp$3);
+                    let parts;
                     if (_bind$7.$tag === 1) {
                       const _ok = _bind$7;
-                      _tmp$3 = _ok._0;
-                    } else {
-                      return _bind$7;
-                    }
-                    const _bind$8 = _M0FP45local14pg_2dlockcheck3src6parser5split(_tmp$3);
-                    let parts;
-                    if (_bind$8.$tag === 1) {
-                      const _ok = _bind$8;
                       parts = _ok._0;
                     } else {
-                      return _bind$8;
+                      return _bind$7;
                     }
                     if (parts.len === 0) {
                       return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Index column list is empty"));
                     }
-                    const _bind$9 = parts.len;
-                    const _bind$10 = parts.buf;
+                    const _bind$8 = parts.len;
+                    const _bind$9 = parts.buf;
                     let _tmp$4 = 0;
                     while (true) {
                       const _ = _tmp$4;
-                      if (_ < _bind$9) {
-                        const part = _bind$10[_];
-                        const _bind$11 = _M0FP45local14pg_2dlockcheck3src6parser14validate__expr(part, "INDEX");
-                        if (_bind$11.$tag === 1) {
-                          const _ok = _bind$11;
+                      if (_ < _bind$8) {
+                        const part = _bind$9[_];
+                        const _bind$10 = _M0FP45local14pg_2dlockcheck3src6parser14validate__expr(part, "INDEX");
+                        if (_bind$10.$tag === 1) {
+                          const _ok = _bind$10;
                           _ok._0;
                         } else {
-                          return _bind$11;
+                          return _bind$10;
                         }
                         _tmp$4 = _ + 1 | 0;
                         continue;
@@ -4935,39 +5062,39 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
                     const tail = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4rest(c);
                     const _p$5 = tail.len;
                     const _p$6 = tail.buf;
-                    let _bind$11;
+                    let _bind$10;
                     let _tmp$6 = 0;
                     while (true) {
                       const _p$7 = _tmp$6;
                       if (_p$7 < _p$5) {
                         const _p$8 = _p$6[_p$7];
                         if (_M0FP45local14pg_2dlockcheck3src6parser7keyword(_p$8, "where")) {
-                          _bind$11 = _p$7;
+                          _bind$10 = _p$7;
                           break;
                         }
                         _tmp$6 = _p$7 + 1 | 0;
                         continue;
                       } else {
-                        _bind$11 = undefined;
+                        _bind$10 = undefined;
                         break;
                       }
                     }
-                    if (_bind$11 === undefined) {
+                    if (_bind$10 === undefined) {
                     } else {
-                      const _Some = _bind$11;
+                      const _Some = _bind$10;
                       const _wi = _Some;
-                      const _bind$12 = _wi + 1 | 0;
-                      const _bind$13 = tail.len;
-                      const _bind$14 = _bind$12 < 0 ? 0 : _bind$12 > _bind$13 ? _bind$13 : _bind$12;
-                      const _bind$15 = _M0FP45local14pg_2dlockcheck3src6parser14validate__expr(_M0MPC15array9ArrayView9to__ownedGsE(new _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src5lexer5TokenE(tail.buf, _bind$14, _bind$13)), "WHERE");
-                      if (_bind$15.$tag === 1) {
-                        const _ok = _bind$15;
+                      const _bind$11 = _wi + 1 | 0;
+                      const _bind$12 = tail.len;
+                      const _bind$13 = _bind$11 < 0 ? 0 : _bind$11 > _bind$12 ? _bind$12 : _bind$11;
+                      const _bind$14 = _M0FP45local14pg_2dlockcheck3src6parser14validate__expr(_M0MPC15array9ArrayView9to__ownedGsE(new _M0TPB9ArrayViewGRP45local14pg_2dlockcheck3src5lexer5TokenE(tail.buf, _bind$13, _bind$12)), "WHERE");
+                      if (_bind$14.$tag === 1) {
+                        const _ok = _bind$14;
                         _ok._0;
                       } else {
-                        return _bind$15;
+                        return _bind$14;
                       }
                     }
-                    return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt11CreateIndex(new _M0TP45local14pg_2dlockcheck3src6parser8IndexDef(name, table, columns, concurrent, unique, _M0FP45local14pg_2dlockcheck3src6parser3has(tail, "where"), simple)));
+                    return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt11CreateIndex(new _M0TP45local14pg_2dlockcheck3src6parser8IndexDef(name, table, columns, concurrent, conditional, unique, _M0FP45local14pg_2dlockcheck3src6parser3has(tail, "where"), simple)));
                   } else {
                     return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt9OtherStmt(head));
                   }
@@ -5162,7 +5289,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
                 } else {
                   return _bind$6;
                 }
-                return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt4Lock(tables, _M0MPC15array5Array4joinGsE(modes, _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2305)));
+                return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt4Lock(tables, _M0MPC15array5Array4joinGsE(modes, _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2481)));
               }
               case "vacuum": {
                 break _L;
@@ -5183,7 +5310,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
           }
           return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(_M0DTP45local14pg_2dlockcheck3src6parser4Stmt6Commit__);
         }
-        _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "work");
+        _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "work") || _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "transaction");
         if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "to")) {
           _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "savepoint");
           const _bind = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5ident(c);
@@ -5225,16 +5352,125 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
     }
     return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt3Dml(head, _tmp));
   }
-  const full = _M0FP45local14pg_2dlockcheck3src6parser3has(_M0MP45local14pg_2dlockcheck3src6parser6Cursor4rest(c), "full");
-  const concurrent = _M0FP45local14pg_2dlockcheck3src6parser3has(_M0MP45local14pg_2dlockcheck3src6parser6Cursor4rest(c), "concurrently");
+  let full = false;
+  let option_cc = -1;
   if (_M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c) === "(") {
     const _bind = _M0MP45local14pg_2dlockcheck3src6parser6Cursor5group(c);
+    let _tmp;
     if (_bind.$tag === 1) {
       const _ok = _bind;
-      _ok._0;
+      _tmp = _ok._0;
     } else {
       return _bind;
     }
+    const _bind$2 = _M0FP45local14pg_2dlockcheck3src6parser5split(_tmp);
+    let _bind$3;
+    if (_bind$2.$tag === 1) {
+      const _ok = _bind$2;
+      _bind$3 = _ok._0;
+    } else {
+      return _bind$2;
+    }
+    const _bind$4 = _bind$3.len;
+    const _bind$5 = _bind$3.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$4) {
+        const option = _bind$5[_];
+        if (option.len === 0) {
+          return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Empty maintenance option"));
+        }
+        if (0 >= option.len) {
+          $panic();
+        }
+        const key = option.buf[0].norm;
+        if (head === "reindex" && key === "concurrently" || head === "vacuum" && key === "full") {
+          const value = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(option, 1), (t) => _M0MPC16string6String12replace__all(_M0MPC16string6String9to__lower(t.norm), _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2479, _M0FP45local14pg_2dlockcheck3src6parser11parse__stmtN6recordS2480)), "true");
+          let on;
+          switch (value) {
+            case "true": {
+              on = true;
+              break;
+            }
+            case "on": {
+              on = true;
+              break;
+            }
+            case "1": {
+              on = true;
+              break;
+            }
+            case "yes": {
+              on = true;
+              break;
+            }
+            case "false": {
+              on = false;
+              break;
+            }
+            case "off": {
+              on = false;
+              break;
+            }
+            case "0": {
+              on = false;
+              break;
+            }
+            case "no": {
+              on = false;
+              break;
+            }
+            default: {
+              return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Expected a boolean maintenance option"));
+            }
+          }
+          if (key === "full") {
+            full = on;
+          } else {
+            option_cc = on;
+          }
+        }
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    if (head === "vacuum") {
+      full = _M0FP45local14pg_2dlockcheck3src6parser3has(_M0MP45local14pg_2dlockcheck3src6parser6Cursor4rest(c), "full");
+    }
+  }
+  if (head === "reindex") {
+    const scope = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c);
+    if (!_M0MPC15array5Array8containsGsE(new _M0TPB5ArrayGsE(["index", "table", "schema", "system", "database"], 5), scope)) {
+      return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Expected REINDEX scope"));
+    }
+    c.pos = c.pos + 1 | 0;
+    const concurrent = _M0MP45local14pg_2dlockcheck3src6parser6Cursor3eat(c, "concurrently") || _M0MPC16option6Option10unwrap__orGbE(option_cc, false);
+    let targets;
+    if (c.pos < ts.len) {
+      const _bind = _M0MP45local14pg_2dlockcheck3src6parser6Cursor4name(c);
+      let _tmp;
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        _tmp = _ok._0;
+      } else {
+        return _bind;
+      }
+      targets = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src6parser4NameE([_tmp], 1);
+    } else {
+      if (scope === "database" || scope === "system") {
+        targets = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src6parser4NameE([], 0);
+      } else {
+        return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("Missing REINDEX target"));
+      }
+    }
+    if (c.pos !== ts.len) {
+      return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE3Err(new _M0DTPC15error5Error60local_2fpg_2dlockcheck_2fsrc_2fparser_2eParseError_2eInvalid("REINDEX accepts a single target"));
+    }
+    return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt11Maintenance(head, targets, concurrent, full));
   }
   while (true) {
     if (_M0MPC15array5Array8containsGsE(new _M0TPB5ArrayGsE(["full", "verbose", "analyze", "concurrently", "table", "index", "only"], 7), _M0MP45local14pg_2dlockcheck3src6parser6Cursor4peek(c))) {
@@ -5272,7 +5508,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser11parse__stmt(sql, ts) {
       }
     }
   }
-  return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt11Maintenance(head, tables, concurrent, full));
+  return new _M0DTPC16result6ResultGRP45local14pg_2dlockcheck3src6parser4StmtRP45local14pg_2dlockcheck3src6parser10ParseErrorE2Ok(new _M0DTP45local14pg_2dlockcheck3src6parser4Stmt11Maintenance(head, tables, false, full));
 }
 function _M0FP45local14pg_2dlockcheck3src6parser5parse(sql) {
   const lexed = _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql);
@@ -5355,7 +5591,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser5parse(sql) {
             const _Invalid = _try_err;
             const _msg = _Invalid._0;
             _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(diagnostics, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic(_msg, loc));
-            kind = _M0FP45local14pg_2dlockcheck3src6parser5parseN6constrS2367;
+            kind = _M0FP45local14pg_2dlockcheck3src6parser5parseN6constrS2558;
           }
           _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(statements, new _M0TP45local14pg_2dlockcheck3src6parser9Statement(kind, raw, loc));
         }
@@ -5408,7 +5644,7 @@ function _M0FP45local14pg_2dlockcheck3src6parser19concurrent__reindex(sql) {
     return sql;
   }
   let idx = 1;
-  if (_M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGsE(ts, idx), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 4) && t.text === "("), false)) {
+  if (_M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokenbE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(ts, idx), (t) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 4) && t.text === "("), false)) {
     let depth = 1;
     idx = idx + 1 | 0;
     while (true) {
@@ -5468,6 +5704,41 @@ function _M0FP45local14pg_2dlockcheck3src6parser19concurrent__reindex(sql) {
 function _M0FP45local14pg_2dlockcheck3src6parser12has__keyword(sql, word) {
   return _M0FP45local14pg_2dlockcheck3src6parser3has(_M0FP45local14pg_2dlockcheck3src5lexer3lex(sql).tokens, word);
 }
+function _M0FP45local14pg_2dlockcheck3src6parser14reindex__scope(sql) {
+  const ts = _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql).tokens;
+  let depth = 0;
+  const _bind = ts.len;
+  const _bind$2 = ts.buf;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const t = _bind$2[i];
+      _L: {
+        if (i === 0) {
+          break _L;
+        }
+        if (t.text === "(") {
+          depth = depth + 1 | 0;
+          break _L;
+        }
+        if (t.text === ")") {
+          depth = depth - 1 | 0;
+          break _L;
+        }
+        if (depth === 0) {
+          return _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t.kind, 0) ? t.norm : "";
+        }
+        break _L;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return "";
+}
 function _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(self) {
   const _p = self.parts;
   const _p$2 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p.len);
@@ -5478,7 +5749,7 @@ function _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(self) {
     const _p$5 = _tmp;
     if (_p$5 < _p$3) {
       const _p$6 = _p$4[_p$5];
-      const _p$7 = `\"${_M0MPC16string6String12replace__all(_p$6, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2410, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2411)}\"`;
+      const _p$7 = `\"${_M0MPC16string6String12replace__all(_p$6, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2610, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2611)}\"`;
       _p$2.buf[_p$5] = _p$7;
       _tmp = _p$5 + 1 | 0;
       continue;
@@ -5486,7 +5757,7 @@ function _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(self) {
       break;
     }
   }
-  return _M0MPC15array5Array4joinGsE(_p$2, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2412);
+  return _M0MPC15array5Array4joinGsE(_p$2, _M0MP45local14pg_2dlockcheck3src6parser4Name3sqlN6recordS2612);
 }
 function _M0MP45local14pg_2dlockcheck3src6parser4Name3key(self, schema) {
   if (self.parts.len === 1) {
@@ -5841,8 +6112,8 @@ function _M0FP45local14pg_2dlockcheck3src5locks11queue__json(lock, long_sec, tim
   const _p$2 = release - 1200 | 0;
   const wait = _p$2 > 0 ? _p$2 : 0;
   const events = new _M0TPB5ArrayGsE([], 0);
-  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(events, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2483, { _0: "until_ms", _1: _M0FP45local14pg_2dlockcheck3src6common3num(end) }, { _0: "actor", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("long_query") }, { _0: "state", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("holding AccessShare") }], 4)));
-  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(events, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2484, { _0: "until_ms", _1: _M0FP45local14pg_2dlockcheck3src6common3num(blocked ? release : 1000) }, { _0: "actor", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("migration") }, { _0: "state", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(blocked ? "waiting AccessExclusive" : "no AccessShare conflict") }], 4)));
+  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(events, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2683, { _0: "until_ms", _1: _M0FP45local14pg_2dlockcheck3src6common3num(end) }, { _0: "actor", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("long_query") }, { _0: "state", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("holding AccessShare") }], 4)));
+  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(events, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0FP45local14pg_2dlockcheck3src5locks11queue__jsonN5tupleS2684, { _0: "until_ms", _1: _M0FP45local14pg_2dlockcheck3src6common3num(blocked ? release : 1000) }, { _0: "actor", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("migration") }, { _0: "state", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(blocked ? "waiting AccessExclusive" : "no AccessShare conflict") }], 4)));
   if (blocked && release > 1200) {
     let _tmp = 0;
     while (true) {
@@ -5894,7 +6165,7 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State18statement__timeout(s) {
   }
 }
 function _M0FP45local14pg_2dlockcheck3src7catalog7timeout(raw) {
-  const r = _M0MPC16string6String9to__lower(_M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(_M0MPC16string10StringView9to__owned(_M0MPC16string6String4trim(raw, undefined)), _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2510, _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2511), _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2512, _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2513));
+  const r = _M0MPC16string6String9to__lower(_M0MPC16string6String12replace__all(_M0MPC16string6String12replace__all(_M0MPC16string10StringView9to__owned(_M0MPC16string6String4trim(raw, undefined)), _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2710, _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2711), _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2712, _M0FP45local14pg_2dlockcheck3src7catalog7timeoutN6recordS2713));
   let i = 0;
   while (true) {
     if (i < r.length && (_M0FP45local14pg_2dlockcheck3src6common4unit(r, i) >= 48 && _M0FP45local14pg_2dlockcheck3src6common4unit(r, i) <= 57)) {
@@ -5947,6 +6218,11 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State7restore(s, f) {
   s.ddl = _M0MPC15array5Array4copyGRP45local14pg_2dlockcheck3src7catalog4HeldE(f.ddl);
   s.dml = f.dml;
 }
+function _M0MP45local14pg_2dlockcheck3src7catalog5State9start__tx(s) {
+  s.tx_start = _M0MP45local14pg_2dlockcheck3src7catalog5State5frame(s, "$tx");
+  s.in_tx = true;
+  s.tx_index = s.tx_index + 1 | 0;
+}
 function _M0MP45local14pg_2dlockcheck3src7catalog5State9clear__tx(s) {
   s.in_tx = false;
   s.created = new _M0TPB5ArrayGsE([], 0);
@@ -5964,10 +6240,10 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(s, n) {
 }
 function _M0MP45local14pg_2dlockcheck3src7catalog5State5table(s, n) {
   const k = _M0MP45local14pg_2dlockcheck3src7catalog5State3key(s, n);
-  return _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5TableE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(s.data.tables), (t) => t.key === k);
+  return _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5TableE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(s.data.tables), (t) => t.key === k);
 }
 function _M0MP45local14pg_2dlockcheck3src7catalog5State12column__type(s, n, col) {
-  return _M0MPC16option6Option4bindGRP45local14pg_2dlockcheck3src7catalog5TableRP45local14pg_2dlockcheck3src6parser10ColumnTypeE(_M0MP45local14pg_2dlockcheck3src7catalog5State5table(s, n), (t) => _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser6ColumnRP45local14pg_2dlockcheck3src6parser10ColumnTypeE(_M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser6ColumnE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(t.columns), (c) => c.name === col), (c) => c.typ));
+  return _M0MPC16option6Option4bindGRP45local14pg_2dlockcheck3src7catalog5TableRP45local14pg_2dlockcheck3src6parser10ColumnTypeE(_M0MP45local14pg_2dlockcheck3src7catalog5State5table(s, n), (t) => _M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser6ColumnRP45local14pg_2dlockcheck3src6parser10ColumnTypeE(_M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser6ColumnE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(t.columns), (c) => c.name === col), (c) => c.typ));
 }
 function _M0MP45local14pg_2dlockcheck3src7catalog5State17proved__not__null(s, n, col) {
   const k = _M0MP45local14pg_2dlockcheck3src7catalog5State3key(s, n);
@@ -6223,7 +6499,7 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(s, st, pg) {
             }
             break _L;
           }
-          const _bind$4 = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(s.data.indexes), (x) => x.key === k.val);
+          const _bind$4 = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(s.data.indexes), (x) => x.key === k.val);
           if (_bind$4 === undefined) {
           } else {
             const _Some = _bind$4;
@@ -6248,9 +6524,7 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(s, st, pg) {
           if (s.in_tx) {
             _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(notes, "Nested BEGIN does not start a new PostgreSQL transaction");
           } else {
-            s.tx_start = _M0MP45local14pg_2dlockcheck3src7catalog5State5frame(s, "$tx");
-            s.in_tx = true;
-            s.tx_index = s.tx_index + 1 | 0;
+            _M0MP45local14pg_2dlockcheck3src7catalog5State9start__tx(s);
           }
           break;
         }
@@ -6337,7 +6611,7 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(s, st, pg) {
             } else {
               if (_name$4 === "search_path") {
                 const toks = _M0FP45local14pg_2dlockcheck3src5lexer3lex(_value).tokens;
-                const schema = _reset ? "public" : _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGsE(toks, 0), (t) => _M0MPC16string6String12replace__all(t.norm, _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2588, _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2589)), "public");
+                const schema = _reset ? "public" : _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5lexer5TokensE(_M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(toks, 0), (t) => _M0MPC16string6String12replace__all(t.norm, _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2789, _M0MP45local14pg_2dlockcheck3src7catalog5State5applyN6recordS2790)), "public");
                 let _tmp;
                 if (schema === "$user") {
                   _tmp = true;
@@ -6483,7 +6757,18 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(s, st, pg) {
         case 9: {
           const _CreateIndex = _bind;
           const _i = _CreateIndex._0;
-          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(s.data.indexes, new _M0TP45local14pg_2dlockcheck3src7catalog5Index(_M0MP45local14pg_2dlockcheck3src7catalog5State3key(s, _i.name), _M0MP45local14pg_2dlockcheck3src7catalog5State3key(s, _i.table), _i.columns, _i.simple && !_i.partial, undefined));
+          let schema;
+          if (_i.table.parts.len >= 2) {
+            const _bind$4 = _i.table.parts;
+            const _bind$5 = _i.table.parts.len - 2 | 0;
+            if (_bind$5 < 0 || _bind$5 >= _bind$4.len) {
+              $panic();
+            }
+            schema = _bind$4.buf[_bind$5];
+          } else {
+            schema = _M0MP45local14pg_2dlockcheck3src7catalog5State6schema(s);
+          }
+          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(s.data.indexes, new _M0TP45local14pg_2dlockcheck3src7catalog5Index(_M0MP45local14pg_2dlockcheck3src6parser4Name3key(_i.name, schema), _M0MP45local14pg_2dlockcheck3src7catalog5State3key(s, _i.table), _i.columns, _i.simple && (!_i.partial && !_i.conditional), undefined));
           break;
         }
         case 10: {
@@ -7360,24 +7645,24 @@ function _M0MP45local14pg_2dlockcheck3src7catalog5State4json(s) {
   }
   return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp, _tmp$2, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _tmp$10, _tmp$11, _tmp$12, _tmp$14, _tmp$16, _tmp$18, _tmp$21, { _0: "unvalidated_constraints", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(_p$31) }], 16));
 }
-function _M0IP45local14pg_2dlockcheck3src5rules8SeverityPB2Eq5equal(_x_118, _x_119) {
-  switch (_x_118) {
+function _M0IP45local14pg_2dlockcheck3src5rules8SeverityPB2Eq5equal(_x_218, _x_219) {
+  switch (_x_218) {
     case 0: {
-      if (_x_119 === 0) {
+      if (_x_219 === 0) {
         return true;
       } else {
         return false;
       }
     }
     case 1: {
-      if (_x_119 === 1) {
+      if (_x_219 === 1) {
         return true;
       } else {
         return false;
       }
     }
     default: {
-      if (_x_119 === 2) {
+      if (_x_219 === 2) {
         return true;
       } else {
         return false;
@@ -7416,64 +7701,64 @@ function _M0MP45local14pg_2dlockcheck3src5rules10Diagnostic4json(d) {
 function _M0FP45local14pg_2dlockcheck3src5rules4rule(id) {
   switch (id) {
     case 1: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2769;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2973;
     }
     case 2: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2770;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2974;
     }
     case 3: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2771;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2975;
     }
     case 4: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2772;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2976;
     }
     case 5: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2773;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2977;
     }
     case 6: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2774;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2978;
     }
     case 7: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2775;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2979;
     }
     case 8: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2776;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2980;
     }
     case 9: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2777;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2981;
     }
     case 10: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2778;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2982;
     }
     case 11: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2779;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2983;
     }
     case 12: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2780;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2984;
     }
     case 13: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2781;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2985;
     }
     case 14: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2782;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2986;
     }
     case 15: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2783;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2987;
     }
     case 16: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2784;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2988;
     }
     case 17: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2785;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2989;
     }
     case 18: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2786;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2990;
     }
     case 19: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2787;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2991;
     }
     default: {
-      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2788;
+      return _M0FP45local14pg_2dlockcheck3src5rules4ruleN5tupleS2992;
     }
   }
 }
@@ -7666,8 +7951,701 @@ function _M0FP45local14pg_2dlockcheck3src5rules11constraints(out, c, n, state, l
     }
   }
 }
-function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
+function _M0FP45local14pg_2dlockcheck3src5rules10standalone(st) {
+  const _bind = st.kind;
+  switch (_bind.$tag) {
+    case 9: {
+      const _CreateIndex = _bind;
+      const _i = _CreateIndex._0;
+      return _i.concurrent;
+    }
+    case 10: {
+      const _DropIndex = _bind;
+      return _DropIndex._1;
+    }
+    case 12: {
+      const _Maintenance = _bind;
+      const _k = _Maintenance._0;
+      const _ns = _Maintenance._1;
+      const _cc = _Maintenance._2;
+      return _k === "vacuum" || (_k === "cluster" && _ns.len === 0 || _k === "reindex" && (_cc || _M0MPC15array5Array8containsGsE(new _M0TPB5ArrayGsE(["schema", "system", "database"], 3), _M0FP45local14pg_2dlockcheck3src6parser14reindex__scope(st.raw))));
+    }
+    case 8: {
+      const _AlterTable = _bind;
+      const _actions = _AlterTable._1;
+      const _p = _actions.len;
+      const _p$2 = _actions.buf;
+      let _tmp = 0;
+      while (true) {
+        const _p$3 = _tmp;
+        if (_p$3 < _p) {
+          const _p$4 = _p$2[_p$3];
+          const _p$5 = _p$4.kind;
+          let _tmp$2;
+          if (_p$5.$tag === 11) {
+            const _p$6 = _p$5;
+            const _p$7 = _p$6._0;
+            if (_p$7 === "detach") {
+              const _p$8 = _p$6._2;
+              if (_p$8 === true) {
+                _tmp$2 = true;
+              } else {
+                _tmp$2 = false;
+              }
+            } else {
+              _tmp$2 = false;
+            }
+          } else {
+            _tmp$2 = false;
+          }
+          if (_tmp$2) {
+            return true;
+          }
+          _tmp = _p$3 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return false;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP45local14pg_2dlockcheck3src5rules7command(st) {
+  if (_M0FP45local14pg_2dlockcheck3src5rules10standalone(st)) {
+    _L: {
+      _L$2: {
+        const _bind = st.kind;
+        switch (_bind.$tag) {
+          case 8: {
+            return "DETACH PARTITION CONCURRENTLY";
+          }
+          case 9: {
+            break _L$2;
+          }
+          case 10: {
+            break _L$2;
+          }
+          case 12: {
+            const _Maintenance = _bind;
+            const _x = _Maintenance._0;
+            if (_x === "reindex") {
+              const _x$2 = _Maintenance._2;
+              if (_x$2 === true) {
+                break _L$2;
+              } else {
+                break _L;
+              }
+            } else {
+              break _L;
+            }
+          }
+          default: {
+            break _L;
+          }
+        }
+      }
+      return `${_M0MP45local14pg_2dlockcheck3src6parser9Statement3tag(st)} CONCURRENTLY`;
+    }
+    return _M0MP45local14pg_2dlockcheck3src6parser9Statement3tag(st);
+  } else {
+    _L: {
+      const _bind = st.kind;
+      if (_bind.$tag === 6) {
+        const _Setting = _bind;
+        const _x = _Setting._2;
+        if (_x === true) {
+          return "SET LOCAL";
+        } else {
+          break _L;
+        }
+      } else {
+        break _L;
+      }
+    }
+    return _M0MP45local14pg_2dlockcheck3src6parser9Statement3tag(st);
+  }
+}
+function _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st) {
+  const tokens = _M0FP45local14pg_2dlockcheck3src5lexer3lex(st.raw).tokens;
+  const t = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5lexer5TokenE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(tokens), (t$2) => _M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(t$2.kind, 0) && t$2.norm === "concurrently");
+  if (t === undefined) {
+    return st.span;
+  } else {
+    const _Some = t;
+    const _tok = _Some;
+    const s = _tok.span;
+    const offset = st.span.start_offset;
+    const line = st.span.start_line - 1 | 0;
+    const col = s.start_line === 1 ? st.span.start_col - 1 | 0 : 0;
+    const _bind = offset + s.start_offset | 0;
+    const _bind$2 = offset + s.end_offset | 0;
+    const _bind$3 = line + s.start_line | 0;
+    const _bind$4 = line + s.end_line | 0;
+    const _bind$5 = col + s.start_col | 0;
+    const _bind$6 = col + s.end_col | 0;
+    return new _M0TP45local14pg_2dlockcheck3src5lexer4Span(_bind, _bind$2, _bind$3, _bind$5, _bind$4, _bind$6);
+  }
+}
+function _M0FP45local14pg_2dlockcheck3src5rules17assess__statement(issues, r, st, tx, count, state) {
+  const span = st.span;
+  const _bind = st.kind;
+  switch (_bind.$tag) {
+    case 12: {
+      const _Maintenance = _bind;
+      const _x = _Maintenance._0;
+      if (_x === "reindex") {
+        const _cc = _Maintenance._2;
+        if (_M0FP45local14pg_2dlockcheck3src6parser14reindex__scope(st.raw) === "system") {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX009", _cc ? "conflict" : "lock", _cc ? _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st) : span, "PostgreSQL 不支持并发重建系统目录索引。逐句发送也无法解除此限制。", "PostgreSQL cannot reindex system catalogs concurrently, even in a separate send.", "确认维护窗口和数据库范围。在事务外单独执行普通 REINDEX SYSTEM，先评估阻塞影响。", "Review blocking and the database scope. Schedule plain REINDEX SYSTEM alone outside a transaction."));
+        }
+      }
+      break;
+    }
+    case 9: {
+      const _CreateIndex = _bind;
+      const _i = _CreateIndex._0;
+      if ((_i.concurrent || !_M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(state, _i.table)) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src7catalog5TablebE(_M0MP45local14pg_2dlockcheck3src7catalog5State5table(state, _i.table), (t) => t.partitioned), false)) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX010", _i.concurrent ? "conflict" : "lock", _i.concurrent ? _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st) : span, "脚本声明了分区父表。PostgreSQL 不允许在父表上直接并发建索引。", "The script declares a partitioned parent. PostgreSQL cannot build an index on that parent concurrently.", "核对所有分区及索引定义。分别并发创建子索引，再规划父索引与挂接步骤，或为普通索引安排维护窗口。", "Check each partition and index definition. Plan concurrent child builds and attachment to the parent, or schedule a regular build."));
+      }
+      break;
+    }
+  }
+  if (_M0FP45local14pg_2dlockcheck3src5rules10standalone(st)) {
+    const name = _M0FP45local14pg_2dlockcheck3src5rules7command(st);
+    const _p = "autocommit";
+    if (!(tx === _p)) {
+      let reason;
+      switch (tx) {
+        case "outer": {
+          reason = _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3085;
+          break;
+        }
+        case "implicit": {
+          reason = _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3086;
+          break;
+        }
+        default: {
+          reason = _M0FP45local14pg_2dlockcheck3src5rules17assess__statementN5tupleS3087;
+        }
+      }
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("PG005", "conflict", _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st), `${reason._0}${name} 不能在事务块内执行。`, `${reason._1}${name} cannot run in a transaction block.`, "先确认允许分步提交。使用同一连接设置超时，在事务外单独发送该命令，完成后恢复设置。", "Send this command alone with autocommit and no wrapper. Confirm partial commits are acceptable and set timeouts on the same connection."));
+    } else {
+      if (r.mode === "unknown") {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX001", "conditional", _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st), `${name} 必须单独发送。外层事务${count > 1 ? "和整批发送" : ""}会导致冲突。`, `${name} needs its own send. An outer transaction${count > 1 ? " or a multi-command batch" : ""} will fail.`, "确认使用自动提交且没有外层事务，再选择实际的发送方式。", "Confirm autocommit without an outer transaction and select the actual runner."));
+      }
+    }
+  }
+  _L: {
+    _L$2: {
+      const _bind$2 = st.kind;
+      switch (_bind$2.$tag) {
+        case 0: {
+          break _L$2;
+        }
+        case 1: {
+          break _L$2;
+        }
+        case 2: {
+          break _L$2;
+        }
+        case 6: {
+          const _Setting = _bind$2;
+          const _x$2 = _Setting._2;
+          if (_x$2 === true) {
+            if (tx === "autocommit") {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX004", r.mode === "unknown" ? "conditional" : "review", span, "逐句自动提交时，SET LOCAL 对下一条语句无效。它只在同一事务或同一多语句批次中有效。", "SET LOCAL expires before the next autocommit send. It applies within a transaction or a multi-command batch.", "确认目标命令允许进入事务。若必须单独执行，请在同一连接设置会话超时并在完成后恢复。", "Check whether the command allows a transaction. For standalone work, set and restore session timeouts on one connection."));
+              return;
+            } else {
+              return;
+            }
+          } else {
+            return;
+          }
+        }
+        case 10: {
+          const _DropIndex = _bind$2;
+          const _ns = _DropIndex._0;
+          const _x$3 = _DropIndex._1;
+          if (_x$3 === true) {
+            if (_ns.len !== 1 || _M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "cascade")) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX005", "conflict", span, "并发删索引只允许一个目标，且不支持 CASCADE。", "Concurrent index drops require one target and cannot cascade.", "逐个检查索引依赖，再分别安排删除。", "Review dependencies and schedule each drop separately."));
+              return;
+            } else {
+              return;
+            }
+          } else {
+            return;
+          }
+        }
+        case 14: {
+          if (tx === "autocommit") {
+            break _L;
+          } else {
+            if (tx === "implicit") {
+              const _bind$3 = st.kind;
+              if (_bind$3.$tag === 3) {
+                break _L;
+              } else {
+                return;
+              }
+            } else {
+              return;
+            }
+          }
+        }
+        case 3: {
+          if (tx === "autocommit") {
+            break _L;
+          } else {
+            if (tx === "implicit") {
+              const _bind$3 = st.kind;
+              if (_bind$3.$tag === 3) {
+                break _L;
+              } else {
+                return;
+              }
+            } else {
+              return;
+            }
+          }
+        }
+        default: {
+          return;
+        }
+      }
+    }
+    if (r.outer || r.mode === "unknown") {
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX002", r.outer ? "review" : "conditional", span, "SQL 包含事务控制，外层事务与脚本可能争用提交边界。", "SQL transaction control can interfere with a runner-owned transaction.", "确认由脚本或运行器中的一方负责提交，核对回滚范围。", "Choose one owner for transaction control and verify the rollback boundary."));
+    }
+    if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "chain") || _M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "prepared")) {
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX003", "review", span, "无法可靠推演链式或两阶段事务。", "Chained or prepared transactions are outside this model.", "请按真实的事务边界逐步核查。", "Review the actual transaction boundaries."));
+      return;
+    } else {
+      return;
+    }
+  }
+  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX006", r.mode === "unknown" ? "conditional" : "conflict", span, "此命令需要显式事务块。", "This command requires an explicit transaction block.", "确认事务起止位置及锁的释放时间。", "Verify explicit transaction boundaries and lock lifetime."));
+}
+function _M0FP45local14pg_2dlockcheck3src5rules10unit__json(start, end, commands) {
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "start_offset", _1: _M0FP45local14pg_2dlockcheck3src6common3num(start) }, { _0: "end_offset", _1: _M0FP45local14pg_2dlockcheck3src6common3num(end) }, { _0: "commands", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(commands) }], 3));
+}
+function _M0FP45local14pg_2dlockcheck3src5rules11send__units(sql, r, stmts, commands, broken) {
+  if (r.mode === "unknown" || stmts.len === 0) {
+    return new _M0TPB5ArrayGsE([], 0);
+  }
+  if (r.send === "file") {
+    return new _M0TPB5ArrayGsE([_M0FP45local14pg_2dlockcheck3src5rules10unit__json(0, sql.length, commands)], 1);
+  }
+  const units = new _M0TPB5ArrayGsE([], 0);
+  if (r.send === "fragment") {
+    let start = 0;
+    let idx = 0;
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i <= sql.length) {
+        if (i === sql.length || _M0FP45local14pg_2dlockcheck3src6common4unit(sql, i) === 59) {
+          const _p = i + 1 | 0;
+          const _p$2 = sql.length;
+          const end = _p < _p$2 ? _p : _p$2;
+          let _tmp$2;
+          if (start < end) {
+            let _tmp$3;
+            if (i < sql.length) {
+              _tmp$3 = true;
+            } else {
+              const _bind = _M0MPC16string6String4trim(_M0FP45local14pg_2dlockcheck3src6common5slice(sql, start, end), undefined);
+              _tmp$3 = (_bind.end - _bind.start | 0) > 0;
+            }
+            _tmp$2 = _tmp$3;
+          } else {
+            _tmp$2 = false;
+          }
+          if (_tmp$2) {
+            const group = new _M0TPB5ArrayGsE([], 0);
+            let _tmp$3;
+            if (!broken) {
+              let _tmp$4;
+              if (idx < stmts.len) {
+                const _bind = idx;
+                if (_bind < 0 || _bind >= stmts.len) {
+                  $panic();
+                }
+                _tmp$4 = stmts.buf[_bind].span.start_offset < end;
+              } else {
+                _tmp$4 = false;
+              }
+              _tmp$3 = _tmp$4;
+            } else {
+              _tmp$3 = false;
+            }
+            if (_tmp$3) {
+              const _bind = idx;
+              if (_bind < 0 || _bind >= commands.len) {
+                $panic();
+              }
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(group, commands.buf[_bind]);
+              idx = idx + 1 | 0;
+            }
+            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(units, _M0FP45local14pg_2dlockcheck3src5rules10unit__json(start, end, group));
+          }
+          start = end;
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  } else {
+    const _bind = stmts.len;
+    const _bind$2 = stmts.buf;
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < _bind) {
+        const st = _bind$2[i];
+        const _tmp$2 = st.span.start_offset;
+        const _tmp$3 = st.span.end_offset;
+        if (i < 0 || i >= commands.len) {
+          $panic();
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(units, _M0FP45local14pg_2dlockcheck3src5rules10unit__json(_tmp$2, _tmp$3, new _M0TPB5ArrayGsE([commands.buf[i]], 1)));
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return units;
+}
+function _M0FP45local14pg_2dlockcheck3src5rules17unsafe__delimiter(sql) {
+  const _p = _M0FP45local14pg_2dlockcheck3src5lexer3lex(sql).tokens;
+  const _p$2 = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenE([], 0);
+  const _p$3 = _p.len;
+  const _p$4 = _p.buf;
+  let ends;
+  let _tmp = 0;
+  while (true) {
+    const _p$5 = _tmp;
+    if (_p$5 < _p$3) {
+      const _p$6 = _p$4[_p$5];
+      if (_M0IP45local14pg_2dlockcheck3src5lexer9TokenKindPB2Eq5equal(_p$6.kind, 4) && _p$6.text === ";") {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(_p$2, _p$6);
+      }
+      _tmp = _p$5 + 1 | 0;
+      continue;
+    } else {
+      ends = _p$2;
+      break;
+    }
+  }
+  let line = 1;
+  let col = 1;
+  let j = 0;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < sql.length) {
+      const c = _M0FP45local14pg_2dlockcheck3src6common4unit(sql, i);
+      if (c === 59) {
+        let _tmp$3;
+        if (j >= ends.len) {
+          _tmp$3 = true;
+        } else {
+          const _bind = j;
+          if (_bind < 0 || _bind >= ends.len) {
+            $panic();
+          }
+          _tmp$3 = ends.buf[_bind].span.start_offset !== i;
+        }
+        if (_tmp$3) {
+          const _bind = i + 1 | 0;
+          const _bind$2 = line;
+          const _bind$3 = line;
+          const _bind$4 = col;
+          const _bind$5 = col + 1 | 0;
+          return new _M0TP45local14pg_2dlockcheck3src5lexer4Span(i, _bind, _bind$2, _bind$4, _bind$3, _bind$5);
+        }
+        j = j + 1 | 0;
+      }
+      if (c === 10 || c === 13 && _M0FP45local14pg_2dlockcheck3src6common4unit(sql, i + 1 | 0) !== 10) {
+        line = line + 1 | 0;
+        col = 1;
+      } else {
+        col = col + 1 | 0;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP45local14pg_2dlockcheck3src5rules9execution(sql, parsed, r, commands, issues, diagnostics, errors, covered) {
+  const stmts = parsed.statements;
+  let broken = false;
+  if (r.mode === "migrate-multi" || r.mode === "unknown") {
+    const _bind = _M0FP45local14pg_2dlockcheck3src5rules17unsafe__delimiter(sql);
+    if (_bind === undefined) {
+    } else {
+      const _Some = _bind;
+      const _span = _Some;
+      broken = true;
+      _M0MPC15array5Array6insertGsE(issues, 0, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX007", r.mode === "unknown" ? "conditional" : "review", _span, "这里的分号在注释或引号内。golang-migrate 的多语句模式仍会切开它，执行内容可能改变。", "A semicolon in a comment or quoted token still splits the file in golang-migrate multi-statement mode.", "保留原文。改用能识别 SQL 的逐句发送，或确认整批发送兼容后再执行。", "Keep the input intact. Use a SQL-aware splitter or verify compatibility with a single batch."));
+    }
+  }
+  if (!covered) {
+    let span;
+    if (errors.len > 0) {
+      if (0 >= errors.len) {
+        $panic();
+      }
+      span = errors.buf[0].span;
+    } else {
+      span = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser9StatementRP45local14pg_2dlockcheck3src5lexer4SpanE(_M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src6parser9StatementE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(stmts), (s) => {
+        const _bind = s.kind;
+        if (_bind.$tag === 15) {
+          return true;
+        } else {
+          return false;
+        }
+      }), (s) => s.span), _M0FP45local14pg_2dlockcheck3src5rules9executionN6recordS3152);
+    }
+    let _tmp;
+    let _tmp$2;
+    let _p;
+    _L: {
+      _L$2: {
+        const _p$2 = issues.len;
+        const _p$3 = issues.buf;
+        let _tmp$3 = 0;
+        while (true) {
+          const _p$4 = _tmp$3;
+          if (_p$4 < _p$2) {
+            const _p$5 = _p$3[_p$4];
+            if (_p$5.code === "EX004") {
+              _p = true;
+              break _L$2;
+            }
+            _tmp$3 = _p$4 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$2 = false;
+        break _L;
+      }
+      _tmp$2 = _p;
+    }
+    if (!_tmp$2) {
+      _tmp = true;
+    } else {
+      let _tmp$3;
+      if (errors.len > 1) {
+        _tmp$3 = true;
+      } else {
+        let _tmp$4;
+        let _p$2;
+        _L$2: {
+          _L$3: {
+            const _p$3 = stmts.len;
+            const _p$4 = stmts.buf;
+            let _tmp$5 = 0;
+            while (true) {
+              const _p$5 = _tmp$5;
+              if (_p$5 < _p$3) {
+                const _p$6 = _p$4[_p$5];
+                const _p$7 = _p$6.kind;
+                let _tmp$6;
+                if (_p$7.$tag === 15) {
+                  _tmp$6 = true;
+                } else {
+                  _tmp$6 = false;
+                }
+                if (_tmp$6) {
+                  _p$2 = true;
+                  break _L$3;
+                }
+                _tmp$5 = _p$5 + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            _tmp$4 = false;
+            break _L$2;
+          }
+          _tmp$4 = _p$2;
+        }
+        _tmp$3 = _tmp$4;
+      }
+      _tmp = _tmp$3;
+    }
+    if (_tmp) {
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("COVERAGE", "review", span, "解析、版本或事务状态超出支持范围。", "Parse, version or transaction coverage is incomplete.", "查看结构诊断，修正 SQL 或逐句核对未覆盖的部分。", "Inspect the findings and verify unsupported commands separately."));
+    }
+  }
+  const _bind = diagnostics.len;
+  const _bind$2 = diagnostics.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const d = _bind$2[_];
+      if (d.rule_id === "PG012") {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("PG012", "lock", d.span, "添加约束与验证在同一事务内。验证可以成功，但添加时的重锁要等到提交才释放。", "Validation may succeed, but the heavy lock taken by ADD remains until commit.", "先提交 ADD … NOT VALID，再用独立事务 VALIDATE。核对已有数据和分步提交的影响。", "Commit ADD … NOT VALID before validating separately. Check existing data and partial commits."));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (r.mode === "unknown" && (stmts.len > 1 && issues.len === 0)) {
+    if (0 >= stmts.len) {
+      $panic();
+    }
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(issues, new _M0TP45local14pg_2dlockcheck3src5rules5Issue("EX008", "conditional", stmts.buf[0].span, "逐句提交可提前释放锁，整批或外层事务会延长持锁。跨连接时 SET 不能保护后续命令。", "Per-statement commits release locks earlier. A batch or wrapper retains them. SET cannot protect another connection.", "确认连接是否复用、何时提交，以及运行器如何切分文件。", "Confirm connection reuse, commit boundaries and file splitting."));
+  }
+  let compatibility;
+  let _tmp$2;
+  let _p;
+  _L: {
+    _L$2: {
+      const _p$2 = issues.len;
+      const _p$3 = issues.buf;
+      let _tmp$3 = 0;
+      while (true) {
+        const _p$4 = _tmp$3;
+        if (_p$4 < _p$2) {
+          const _p$5 = _p$3[_p$4];
+          if (_p$5.kind === "conflict") {
+            _p = true;
+            break _L$2;
+          }
+          _tmp$3 = _p$4 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = false;
+      break _L;
+    }
+    _tmp$2 = _p;
+  }
+  if (_tmp$2) {
+    compatibility = "conflict";
+  } else {
+    let _tmp$3;
+    let _p$2;
+    _L$2: {
+      _L$3: {
+        const _p$3 = issues.len;
+        const _p$4 = issues.buf;
+        let _tmp$4 = 0;
+        while (true) {
+          const _p$5 = _tmp$4;
+          if (_p$5 < _p$3) {
+            const _p$6 = _p$4[_p$5];
+            if (_p$6.kind === "review") {
+              _p$2 = true;
+              break _L$3;
+            }
+            _tmp$4 = _p$5 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$3 = false;
+        break _L$2;
+      }
+      _tmp$3 = _p$2;
+    }
+    if (_tmp$3) {
+      compatibility = "review";
+    } else {
+      let _tmp$4;
+      let _p$3;
+      _L$3: {
+        _L$4: {
+          const _p$4 = issues.len;
+          const _p$5 = issues.buf;
+          let _tmp$5 = 0;
+          while (true) {
+            const _p$6 = _tmp$5;
+            if (_p$6 < _p$4) {
+              const _p$7 = _p$5[_p$6];
+              if (_p$7.kind === "conditional") {
+                _p$3 = true;
+                break _L$4;
+              }
+              _tmp$5 = _p$6 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$4 = false;
+          break _L$3;
+        }
+        _tmp$4 = _p$3;
+      }
+      if (_tmp$4) {
+        compatibility = "conditional";
+      } else {
+        compatibility = "compatible";
+      }
+    }
+  }
+  const _bind$3 = !(issues.len === 0) || !covered;
+  const _bind$4 = _M0FP45local14pg_2dlockcheck3src5rules11send__units(sql, r, stmts, commands, broken);
+  return new _M0TP45local14pg_2dlockcheck3src5rules9Execution(r, issues, _bind$4, compatibility, _bind$3);
+}
+function _M0FP45local14pg_2dlockcheck3src5rules7profile(mode) {
+  _L: {
+    _L$2: {
+      switch (mode) {
+        case "statement": {
+          break _L$2;
+        }
+        case "transaction": {
+          break _L$2;
+        }
+        case "batch": {
+          break _L;
+        }
+        case "migrate": {
+          break _L;
+        }
+        case "migrate-multi": {
+          return new _M0TP45local14pg_2dlockcheck3src5rules7Profile(mode, "semicolon", "fragment", false);
+        }
+        default: {
+          return _M0FP45local14pg_2dlockcheck3src5rules7profileN6recordS3184;
+        }
+      }
+    }
+    return new _M0TP45local14pg_2dlockcheck3src5rules7Profile(mode, "postgres", "statement", mode === "transaction");
+  }
+  return new _M0TP45local14pg_2dlockcheck3src5rules7Profile(mode, "none", "file", false);
+}
+function _M0FP45local14pg_2dlockcheck3src5rules11analyze__in(sql, pg, long_sec, mode) {
   const parsed = _M0FP45local14pg_2dlockcheck3src6parser5parse(sql);
+  const runner = _M0FP45local14pg_2dlockcheck3src5rules7profile(mode);
+  const batch = runner.send === "file" && parsed.statements.len > 1;
+  const issues = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5rules5IssueE([], 0);
+  const commands = new _M0TPB5ArrayGsE([], 0);
+  let explicit = false;
   const state = _M0FP45local14pg_2dlockcheck3src7catalog7initial();
   const out = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5rules10DiagnosticE([], 0);
   const snapshots = new _M0TPB5ArrayGsE([], 0);
@@ -7684,31 +8662,45 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
     const idx = _tmp;
     if (idx < _bind$2) {
       const st = _bind$3[idx];
+      const _bind$4 = st.kind;
+      let opening;
+      if (_bind$4.$tag === 0) {
+        opening = true;
+      } else {
+        opening = false;
+      }
+      const promote = opening && (state.in_tx && (!explicit && batch));
+      if (!state.in_tx && (runner.outer || batch && !opening)) {
+        _M0MP45local14pg_2dlockcheck3src7catalog5State9start__tx(state);
+      }
+      const tx = explicit || opening ? "sql" : runner.outer ? "outer" : batch ? "implicit" : "autocommit";
+      _M0FP45local14pg_2dlockcheck3src5rules17assess__statement(issues, runner, st, tx, parsed.statements.len, state);
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(commands, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "tag", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_M0FP45local14pg_2dlockcheck3src5rules7command(st)) }, { _0: "index", _1: _M0FP45local14pg_2dlockcheck3src6common3num(idx) }, { _0: "tx", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(runner.mode === "unknown" && tx === "autocommit" ? "unknown" : tx) }, { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(st.span) }], 4)));
       const requests = _M0FP45local14pg_2dlockcheck3src5locks8requests(st, pg);
       let max_lock = 0;
       let online_lock = 0;
       let all_new = !(requests.len === 0);
-      const _bind$4 = st.kind;
+      const _bind$5 = st.kind;
       let creating;
-      if (_bind$4.$tag === 7) {
+      if (_bind$5.$tag === 7) {
         creating = true;
       } else {
         creating = false;
       }
-      const _bind$5 = requests.len;
-      const _bind$6 = requests.buf;
+      const _bind$6 = requests.len;
+      const _bind$7 = requests.buf;
       let _tmp$2 = 0;
       while (true) {
         const _ = _tmp$2;
-        if (_ < _bind$5) {
-          const pair = _bind$6[_];
+        if (_ < _bind$6) {
+          const pair = _bind$7[_];
           const _p = max_lock;
           const _p$2 = pair._1;
           max_lock = _p > _p$2 ? _p : _p$2;
           let is_new = _M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(state, pair._0) || creating;
-          const _bind$7 = st.kind;
-          if (_bind$7.$tag === 10) {
-            const ix = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src6parser6ColumnE(state.data.indexes), (x) => x.key === _M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, pair._0));
+          const _bind$8 = st.kind;
+          if (_bind$8.$tag === 10) {
+            const ix = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src7catalog5IndexE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(state.data.indexes), (x) => x.key === _M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, pair._0));
             is_new = _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src7catalog5IndexbE(ix, (x) => state.in_tx && _M0MPC15array5Array8containsGsE(state.created, x.table)), false);
           }
           if (!is_new) {
@@ -7723,15 +8715,18 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
           break;
         }
       }
+      if (_M0FP45local14pg_2dlockcheck3src5rules10standalone(st) && state.in_tx) {
+        _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 5, 0, max_lock, _M0FP45local14pg_2dlockcheck3src5rules8pinpoint(st), idx, pg, `Transaction context: ${tx}`);
+      }
       if (online_lock >= 4) {
         const limit = _M0MPC16option6Option10unwrap__orGiE(_M0MP45local14pg_2dlockcheck3src7catalog5State13lock__timeout(state), 0);
         if (limit <= 0 || limit > 5000) {
           _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 1, 0, online_lock, st.span, idx, pg, "Timeout limits waiting, not execution or all queueing");
         }
       }
-      const _bind$7 = st.kind;
+      const _bind$8 = st.kind;
       let timed_work;
-      switch (_bind$7.$tag) {
+      switch (_bind$8.$tag) {
         case 9: {
           timed_work = true;
           break;
@@ -7764,54 +8759,45 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
           queue_timeout = _M0MP45local14pg_2dlockcheck3src7catalog5State13lock__timeout(state);
         }
       }
-      const _bind$8 = st.kind;
-      switch (_bind$8.$tag) {
+      const _bind$9 = st.kind;
+      switch (_bind$9.$tag) {
         case 9: {
-          const _CreateIndex = _bind$8;
+          const _CreateIndex = _bind$9;
           const _i = _CreateIndex._0;
-          if (_i.concurrent && state.in_tx) {
-            _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 5, 0, 3, st.span, idx, pg, "Concurrent index operations cannot execute in BEGIN");
-          }
           if (!_i.concurrent && !_M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(state, _i.table)) {
             _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 3, 0, 4, st.span, idx, pg, "SHARE blocks RowExclusive writes");
-          }
-          if (_i.concurrent && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src7catalog5TablebE(_M0MP45local14pg_2dlockcheck3src7catalog5State5table(state, _i.table), (t) => t.partitioned), false)) {
-            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(errors, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic("CREATE INDEX CONCURRENTLY on partitioned parents is unsupported; index partitions individually", st.span));
           }
           break;
         }
         case 10: {
-          const _DropIndex = _bind$8;
+          const _DropIndex = _bind$9;
           const _cc = _DropIndex._1;
-          if (_cc && state.in_tx) {
-            _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 5, 0, 3, st.span, idx, pg, "Cannot drop concurrently in a transaction");
-          }
           if (!_cc && !all_new) {
             _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 4, 0, 7, st.span, idx, pg, "Unknown index owner conservatively treated as existing");
           }
           break;
         }
         case 8: {
-          const _AlterTable = _bind$8;
+          const _AlterTable = _bind$9;
           const _n = _AlterTable._0;
           const _actions = _AlterTable._1;
           const exempt = _M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(state, _n);
-          const _bind$9 = _actions.len;
-          const _bind$10 = _actions.buf;
+          const _bind$10 = _actions.len;
+          const _bind$11 = _actions.buf;
           let _tmp$3 = 0;
           while (true) {
             const _ = _tmp$3;
-            if (_ < _bind$9) {
-              const a = _bind$10[_];
+            if (_ < _bind$10) {
+              const a = _bind$11[_];
               const lock = _M0FP45local14pg_2dlockcheck3src5locks12action__lock(a.kind, pg);
               _L: {
                 _L$2: {
                   _L$3: {
                     _L$4: {
-                      const _bind$11 = a.kind;
-                      switch (_bind$11.$tag) {
+                      const _bind$12 = a.kind;
+                      switch (_bind$12.$tag) {
                         case 0: {
-                          const _AddColumn = _bind$11;
+                          const _AddColumn = _bind$12;
                           const _c = _AddColumn._0;
                           if (!exempt) {
                             if (_c.generated || (_c.serial || _M0IP016_24default__implPB2Eq10not__equalGORP45local14pg_2dlockcheck3src6parser4ExprE(_c.default_expr, undefined) && (!_M0FP45local14pg_2dlockcheck3src5rules13fast__default(_c.default_expr, pg) && _M0MPC16option6Option10unwrap__orGbE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser4ExprbE(_c.default_expr, (e) => {
@@ -7824,14 +8810,14 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                             if (_c.not_null && !_M0FP45local14pg_2dlockcheck3src5rules13safe__default(_c.default_expr, pg)) {
                               _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 7, 0, lock, a.span, idx, pg, "Existing rows require a non-null value");
                             }
-                            const _bind$12 = _c.constraints;
-                            const _bind$13 = _bind$12.len;
-                            const _bind$14 = _bind$12.buf;
+                            const _bind$13 = _c.constraints;
+                            const _bind$14 = _bind$13.len;
+                            const _bind$15 = _bind$13.buf;
                             let _tmp$4 = 0;
                             while (true) {
                               const _$2 = _tmp$4;
-                              if (_$2 < _bind$13) {
-                                const cst = _bind$14[_$2];
+                              if (_$2 < _bind$14) {
+                                const cst = _bind$15[_$2];
                                 _M0FP45local14pg_2dlockcheck3src5rules11constraints(out, cst, _n, state, a.span, idx, pg, false);
                                 _tmp$4 = _$2 + 1 | 0;
                                 continue;
@@ -7843,7 +8829,7 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                           break;
                         }
                         case 3: {
-                          const _SetNotNull = _bind$11;
+                          const _SetNotNull = _bind$12;
                           const _col = _SetNotNull._0;
                           if (!exempt) {
                             let dropping_proof;
@@ -7913,7 +8899,7 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                           break;
                         }
                         case 2: {
-                          const _SetType = _bind$11;
+                          const _SetType = _bind$12;
                           const _col$2 = _SetType._0;
                           const _typ = _SetType._1;
                           const _using_expr = _SetType._3;
@@ -7924,13 +8910,13 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                           break;
                         }
                         case 6: {
-                          const _AddConstraint = _bind$11;
+                          const _AddConstraint = _bind$12;
                           const _c$2 = _AddConstraint._0;
                           _M0FP45local14pg_2dlockcheck3src5rules11constraints(out, _c$2, _n, state, a.span, idx, pg, exempt);
                           break;
                         }
                         case 7: {
-                          const _ValidateConstraint = _bind$11;
+                          const _ValidateConstraint = _bind$12;
                           const _name = _ValidateConstraint._0;
                           if (!exempt) {
                             let _tmp$4;
@@ -8006,13 +8992,10 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                           break;
                         }
                         case 11: {
-                          const _Partition = _bind$11;
+                          const _Partition = _bind$12;
                           const _x = _Partition._0;
                           if (_x === "detach") {
                             const _cc$2 = _Partition._2;
-                            if (_cc$2 && state.in_tx) {
-                              _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 5, 0, 3, a.span, idx, pg, "Concurrent detach cannot execute in a transaction");
-                            }
                             if (_cc$2 && pg < 14) {
                               _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(errors, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic("DETACH CONCURRENTLY requires PG14+", a.span));
                             }
@@ -8030,8 +9013,8 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
                       }
                       break _L$3;
                     }
-                    const _bind$11 = a.kind;
-                    if (_bind$11.$tag === 1) {
+                    const _bind$12 = a.kind;
+                    if (_bind$12.$tag === 1) {
                       _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 15, 0, 7, a.span, idx, pg, "Application compatibility cannot be proven offline");
                     }
                   }
@@ -8048,22 +9031,22 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
           break;
         }
         case 7: {
-          const _CreateTable = _bind$8;
+          const _CreateTable = _bind$9;
           const _n$2 = _CreateTable._0;
           const _cols = _CreateTable._1;
           const _cons = _CreateTable._2;
-          const _bind$11 = _cons.len;
-          const _bind$12 = _cons.buf;
+          const _bind$12 = _cons.len;
+          const _bind$13 = _cons.buf;
           let _tmp$4 = 0;
           while (true) {
             const _ = _tmp$4;
-            if (_ < _bind$11) {
-              const c = _bind$12[_];
+            if (_ < _bind$12) {
+              const c = _bind$13[_];
               if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(c.kind, 2)) {
-                const _bind$13 = c.parent;
-                if (_bind$13 === undefined) {
+                const _bind$14 = c.parent;
+                if (_bind$14 === undefined) {
                 } else {
-                  const _Some = _bind$13;
+                  const _Some = _bind$14;
                   const _parent = _Some;
                   if (!_M0MP45local14pg_2dlockcheck3src7catalog5State7is__new(state, _parent) && _M0MPC16option6Option10unwrap__orGiE(_M0MP45local14pg_2dlockcheck3src7catalog5State13lock__timeout(state), 0) <= 0) {
                     _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 1, 0, 5, st.span, idx, pg, "New child does not exempt an existing referenced parent");
@@ -8076,21 +9059,21 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
               break;
             }
           }
-          const _bind$13 = _cols.len;
-          const _bind$14 = _cols.buf;
+          const _bind$14 = _cols.len;
+          const _bind$15 = _cols.buf;
           let _tmp$5 = 0;
           while (true) {
             const _ = _tmp$5;
-            if (_ < _bind$13) {
-              const col = _bind$14[_];
-              const _bind$15 = col.constraints;
-              const _bind$16 = _bind$15.len;
-              const _bind$17 = _bind$15.buf;
+            if (_ < _bind$14) {
+              const col = _bind$15[_];
+              const _bind$16 = col.constraints;
+              const _bind$17 = _bind$16.len;
+              const _bind$18 = _bind$16.buf;
               let _tmp$6 = 0;
               while (true) {
                 const _$2 = _tmp$6;
-                if (_$2 < _bind$16) {
-                  const c = _bind$17[_$2];
+                if (_$2 < _bind$17) {
+                  const c = _bind$18[_$2];
                   _M0FP45local14pg_2dlockcheck3src5rules11constraints(out, c, _n$2, state, st.span, idx, pg, true);
                   _tmp$6 = _$2 + 1 | 0;
                   continue;
@@ -8113,15 +9096,16 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
           break;
         }
         case 12: {
-          const _Maintenance = _bind$8;
+          const _Maintenance = _bind$9;
           const _k = _Maintenance._0;
+          const _targets = _Maintenance._1;
           const _cc$2 = _Maintenance._2;
           const _full = _Maintenance._3;
+          if (_k === "reindex" && (_targets.len === 0 && pg < 18)) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(errors, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic("Omitted database name verified only on PG18. Specify the database to check this version.", st.span));
+          }
           if (_k === "truncate" || (_k === "cluster" || (_k === "vacuum" && _full || _k === "reindex" && !_cc$2))) {
             _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 18, 0, 7, st.span, idx, pg, "No online safety guarantee from a timeout alone");
-          }
-          if ((_k === "vacuum" || _cc$2) && state.in_tx) {
-            _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 5, 0, max_lock, st.span, idx, pg, "Maintenance operation cannot run in a transaction block");
           }
           if (_cc$2 && (_k === "reindex" && pg < 12)) {
             _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(errors, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic("REINDEX CONCURRENTLY requires PG12+", st.span));
@@ -8129,7 +9113,7 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
           break;
         }
         case 14: {
-          const _Lock = _bind$8;
+          const _Lock = _bind$9;
           const _m = _Lock._1;
           if (_M0FP45local14pg_2dlockcheck3src5locks4mode(_m) >= 6) {
             _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 20, 0, _M0FP45local14pg_2dlockcheck3src5locks4mode(_m), st.span, idx, pg, "Explicit high-conflict lock");
@@ -8142,7 +9126,26 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
         }
       }
       const before = _M0MP45local14pg_2dlockcheck3src7catalog5State4json(state);
-      const notes = _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(state, st, pg);
+      const notes = promote ? new _M0TPB5ArrayGsE([], 0) : _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(state, st, pg);
+      _L: {
+        _L$2: {
+          const _bind$16 = st.kind;
+          switch (_bind$16.$tag) {
+            case 0: {
+              explicit = true;
+              break;
+            }
+            case 1: {
+              break _L$2;
+            }
+            case 2: {
+              break _L$2;
+            }
+          }
+          break _L;
+        }
+        explicit = false;
+      }
       let _tmp$6;
       if (state.in_tx) {
         let _tmp$7;
@@ -8162,13 +9165,13 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
       if (state.in_tx && state.ddl.len > 1) {
         _M0FP45local14pg_2dlockcheck3src5rules4emit(out, 20, 0, _M0MP45local14pg_2dlockcheck3src7catalog5State10held__mode(state), st.span, idx, pg, "Multiple relations; inspect consistent lock acquisition order");
       }
-      const _bind$15 = notes.len;
-      const _bind$16 = notes.buf;
+      const _bind$16 = notes.len;
+      const _bind$17 = notes.buf;
       let _tmp$7 = 0;
       while (true) {
         const _ = _tmp$7;
-        if (_ < _bind$15) {
-          const note = _bind$16[_];
+        if (_ < _bind$16) {
+          const note = _bind$17[_];
           _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(errors, new _M0TP45local14pg_2dlockcheck3src6parser15ParseDiagnostic(note, st.span));
           _tmp$7 = _ + 1 | 0;
           continue;
@@ -8180,17 +9183,20 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
       const _tmp$9 = { _0: "kind", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_M0MP45local14pg_2dlockcheck3src6parser9Statement3tag(st)) };
       const _tmp$10 = { _0: "raw", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(st.raw) };
       const _tmp$11 = { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(st.span) };
-      const _bind$17 = _M0FP45local14pg_2dlockcheck3src5locks5names();
-      const _bind$18 = max_lock;
-      if (_bind$18 < 0 || _bind$18 >= _bind$17.len) {
+      const _bind$18 = _M0FP45local14pg_2dlockcheck3src5locks5names();
+      const _bind$19 = max_lock;
+      if (_bind$19 < 0 || _bind$19 >= _bind$18.len) {
         $panic();
       }
-      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(snapshots, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp$8, _tmp$9, _tmp$10, _tmp$11, { _0: "lock_mode", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_bind$17.buf[_bind$18]) }, { _0: "lock_index", _1: _M0FP45local14pg_2dlockcheck3src6common3num(max_lock) }, { _0: "exempted_reason", _1: all_new ? _M0FP45local14pg_2dlockcheck3src6common5quote("created_in_current_tx") : "null" }, { _0: "before", _1: before }, { _0: "after", _1: _M0MP45local14pg_2dlockcheck3src7catalog5State4json(state) }], 9)));
+      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(snapshots, _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp$8, _tmp$9, _tmp$10, _tmp$11, { _0: "lock_mode", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_bind$18.buf[_bind$19]) }, { _0: "lock_index", _1: _M0FP45local14pg_2dlockcheck3src6common3num(max_lock) }, { _0: "exempted_reason", _1: all_new ? _M0FP45local14pg_2dlockcheck3src6common5quote("created_in_current_tx") : "null" }, { _0: "before", _1: before }, { _0: "after", _1: _M0MP45local14pg_2dlockcheck3src7catalog5State4json(state) }], 9)));
       _tmp = idx + 1 | 0;
       continue;
     } else {
       break;
     }
+  }
+  if (state.in_tx && !explicit) {
+    _M0MP45local14pg_2dlockcheck3src7catalog5State9clear__tx(state);
   }
   let _tmp$2;
   if (state.in_tx) {
@@ -8267,63 +9273,144 @@ function _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, long_sec) {
     }
   }
   const info_count = _tmp$7.len;
-  const _bind$4 = unknown;
-  const _bind$5 = _M0MP45local14pg_2dlockcheck3src7catalog5State4json(state);
-  const _bind$6 = queue_lock;
-  const _bind$7 = _M0FP45local14pg_2dlockcheck3src5locks11queue__json(queue_lock, long_sec, queue_timeout);
-  const _bind$8 = parsed.statements.len;
-  const _bind$9 = errors.len === 0 && (unknown === 0 && (pg >= 11 && pg <= 18));
-  return new _M0TP45local14pg_2dlockcheck3src5rules8Analysis(out, snapshots, errors, _bind$4, _bind$5, _bind$7, _bind$6, critical_count, warning_count, info_count, _bind$8, _bind$9);
+  let complete;
+  const _p$10 = parsed.statements;
+  if (!(_p$10.len === 0)) {
+    complete = errors.len === 0 && (unknown === 0 && (pg >= 11 && pg <= 18));
+  } else {
+    complete = false;
+  }
+  const _bind$4 = _M0FP45local14pg_2dlockcheck3src5rules9execution(sql, parsed, runner, commands, issues, out, errors, complete);
+  const _bind$5 = unknown;
+  const _bind$6 = _M0MP45local14pg_2dlockcheck3src7catalog5State4json(state);
+  const _bind$7 = queue_lock;
+  const _bind$8 = _M0FP45local14pg_2dlockcheck3src5locks11queue__json(queue_lock, long_sec, queue_timeout);
+  const _bind$9 = parsed.statements.len;
+  return new _M0TP45local14pg_2dlockcheck3src5rules8Analysis(_bind$4, out, snapshots, errors, _bind$5, _bind$6, _bind$8, _bind$7, critical_count, warning_count, info_count, _bind$9, complete);
 }
-function _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(a, pg) {
-  const _tmp = { _0: "pg_version", _1: _M0FP45local14pg_2dlockcheck3src6common3num(pg) };
-  const _tmp$2 = { _0: "status", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(a.critical_count > 0 ? "OUTAGE RISK" : !a.complete ? "REVIEW REQUIRED" : a.warning_count > 0 ? "CAUTION" : "SAFE") };
-  const _p = a.complete;
-  const _tmp$3 = { _0: "complete", _1: _p ? "true" : "false" };
-  const _tmp$4 = { _0: "critical_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.critical_count) };
-  const _tmp$5 = { _0: "warning_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.warning_count) };
-  const _tmp$6 = { _0: "info_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.info_count) };
-  const _tmp$7 = { _0: "statement_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.statement_count) };
-  const _tmp$8 = { _0: "unknown_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.unknown_count) };
-  const _p$2 = a.diagnostics;
+function _M0MP45local14pg_2dlockcheck3src5rules5Issue4json(i) {
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "code", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.code) }, { _0: "kind", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.kind) }, { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(i.span) }, { _0: "zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.zh) }, { _0: "en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.en) }, { _0: "next_zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.next_zh) }, { _0: "next_en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(i.next_en) }], 7));
+}
+function _M0MP45local14pg_2dlockcheck3src5rules9Execution4json(e) {
+  const r = e.runner;
+  const _tmp = { _0: "runner", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(r.mode) };
+  const _tmp$2 = { _0: "splitter", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(r.splitter) };
+  const _tmp$3 = { _0: "send", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(r.send) };
+  let _tmp$4;
+  if (r.mode === "unknown") {
+    _tmp$4 = "null";
+  } else {
+    const _p = r.outer;
+    _tmp$4 = _p ? "true" : "false";
+  }
+  const _tmp$5 = { _0: "outer_transaction", _1: _tmp$4 };
+  const _tmp$6 = { _0: "connection", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(r.mode === "unknown" ? "unknown" : "same_session") };
+  const _tmp$7 = { _0: "compatibility", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(e.compatibility) };
+  const _p = e.review_required;
+  const _tmp$8 = { _0: "review_required", _1: _p ? "true" : "false" };
+  const _tmp$9 = { _0: "units", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(e.units) };
+  const _p$2 = e.issues;
   const _p$3 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$2.len);
   const _p$4 = _p$2.len;
   const _p$5 = _p$2.buf;
-  let _tmp$9 = 0;
+  let _tmp$10 = 0;
   while (true) {
-    const _p$6 = _tmp$9;
+    const _p$6 = _tmp$10;
     if (_p$6 < _p$4) {
       const _p$7 = _p$5[_p$6];
-      const _p$8 = _M0MP45local14pg_2dlockcheck3src5rules10Diagnostic4json(_p$7);
+      const _p$8 = _M0MP45local14pg_2dlockcheck3src5rules5Issue4json(_p$7);
       _p$3.buf[_p$6] = _p$8;
-      _tmp$9 = _p$6 + 1 | 0;
+      _tmp$10 = _p$6 + 1 | 0;
       continue;
     } else {
       break;
     }
   }
-  const _tmp$10 = { _0: "diagnostics", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(_p$3) };
-  const _p$6 = a.parse_errors;
-  const _p$7 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$6.len);
-  const _p$8 = _p$6.len;
-  const _p$9 = _p$6.buf;
-  let _tmp$11 = 0;
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp, _tmp$2, _tmp$3, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, { _0: "issues", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(_p$3) }], 9));
+}
+function _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(a, pg) {
+  const _p = a.diagnostics;
+  const _p$2 = new _M0TPB5ArrayGRP45local14pg_2dlockcheck3src5rules10DiagnosticE([], 0);
+  const _p$3 = _p.len;
+  const _p$4 = _p.buf;
+  let _tmp;
+  let _tmp$2 = 0;
   while (true) {
-    const _p$10 = _tmp$11;
-    if (_p$10 < _p$8) {
-      const _p$11 = _p$9[_p$10];
-      const _p$12 = _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "message", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_p$11.message) }, { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(_p$11.span) }], 2));
-      _p$7.buf[_p$10] = _p$12;
-      _tmp$11 = _p$10 + 1 | 0;
+    const _p$5 = _tmp$2;
+    if (_p$5 < _p$3) {
+      const _p$6 = _p$4[_p$5];
+      let _tmp$3;
+      if (_M0IP45local14pg_2dlockcheck3src5rules8SeverityPB2Eq5equal(_p$6.severity, 0)) {
+        const _p$7 = _p$6.rule_id;
+        const _p$8 = "PG005";
+        _tmp$3 = !(_p$7 === _p$8);
+      } else {
+        _tmp$3 = false;
+      }
+      if (_tmp$3) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(_p$2, _p$6);
+      }
+      _tmp$2 = _p$5 + 1 | 0;
+      continue;
+    } else {
+      _tmp = _p$2;
+      break;
+    }
+  }
+  const lock_critical = _tmp.len;
+  const _tmp$3 = { _0: "critical", _1: _M0FP45local14pg_2dlockcheck3src6common3num(lock_critical) };
+  const _tmp$4 = { _0: "warnings", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.warning_count) };
+  const _p$5 = a.complete;
+  const _tmp$5 = { _0: "lock_risk", _1: _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp$3, _tmp$4, { _0: "coverage_complete", _1: _p$5 ? "true" : "false" }], 3)) };
+  const _tmp$6 = { _0: "execution", _1: _M0MP45local14pg_2dlockcheck3src5rules9Execution4json(a.execution) };
+  const _tmp$7 = { _0: "pg_version", _1: _M0FP45local14pg_2dlockcheck3src6common3num(pg) };
+  const _tmp$8 = { _0: "status", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(a.execution.compatibility === "conflict" ? "EXECUTION CONFLICT" : a.execution.compatibility === "conditional" ? "CONDITIONAL" : a.execution.review_required ? "REVIEW REQUIRED" : a.critical_count > 0 ? "OUTAGE RISK" : !a.complete ? "REVIEW REQUIRED" : a.warning_count > 0 ? "CAUTION" : "SAFE") };
+  const _p$6 = a.complete;
+  const _tmp$9 = { _0: "complete", _1: _p$6 ? "true" : "false" };
+  const _tmp$10 = { _0: "critical_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.critical_count) };
+  const _tmp$11 = { _0: "warning_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.warning_count) };
+  const _tmp$12 = { _0: "info_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.info_count) };
+  const _tmp$13 = { _0: "statement_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.statement_count) };
+  const _tmp$14 = { _0: "unknown_count", _1: _M0FP45local14pg_2dlockcheck3src6common3num(a.unknown_count) };
+  const _p$7 = a.diagnostics;
+  const _p$8 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$7.len);
+  const _p$9 = _p$7.len;
+  const _p$10 = _p$7.buf;
+  let _tmp$15 = 0;
+  while (true) {
+    const _p$11 = _tmp$15;
+    if (_p$11 < _p$9) {
+      const _p$12 = _p$10[_p$11];
+      const _p$13 = _M0MP45local14pg_2dlockcheck3src5rules10Diagnostic4json(_p$12);
+      _p$8.buf[_p$11] = _p$13;
+      _tmp$15 = _p$11 + 1 | 0;
       continue;
     } else {
       break;
     }
   }
-  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0MP45local14pg_2dlockcheck3src5rules8Analysis4jsonN5tupleS2982, _tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$10, { _0: "parse_diagnostics", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(_p$7) }, { _0: "snapshots", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(a.snapshots) }, { _0: "final_catalog", _1: a.final_state }, { _0: "queue_timeline", _1: a.queue }, { _0: "scope", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("Static script-only model; no data, real catalog, application compatibility or migration success proof") }], 15));
+  const _tmp$16 = { _0: "diagnostics", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(_p$8) };
+  const _p$11 = a.parse_errors;
+  const _p$12 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$11.len);
+  const _p$13 = _p$11.len;
+  const _p$14 = _p$11.buf;
+  let _tmp$17 = 0;
+  while (true) {
+    const _p$15 = _tmp$17;
+    if (_p$15 < _p$13) {
+      const _p$16 = _p$14[_p$15];
+      const _p$17 = _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "message", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_p$16.message) }, { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(_p$16.span) }], 2));
+      _p$12.buf[_p$15] = _p$17;
+      _tmp$17 = _p$15 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0MP45local14pg_2dlockcheck3src5rules8Analysis4jsonN5tupleS3349, _tmp$5, _tmp$6, _tmp$7, _tmp$8, _tmp$9, _tmp$10, _tmp$11, _tmp$12, _tmp$13, _tmp$14, _tmp$16, { _0: "parse_diagnostics", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(_p$12) }, { _0: "snapshots", _1: _M0FP45local14pg_2dlockcheck3src6common3arr(a.snapshots) }, { _0: "final_catalog", _1: a.final_state }, { _0: "queue_timeline", _1: a.queue }, { _0: "scope", _1: _M0FP45local14pg_2dlockcheck3src6common5quote("Static script-only model; no data, real catalog, application compatibility or migration success proof") }], 17));
 }
 function _M0FP45local14pg_2dlockcheck3src8rewriter5ident(s) {
-  return `\"${_M0MPC16string6String12replace__all(s, _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS2987, _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS2988)}\"`;
+  return `\"${_M0MPC16string6String12replace__all(s, _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS3356, _M0FP45local14pg_2dlockcheck3src8rewriter5identN6recordS3357)}\"`;
 }
 function _M0FP45local14pg_2dlockcheck3src8rewriter5fresh(sql, seed) {
   let i = seed;
@@ -8354,12 +9441,56 @@ function _M0FP45local14pg_2dlockcheck3src8rewriter9not__null(out, n, col, name, 
     return;
   }
 }
-function _M0FP45local14pg_2dlockcheck3src8rewriter7rewrite(sql, pg) {
+function _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN12has__sessionS3372(parsed, name) {
+  const _p = parsed.statements;
+  const _p$2 = _p.len;
+  const _p$3 = _p.buf;
+  let _tmp = 0;
+  while (true) {
+    const _p$4 = _tmp;
+    if (_p$4 < _p$2) {
+      const _p$5 = _p$3[_p$4];
+      const _p$6 = _p$5.kind;
+      let _tmp$2;
+      if (_p$6.$tag === 6) {
+        const _p$7 = _p$6;
+        const _p$8 = _p$7._0;
+        const _p$9 = _p$7._2;
+        if (_p$9 === false) {
+          _tmp$2 = _p$8 === name;
+        } else {
+          _tmp$2 = false;
+        }
+      } else {
+        _tmp$2 = false;
+      }
+      if (_tmp$2) {
+        return true;
+      }
+      _tmp = _p$4 + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FP45local14pg_2dlockcheck3src8rewriter11build__plan(sql, pg, analysis) {
   const parsed = _M0FP45local14pg_2dlockcheck3src6parser5parse(sql);
-  const analysis = _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg, 15);
   const manual = new _M0TPB5ArrayGsE([], 0);
+  const manual_zh = new _M0TPB5ArrayGsE([], 0);
   const deferred = new _M0TPB5ArrayGsE([], 0);
-  const out = new _M0TPB5ArrayGsE(["-- pg-lockcheck plan. Run with autocommit ON; stop on the first error.\n-- Inspect data, dependencies, names and application compatibility before execution.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';"], 1);
+  const out = new _M0TPB5ArrayGsE([], 0);
+  if (!_M0FP45local14pg_2dlockcheck3src8rewriter11build__planN12has__sessionS3372(parsed, "lock_timeout")) {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, "SET lock_timeout = '2s';");
+  }
+  if (!_M0FP45local14pg_2dlockcheck3src8rewriter11build__planN12has__sessionS3372(parsed, "statement_timeout")) {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, "SET statement_timeout = '30s';");
+  }
+  const adds_timeouts = !(out.len === 0);
+  if (adds_timeouts) {
+    _M0MPC15array5Array6insertGsE(out, 0, "-- Use one connection.\n-- Stop on the first error.");
+  }
   const state = _M0FP45local14pg_2dlockcheck3src7catalog7initial();
   let split_transactions = false;
   const emitted_validations = new _M0TPB5ArrayGsE([], 0);
@@ -8413,401 +9544,1020 @@ function _M0FP45local14pg_2dlockcheck3src8rewriter7rewrite(sql, pg) {
     }
     control = _p$2;
   }
-  if (!analysis.complete || control) {
-    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, new _M0TPB5ArrayGsE(["Original SQL retained: resolve parse/coverage/transaction uncertainties before rewriting."], 1), new _M0TPB5ArrayGsE([], 0), false, false);
+  const _bind = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules5IssueE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(analysis.execution.issues), (i) => i.code === "EX009" || i.code === "EX010");
+  if (_bind === undefined) {
+  } else {
+    const _Some = _bind;
+    const _issue = _Some;
+    const _bind$2 = new _M0TPB5ArrayGsE([_issue.next_zh], 1);
+    const _bind$3 = new _M0TPB5ArrayGsE([_issue.next_en], 1);
+    const _bind$4 = new _M0TPB5ArrayGsE([], 0);
+    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, sql, _bind$3, _bind$2, _bind$4, false, false);
   }
-  if (analysis.critical_count === 0) {
-    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(`${_M0MPC15array5Array4joinGsE(out, _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3003)}\n${sql}`, new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGsE([], 0), false, true);
-  }
-  const _bind = parsed.statements;
-  const _bind$2 = _bind.len;
-  const _bind$3 = _bind.buf;
-  let _tmp = 0;
-  while (true) {
-    const idx = _tmp;
-    if (idx < _bind$2) {
-      const st = _bind$3[idx];
-      const base = Math.imul(idx + 1 | 0, 100) | 0;
+  let _tmp;
+  if (!analysis.complete) {
+    _tmp = true;
+  } else {
+    let _tmp$2;
+    if (control) {
+      _tmp$2 = true;
+    } else {
+      const _p$3 = analysis.execution.issues;
+      let _tmp$3;
+      let _p$4;
       _L$2: {
         _L$3: {
-          _L$4: {
-            _L$5: {
-              _L$6: {
-                _L$7: {
-                  _L$8: {
-                    _L$9: {
-                      const _bind$4 = st.kind;
-                      switch (_bind$4.$tag) {
-                        case 0: {
-                          break _L$9;
-                        }
-                        case 1: {
-                          break _L$9;
-                        }
-                        case 6: {
-                          const _Setting = _bind$4;
-                          const _name = _Setting._0;
-                          const _x = _Setting._2;
-                          if (_name === "lock_timeout" || _name === "statement_timeout") {
-                          } else {
-                            if (_x) {
-                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "SET LOCAL scope needs review after transaction splitting.");
-                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
-                            } else {
-                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, `${st.raw};`);
-                            }
-                          }
-                          break;
-                        }
-                        case 9: {
-                          const _CreateIndex = _bind$4;
-                          const _i = _CreateIndex._0;
-                          const raw = st.raw;
-                          if (_i.concurrent) {
-                            _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", raw);
-                          } else {
-                            const quoted_name = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_i.name);
-                            const orig = _M0FP45local14pg_2dlockcheck3src6parser25render__index__concurrent(raw);
-                            if (orig === "") {
-                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, `Index syntax needs manual review: ${quoted_name}`);
-                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${raw};`);
-                            } else {
-                              _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", orig);
-                            }
-                          }
-                          break;
-                        }
-                        case 10: {
-                          const _DropIndex = _bind$4;
-                          const _ns = _DropIndex._0;
-                          if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "cascade")) {
-                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "DROP INDEX CONCURRENTLY cannot preserve CASCADE; inspect dependencies before choosing contract.");
-                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
-                          } else {
-                            const _bind$5 = _ns.len;
-                            const _bind$6 = _ns.buf;
-                            let _tmp$2 = 0;
-                            while (true) {
-                              const _ = _tmp$2;
-                              if (_ < _bind$5) {
-                                const n = _bind$6[_];
-                                _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `DROP INDEX CONCURRENTLY ${_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "if") ? "IF EXISTS " : ""}${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(n)}`);
-                                _tmp$2 = _ + 1 | 0;
-                                continue;
-                              } else {
-                                break;
-                              }
-                            }
-                          }
-                          break;
-                        }
-                        case 8: {
-                          const _AlterTable = _bind$4;
-                          const _n = _AlterTable._0;
-                          const _actions = _AlterTable._1;
-                          const table = `ALTER TABLE ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)}`;
-                          const _bind$5 = _actions.len;
-                          const _bind$6 = _actions.buf;
-                          let _tmp$2 = 0;
-                          while (true) {
-                            const ai = _tmp$2;
-                            if (ai < _bind$5) {
-                              const a = _bind$6[ai];
-                              const name = _M0FP45local14pg_2dlockcheck3src8rewriter5fresh(sql, base + ai | 0);
-                              _L$10: {
-                                _L$11: {
-                                  _L$12: {
-                                    _L$13: {
-                                      const _bind$7 = a.kind;
-                                      switch (_bind$7.$tag) {
-                                        case 3: {
-                                          const _SetNotNull = _bind$7;
-                                          const _col = _SetNotNull._0;
-                                          if (pg < 12) {
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "PG11 cannot avoid the final SET NOT NULL scan using a CHECK proof; schedule contract separately.");
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
-                                          } else {
-                                            _M0FP45local14pg_2dlockcheck3src8rewriter9not__null(out, _n, _col, name, pg);
-                                          }
-                                          break;
-                                        }
-                                        case 6: {
-                                          const _AddConstraint = _bind$7;
-                                          const _c = _AddConstraint._0;
-                                          if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 3) || (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 2) || _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 4))) {
-                                            const cname = _c.name === "" ? name : _c.name;
-                                            let _tmp$3;
-                                            if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 2)) {
-                                              let _tmp$4;
-                                              if (!_M0MP45local14pg_2dlockcheck3src7catalog5State13index__covers(state, _n, _c.columns)) {
-                                                const _p$3 = _c.columns;
-                                                _tmp$4 = !(_p$3.len === 0);
-                                              } else {
-                                                _tmp$4 = false;
-                                              }
-                                              _tmp$3 = _tmp$4;
-                                            } else {
-                                              _tmp$3 = false;
-                                            }
-                                            if (_tmp$3) {
-                                              const _tmp$4 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_fk`);
-                                              const _tmp$5 = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n);
-                                              const _p$3 = _c.columns;
-                                              const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$3.len);
-                                              const _p$5 = _p$3.len;
-                                              const _p$6 = _p$3.buf;
-                                              let _tmp$6 = 0;
-                                              while (true) {
-                                                const _p$7 = _tmp$6;
-                                                if (_p$7 < _p$5) {
-                                                  const _p$8 = _p$6[_p$7];
-                                                  const _p$9 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(_p$8);
-                                                  _p$4.buf[_p$7] = _p$9;
-                                                  _tmp$6 = _p$7 + 1 | 0;
-                                                  continue;
-                                                } else {
-                                                  break;
-                                                }
-                                              }
-                                              _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand — Supporting Concurrent Index)", `CREATE INDEX CONCURRENTLY ${_tmp$4} ON ${_tmp$5} (${_M0MPC15array5Array4joinGsE(_p$4, _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3004)})`);
-                                            }
-                                            const raw$2 = _c.name === "" ? `CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)} ${_c.raw}` : _c.raw;
-                                            _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ADD ${raw$2}${_c.not_valid ? "" : " NOT VALID"}`);
-                                            _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} VALIDATE CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)}`);
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(emitted_validations, `${_M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, _n)}\u0000${cname}`);
-                                          } else {
-                                            if ((_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 1) || _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 0)) && _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4NameE(_c.using_index, undefined)) {
-                                              if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 0)) {
-                                                _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "PRIMARY KEY may additionally SET NOT NULL; validate not-null proofs for every key column first.");
-                                                _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
-                                              } else {
-                                                const cname = _c.name === "" ? name : _c.name;
-                                                const _tmp$3 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_uq`);
-                                                const _tmp$4 = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n);
-                                                const _p$3 = _c.columns;
-                                                const _p$4 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$3.len);
-                                                const _p$5 = _p$3.len;
-                                                const _p$6 = _p$3.buf;
-                                                let _tmp$5 = 0;
-                                                while (true) {
-                                                  const _p$7 = _tmp$5;
-                                                  if (_p$7 < _p$5) {
-                                                    const _p$8 = _p$6[_p$7];
-                                                    const _p$9 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(_p$8);
-                                                    _p$4.buf[_p$7] = _p$9;
-                                                    _tmp$5 = _p$7 + 1 | 0;
-                                                    continue;
-                                                  } else {
-                                                    break;
-                                                  }
-                                                }
-                                                _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `CREATE UNIQUE INDEX CONCURRENTLY ${_tmp$3} ON ${_tmp$4} (${_M0MPC15array5Array4joinGsE(_p$4, _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3005)})`);
-                                                _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 3 (Contract)", `${table} ADD CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)} UNIQUE USING INDEX ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_uq`)}`);
-                                              }
-                                            } else {
-                                              break _L$11;
-                                            }
-                                          }
-                                          break;
-                                        }
-                                        case 7: {
-                                          const _ValidateConstraint = _bind$7;
-                                          const _vname = _ValidateConstraint._0;
-                                          const vkey = `${_M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, _n)}\u0000${_vname}`;
-                                          if (!_M0MPC15array5Array8containsGsE(emitted_validations, vkey)) {
-                                            _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} ${a.raw}`);
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(emitted_validations, vkey);
-                                          }
-                                          break;
-                                        }
-                                        case 0: {
-                                          const _AddColumn = _bind$7;
-                                          const _c$2 = _AddColumn._0;
-                                          if (_c$2.generated || (_c$2.serial || (_M0IP016_24default__implPB2Eq10not__equalGORP45local14pg_2dlockcheck3src6parser4ExprE(_c$2.default_expr, undefined) && !_M0FP45local14pg_2dlockcheck3src5rules13fast__default(_c$2.default_expr, pg) || _c$2.not_null && !_M0FP45local14pg_2dlockcheck3src5rules13safe__default(_c$2.default_expr, pg)))) {
-                                            let _tmp$3;
-                                            if (_c$2.generated) {
-                                              _tmp$3 = true;
-                                            } else {
-                                              let _tmp$4;
-                                              if (_c$2.serial) {
-                                                _tmp$4 = true;
-                                              } else {
-                                                const _p$3 = _c$2.constraints;
-                                                _tmp$4 = !(_p$3.len === 0);
-                                              }
-                                              _tmp$3 = _tmp$4;
-                                            }
-                                            if (_tmp$3) {
-                                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, _c$2.serial ? "Serial pseudo-type expands to NOT NULL DEFAULT nextval(...) and rewrites existing tables; add a nullable integer column, attach a sequence default, backfill in bounded batches, then validate NOT NULL." : "Generated/inline-constrained column requires a reviewed schema and backfill plan.");
-                                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
-                                            } else {
-                                              _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ADD COLUMN ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} ${_c$2.type_sql}`);
-                                              const _bind$8 = _c$2.default_expr;
-                                              if (_bind$8 === undefined) {
-                                              } else {
-                                                const _Some = _bind$8;
-                                                const _e = _Some;
-                                                _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ALTER COLUMN ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} SET DEFAULT ${_e.raw}`);
-                                              }
-                                              const expr = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser4ExprsE(_c$2.default_expr, (e) => e.raw), "/* choose a business-correct non-null value */ NULL");
-                                              const batch = `UPDATE ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)} SET ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} = ${expr} WHERE ctid IN (SELECT ctid FROM ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)} WHERE ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} IS NULL LIMIT 1000 FOR UPDATE SKIP LOCKED);`;
-                                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Repeat the bounded batch in independent transactions until no NULL rows remain; coordinate concurrent application writes. No primary key is assumed. Volatile defaults may change per row.");
-                                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, batch);
-                                              if (_c$2.not_null) {
-                                                const contract = new _M0TPB5ArrayGsE([], 0);
-                                                _M0FP45local14pg_2dlockcheck3src8rewriter9not__null(contract, _n, _c$2.name, name, pg);
-                                                _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, _M0MPC15array5Array4joinGsE(contract, _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3006));
-                                              }
-                                              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, "-- REVIEW GATE: backfill and later contract are in deferred_sql; they are not silently considered executed.");
-                                            }
-                                          } else {
-                                            break _L$11;
-                                          }
-                                          break;
-                                        }
-                                        case 2: {
-                                          const _SetType = _bind$7;
-                                          const _col$2 = _SetType._0;
-                                          const _typ = _SetType._1;
-                                          const _using_expr = _SetType._3;
-                                          if (_M0FP45local14pg_2dlockcheck3src5rules10safe__type(_M0MP45local14pg_2dlockcheck3src7catalog5State12column__type(state, _n, _col$2), _typ, _using_expr)) {
-                                            _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 3 (Contract)", `${table} ${a.raw}`);
-                                          } else {
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Type conversion needs shadow-column dual writes, reviewed conversion/backfill and application cutover; no semantics-preserving automatic rewrite is claimed.");
-                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
-                                          }
-                                          break;
-                                        }
-                                        case 1: {
-                                          break _L$13;
-                                        }
-                                        case 9: {
-                                          break _L$13;
-                                        }
-                                        case 10: {
-                                          break _L$13;
-                                        }
-                                        case 11: {
-                                          const _Partition = _bind$7;
-                                          const _x$2 = _Partition._0;
-                                          if (_x$2 === "detach") {
-                                            const _part = _Partition._1;
-                                            if (pg >= 14) {
-                                              _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} DETACH PARTITION ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_part)} CONCURRENTLY`);
-                                            } else {
-                                              break _L$11;
-                                            }
-                                          } else {
-                                            break _L$11;
-                                          }
-                                          break;
-                                        }
-                                        default: {
-                                          break _L$11;
-                                        }
-                                      }
-                                      break _L$12;
-                                    }
-                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Destructive/rename contract deferred until all old application versions retire.");
-                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
-                                  }
-                                  break _L$10;
-                                }
-                                _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ${a.raw}`);
-                              }
-                              _tmp$2 = ai + 1 | 0;
-                              continue;
-                            } else {
-                              break;
-                            }
-                          }
-                          break;
-                        }
-                        case 13: {
-                          const _Dml = _bind$4;
-                          const _k = _Dml._0;
-                          if (_k === "update" || _k === "delete") {
-                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Existing backfill needs reviewed batch predicates and independently committed batches.");
-                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
-                          } else {
-                            break _L$3;
-                          }
-                          break;
-                        }
-                        case 11: {
-                          break _L$7;
-                        }
-                        case 14: {
-                          break _L$7;
-                        }
-                        case 12: {
-                          const _Maintenance = _bind$4;
-                          const _x$2 = _Maintenance._0;
-                          if (_x$2 === "reindex") {
-                            if (pg >= 12) {
-                              _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", _M0FP45local14pg_2dlockcheck3src6parser19concurrent__reindex(st.raw));
-                            } else {
-                              break _L$5;
-                            }
-                          } else {
-                            break _L$5;
-                          }
-                          break;
-                        }
-                        default: {
-                          break _L$3;
-                        }
-                      }
-                      break _L$8;
-                    }
-                    split_transactions = true;
-                  }
-                  break _L$6;
-                }
-                _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Operationally destructive/exclusive step requires explicit rollout coordination.");
-                _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+          const _p$5 = _p$3.len;
+          const _p$6 = _p$3.buf;
+          let _tmp$4 = 0;
+          while (true) {
+            const _p$7 = _tmp$4;
+            if (_p$7 < _p$5) {
+              const _p$8 = _p$6[_p$7];
+              if (_p$8.code === "EX007" || (_p$8.code === "EX003" || _p$8.code === "EX005")) {
+                _p$4 = true;
+                break _L$3;
               }
-              break _L$4;
+              _tmp$4 = _p$7 + 1 | 0;
+              continue;
+            } else {
+              break;
             }
-            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Heavy maintenance is outside this automatic online rewrite.");
-            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
           }
+          _tmp$3 = false;
           break _L$2;
         }
-        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, `${st.raw};`);
+        _tmp$3 = _p$4;
       }
-      _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(state, st, pg);
-      _tmp = idx + 1 | 0;
+      _tmp$2 = _tmp$3;
+    }
+    _tmp = _tmp$2;
+  }
+  if (_tmp) {
+    const _bind$2 = new _M0TPB5ArrayGsE(["保留原文。请先确认语法、分句和事务边界，再决定是否改写。"], 1);
+    const _bind$3 = new _M0TPB5ArrayGsE(["Original SQL retained: resolve parse/coverage/transaction uncertainties before rewriting."], 1);
+    const _bind$4 = new _M0TPB5ArrayGsE([], 0);
+    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, sql, _bind$3, _bind$2, _bind$4, false, false);
+  }
+  const _p$3 = analysis.diagnostics;
+  let changes_ddl;
+  let _p$4;
+  _L$2: {
+    _L$3: {
+      const _p$5 = _p$3.len;
+      const _p$6 = _p$3.buf;
+      let _tmp$2 = 0;
+      while (true) {
+        const _p$7 = _tmp$2;
+        if (_p$7 < _p$5) {
+          const _p$8 = _p$6[_p$7];
+          let _tmp$3;
+          if (_M0IP45local14pg_2dlockcheck3src5rules8SeverityPB2Eq5equal(_p$8.severity, 0)) {
+            let _tmp$4;
+            const _p$9 = _p$8.rule_id;
+            const _p$10 = "PG001";
+            if (!(_p$9 === _p$10)) {
+              let _tmp$5;
+              const _p$11 = _p$8.rule_id;
+              const _p$12 = "PG005";
+              if (!(_p$11 === _p$12)) {
+                const _p$13 = _p$8.rule_id;
+                const _p$14 = "PG012";
+                _tmp$5 = !(_p$13 === _p$14);
+              } else {
+                _tmp$5 = false;
+              }
+              _tmp$4 = _tmp$5;
+            } else {
+              _tmp$4 = false;
+            }
+            _tmp$3 = _tmp$4;
+          } else {
+            _tmp$3 = false;
+          }
+          if (_tmp$3) {
+            _p$4 = true;
+            break _L$3;
+          }
+          _tmp$2 = _p$7 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      changes_ddl = false;
+      break _L$2;
+    }
+    changes_ddl = _p$4;
+  }
+  const _p$5 = parsed.statements;
+  let explicit;
+  let _p$6;
+  _L$3: {
+    _L$4: {
+      const _p$7 = _p$5.len;
+      const _p$8 = _p$5.buf;
+      let _tmp$2 = 0;
+      while (true) {
+        const _p$9 = _tmp$2;
+        if (_p$9 < _p$7) {
+          const _p$10 = _p$8[_p$9];
+          const _p$11 = _p$10.kind;
+          let _tmp$3;
+          if (_p$11.$tag === 0) {
+            _tmp$3 = true;
+          } else {
+            _tmp$3 = false;
+          }
+          if (_tmp$3) {
+            _p$6 = true;
+            break _L$4;
+          }
+          _tmp$2 = _p$9 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      explicit = false;
+      break _L$3;
+    }
+    explicit = _p$6;
+  }
+  let needs_split;
+  if (explicit) {
+    const _p$7 = analysis.diagnostics;
+    let _tmp$2;
+    let _p$8;
+    _L$4: {
+      _L$5: {
+        const _p$9 = _p$7.len;
+        const _p$10 = _p$7.buf;
+        let _tmp$3 = 0;
+        while (true) {
+          const _p$11 = _tmp$3;
+          if (_p$11 < _p$9) {
+            const _p$12 = _p$10[_p$11];
+            if (_p$12.rule_id === "PG005" || _p$12.rule_id === "PG012") {
+              _p$8 = true;
+              break _L$5;
+            }
+            _tmp$3 = _p$11 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$2 = false;
+        break _L$4;
+      }
+      _tmp$2 = _p$8;
+    }
+    needs_split = _tmp$2;
+  } else {
+    needs_split = false;
+  }
+  if (analysis.critical_count === 0 || !changes_ddl && !needs_split) {
+    const keep = analysis.critical_count === 0 || (analysis.execution.review_required || !adds_timeouts);
+    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, keep ? sql : `${_M0MPC15array5Array4joinGsE(out, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3373)}\n${sql}`, new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGsE([], 0), false, true);
+  }
+  let _tmp$2;
+  const _p$7 = parsed.statements;
+  let _tmp$3;
+  let _p$8;
+  _L$4: {
+    _L$5: {
+      const _p$9 = _p$7.len;
+      const _p$10 = _p$7.buf;
+      let _tmp$4 = 0;
+      while (true) {
+        const _p$11 = _tmp$4;
+        if (_p$11 < _p$9) {
+          const _p$12 = _p$10[_p$11];
+          const _p$13 = _p$12.kind;
+          let _tmp$5;
+          switch (_p$13.$tag) {
+            case 9: {
+              _tmp$5 = true;
+              break;
+            }
+            case 6: {
+              const _p$14 = _p$13;
+              const _p$15 = _p$14._2;
+              if (_p$15 === false) {
+                _tmp$5 = true;
+              } else {
+                _tmp$5 = false;
+              }
+              break;
+            }
+            default: {
+              _tmp$5 = false;
+            }
+          }
+          if (!_tmp$5) {
+            _p$8 = false;
+            break _L$5;
+          }
+          _tmp$4 = _p$11 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = true;
+      break _L$4;
+    }
+    _tmp$3 = _p$8;
+  }
+  if (_tmp$3) {
+    const _p$9 = parsed.statements;
+    let _tmp$4;
+    let _p$10;
+    _L$5: {
+      _L$6: {
+        const _p$11 = _p$9.len;
+        const _p$12 = _p$9.buf;
+        let _tmp$5 = 0;
+        while (true) {
+          const _p$13 = _tmp$5;
+          if (_p$13 < _p$11) {
+            const _p$14 = _p$12[_p$13];
+            const _p$15 = _p$14.kind;
+            let _tmp$6;
+            if (_p$15.$tag === 9) {
+              _tmp$6 = true;
+            } else {
+              _tmp$6 = false;
+            }
+            if (_tmp$6) {
+              _p$10 = true;
+              break _L$6;
+            }
+            _tmp$5 = _p$13 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _tmp$4 = false;
+        break _L$5;
+      }
+      _tmp$4 = _p$10;
+    }
+    _tmp$2 = _tmp$4;
+  } else {
+    _tmp$2 = false;
+  }
+  if (_tmp$2) {
+    const parts = new _M0TPB5ArrayGsE([], 0);
+    let pos = 0;
+    const _bind$2 = parsed.statements;
+    const _bind$3 = _bind$2.len;
+    const _bind$4 = _bind$2.buf;
+    let _tmp$4 = 0;
+    while (true) {
+      const _ = _tmp$4;
+      if (_ < _bind$3) {
+        const st = _bind$4[_];
+        const _bind$5 = st.kind;
+        if (_bind$5.$tag === 9) {
+          const _CreateIndex = _bind$5;
+          const _ix = _CreateIndex._0;
+          if (!_ix.concurrent) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(parts, _M0FP45local14pg_2dlockcheck3src6common5slice(sql, pos, st.span.start_offset));
+            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(parts, _M0FP45local14pg_2dlockcheck3src6parser25render__index__concurrent(st.raw));
+            pos = st.span.end_offset;
+          }
+        }
+        _tmp$4 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(parts, _M0FP45local14pg_2dlockcheck3src6common5slice(sql, pos, sql.length));
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, _M0MPC15array5Array4joinGsE(parts, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3374));
+    const _bind$5 = _M0MPC15array5Array4joinGsE(out, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3375);
+    const _bind$6 = new _M0TPB5ArrayGsE([], 0);
+    const _bind$7 = new _M0TPB5ArrayGsE([], 0);
+    const _bind$8 = new _M0TPB5ArrayGsE([], 0);
+    return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, _bind$5, _bind$6, _bind$7, _bind$8, false, true);
+  }
+  let split_statement = false;
+  const _bind$2 = parsed.statements;
+  const _bind$3 = _bind$2.len;
+  const _bind$4 = _bind$2.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const idx = _tmp$4;
+    if (idx < _bind$3) {
+      const st = _bind$4[idx];
+      _L$5: {
+        const base = Math.imul(idx + 1 | 0, 100) | 0;
+        _L$6: {
+          _L$7: {
+            _L$8: {
+              _L$9: {
+                _L$10: {
+                  _L$11: {
+                    _L$12: {
+                      _L$13: {
+                        _L$14: {
+                          _L$15: {
+                            const _bind$5 = st.kind;
+                            switch (_bind$5.$tag) {
+                              case 0: {
+                                break _L$15;
+                              }
+                              case 1: {
+                                break _L$15;
+                              }
+                              case 6: {
+                                const _Setting = _bind$5;
+                                const _is_local = _Setting._2;
+                                if (_is_local) {
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "事务拆分后，需为原有 SET LOCAL 重新确定作用域。请对照待审 SQL。");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "SET LOCAL scope needs review after transaction splitting.");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                                } else {
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, `${st.raw};`);
+                                }
+                                break;
+                              }
+                              case 9: {
+                                const _CreateIndex = _bind$5;
+                                const _i = _CreateIndex._0;
+                                const raw = st.raw;
+                                if (_i.concurrent) {
+                                  _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", raw);
+                                } else {
+                                  const quoted_name = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_i.name);
+                                  const orig = _M0FP45local14pg_2dlockcheck3src6parser25render__index__concurrent(raw);
+                                  if (orig === "") {
+                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "核对索引语法和名称。");
+                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, `Index syntax needs manual review: ${quoted_name}`);
+                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${raw};`);
+                                  } else {
+                                    _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", orig);
+                                  }
+                                }
+                                break;
+                              }
+                              case 10: {
+                                const _DropIndex = _bind$5;
+                                const _ns = _DropIndex._0;
+                                if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "cascade")) {
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "并发删除索引不能保留 CASCADE。先核对依赖关系。");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "DROP INDEX CONCURRENTLY cannot preserve CASCADE; inspect dependencies before choosing contract.");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                                } else {
+                                  if (_ns.len > 1) {
+                                    split_statement = true;
+                                  }
+                                  const _bind$6 = _ns.len;
+                                  const _bind$7 = _ns.buf;
+                                  let _tmp$5 = 0;
+                                  while (true) {
+                                    const _ = _tmp$5;
+                                    if (_ < _bind$6) {
+                                      const n = _bind$7[_];
+                                      _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `DROP INDEX CONCURRENTLY ${_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "if") ? "IF EXISTS " : ""}${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(n)}`);
+                                      _tmp$5 = _ + 1 | 0;
+                                      continue;
+                                    } else {
+                                      break;
+                                    }
+                                  }
+                                }
+                                break;
+                              }
+                              case 8: {
+                                const _AlterTable = _bind$5;
+                                const _n = _AlterTable._0;
+                                const _actions = _AlterTable._1;
+                                if (_actions.len > 1) {
+                                  split_statement = true;
+                                }
+                                if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "only") || _M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "if")) {
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "请保留条件和 ONLY 的作用范围，单独核对这条 ALTER。");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Keep conditional or ONLY table scope intact. Review this ALTER separately.");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                                  break _L$5;
+                                }
+                                const table = `ALTER TABLE ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)}`;
+                                const _bind$6 = _actions.len;
+                                const _bind$7 = _actions.buf;
+                                let _tmp$5 = 0;
+                                while (true) {
+                                  const ai = _tmp$5;
+                                  if (ai < _bind$6) {
+                                    const a = _bind$7[ai];
+                                    _L$16: {
+                                      const name = _M0FP45local14pg_2dlockcheck3src8rewriter5fresh(sql, base + ai | 0);
+                                      _L$17: {
+                                        _L$18: {
+                                          _L$19: {
+                                            _L$20: {
+                                              const _bind$8 = a.kind;
+                                              switch (_bind$8.$tag) {
+                                                case 3: {
+                                                  const _SetNotNull = _bind$8;
+                                                  const _col = _SetNotNull._0;
+                                                  if (pg < 12) {
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "PG11 无法用 CHECK 证明跳过 SET NOT NULL 的扫描，请另选执行窗口。");
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "PG11 cannot avoid the final SET NOT NULL scan using a CHECK proof; schedule contract separately.");
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                                  } else {
+                                                    split_statement = true;
+                                                    _M0FP45local14pg_2dlockcheck3src8rewriter9not__null(out, _n, _col, name, pg);
+                                                  }
+                                                  break;
+                                                }
+                                                case 6: {
+                                                  const _AddConstraint = _bind$8;
+                                                  const _c = _AddConstraint._0;
+                                                  if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 3) || (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 2) || _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 4))) {
+                                                    if (_c.not_valid) {
+                                                      _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ${a.raw}`);
+                                                      break _L$16;
+                                                    }
+                                                    split_statement = true;
+                                                    const cname = _c.name === "" ? name : _c.name;
+                                                    let _tmp$6;
+                                                    if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 2)) {
+                                                      let _tmp$7;
+                                                      if (!_M0MP45local14pg_2dlockcheck3src7catalog5State13index__covers(state, _n, _c.columns)) {
+                                                        const _p$9 = _c.columns;
+                                                        _tmp$7 = !(_p$9.len === 0);
+                                                      } else {
+                                                        _tmp$7 = false;
+                                                      }
+                                                      _tmp$6 = _tmp$7;
+                                                    } else {
+                                                      _tmp$6 = false;
+                                                    }
+                                                    if (_tmp$6) {
+                                                      const _tmp$7 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_fk`);
+                                                      const _tmp$8 = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n);
+                                                      const _p$9 = _c.columns;
+                                                      const _p$10 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$9.len);
+                                                      const _p$11 = _p$9.len;
+                                                      const _p$12 = _p$9.buf;
+                                                      let _tmp$9 = 0;
+                                                      while (true) {
+                                                        const _p$13 = _tmp$9;
+                                                        if (_p$13 < _p$11) {
+                                                          const _p$14 = _p$12[_p$13];
+                                                          const _p$15 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(_p$14);
+                                                          _p$10.buf[_p$13] = _p$15;
+                                                          _tmp$9 = _p$13 + 1 | 0;
+                                                          continue;
+                                                        } else {
+                                                          break;
+                                                        }
+                                                      }
+                                                      _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand — Supporting Concurrent Index)", `CREATE INDEX CONCURRENTLY ${_tmp$7} ON ${_tmp$8} (${_M0MPC15array5Array4joinGsE(_p$10, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3376)})`);
+                                                    }
+                                                    const raw$2 = _c.name === "" ? `CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)} ${_c.raw}` : _c.raw;
+                                                    _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ADD ${raw$2}${_c.not_valid ? "" : " NOT VALID"}`);
+                                                    _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} VALIDATE CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)}`);
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(emitted_validations, `${_M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, _n)}\u0000${cname}`);
+                                                  } else {
+                                                    if ((_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 1) || _M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 0)) && _M0IPC16option6OptionPB2Eq5equalGRP45local14pg_2dlockcheck3src6parser4NameE(_c.using_index, undefined)) {
+                                                      split_statement = true;
+                                                      if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(_c.raw, "deferrable") || (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(_c.raw, "nulls") || (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(_c.raw, "include") || (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(_c.raw, "tablespace") || _M0FP45local14pg_2dlockcheck3src6parser12has__keyword(_c.raw, "with"))))) {
+                                                        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "先核对 UNIQUE 的选项，再决定能否用索引替代。");
+                                                        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Review UNIQUE options before replacing the constraint with an index.");
+                                                        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                                      } else {
+                                                        if (_M0IP45local14pg_2dlockcheck3src6parser14ConstraintKindPB2Eq5equal(_c.kind, 0)) {
+                                                          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "PRIMARY KEY 可能额外设置非空约束。先验证各键列的非空性。");
+                                                          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "PRIMARY KEY may additionally SET NOT NULL; validate not-null proofs for every key column first.");
+                                                          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                                        } else {
+                                                          const cname = _c.name === "" ? name : _c.name;
+                                                          const _tmp$6 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_uq`);
+                                                          const _tmp$7 = _M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n);
+                                                          const _p$9 = _c.columns;
+                                                          const _p$10 = _M0MPC15array5Array20unsafe__make__uninitGRP45local14pg_2dlockcheck3src6parser6ColumnE(_p$9.len);
+                                                          const _p$11 = _p$9.len;
+                                                          const _p$12 = _p$9.buf;
+                                                          let _tmp$8 = 0;
+                                                          while (true) {
+                                                            const _p$13 = _tmp$8;
+                                                            if (_p$13 < _p$11) {
+                                                              const _p$14 = _p$12[_p$13];
+                                                              const _p$15 = _M0FP45local14pg_2dlockcheck3src8rewriter5ident(_p$14);
+                                                              _p$10.buf[_p$13] = _p$15;
+                                                              _tmp$8 = _p$13 + 1 | 0;
+                                                              continue;
+                                                            } else {
+                                                              break;
+                                                            }
+                                                          }
+                                                          _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `CREATE UNIQUE INDEX CONCURRENTLY ${_tmp$6} ON ${_tmp$7} (${_M0MPC15array5Array4joinGsE(_p$10, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3377)})`);
+                                                          _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 3 (Contract)", `${table} ADD CONSTRAINT ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(cname)} UNIQUE USING INDEX ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(`${name}_uq`)}`);
+                                                        }
+                                                      }
+                                                    } else {
+                                                      break _L$18;
+                                                    }
+                                                  }
+                                                  break;
+                                                }
+                                                case 7: {
+                                                  const _ValidateConstraint = _bind$8;
+                                                  const _vname = _ValidateConstraint._0;
+                                                  const vkey = `${_M0MP45local14pg_2dlockcheck3src7catalog5State3key(state, _n)}\u0000${_vname}`;
+                                                  if (!_M0MPC15array5Array8containsGsE(emitted_validations, vkey)) {
+                                                    _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} ${a.raw}`);
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(emitted_validations, vkey);
+                                                  }
+                                                  break;
+                                                }
+                                                case 0: {
+                                                  const _AddColumn = _bind$8;
+                                                  const _c$2 = _AddColumn._0;
+                                                  if (_c$2.generated || (_c$2.serial || (_M0IP016_24default__implPB2Eq10not__equalGORP45local14pg_2dlockcheck3src6parser4ExprE(_c$2.default_expr, undefined) && !_M0FP45local14pg_2dlockcheck3src5rules13fast__default(_c$2.default_expr, pg) || _c$2.not_null && !_M0FP45local14pg_2dlockcheck3src5rules13safe__default(_c$2.default_expr, pg)))) {
+                                                    let _tmp$6;
+                                                    if (_c$2.generated) {
+                                                      _tmp$6 = true;
+                                                    } else {
+                                                      let _tmp$7;
+                                                      if (_c$2.serial) {
+                                                        _tmp$7 = true;
+                                                      } else {
+                                                        const _p$9 = _c$2.constraints;
+                                                        _tmp$7 = !(_p$9.len === 0);
+                                                      }
+                                                      _tmp$6 = _tmp$7;
+                                                    }
+                                                    if (_tmp$6) {
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "请单独检查列生成方式、约束与分批回填方案。序列列还要确认默认值和非空条件。");
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, _c$2.serial ? "Serial pseudo-type expands to NOT NULL DEFAULT nextval(...) and rewrites existing tables; add a nullable integer column, attach a sequence default, backfill in bounded batches, then validate NOT NULL." : "Generated/inline-constrained column requires a reviewed schema and backfill plan.");
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                                    } else {
+                                                      _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ADD COLUMN ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} ${_c$2.type_sql}`);
+                                                      const _bind$9 = _c$2.default_expr;
+                                                      if (_bind$9 === undefined) {
+                                                      } else {
+                                                        const _Some = _bind$9;
+                                                        const _e = _Some;
+                                                        _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ALTER COLUMN ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} SET DEFAULT ${_e.raw}`);
+                                                      }
+                                                      const expr = _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src6parser4ExprsE(_c$2.default_expr, (e) => e.raw), "/* choose a business-correct non-null value */ NULL");
+                                                      const batch = `UPDATE ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)} SET ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} = ${expr} WHERE ctid IN (SELECT ctid FROM ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_n)} WHERE ${_M0FP45local14pg_2dlockcheck3src8rewriter5ident(_c$2.name)} IS NULL LIMIT 1000 FOR UPDATE SKIP LOCKED);`;
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "每批单独提交，重复到没有 NULL 为止。协调应用并发写入，易失默认值可能逐行变化。");
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Repeat the bounded batch in independent transactions until no NULL rows remain; coordinate concurrent application writes. No primary key is assumed. Volatile defaults may change per row.");
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, batch);
+                                                      if (_c$2.not_null) {
+                                                        const contract = new _M0TPB5ArrayGsE([], 0);
+                                                        _M0FP45local14pg_2dlockcheck3src8rewriter9not__null(contract, _n, _c$2.name, name, pg);
+                                                        _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, _M0MPC15array5Array4joinGsE(contract, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3378));
+                                                      }
+                                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, "-- REVIEW GATE: backfill and later contract are in deferred_sql. They are not silently considered executed.");
+                                                    }
+                                                  } else {
+                                                    break _L$18;
+                                                  }
+                                                  break;
+                                                }
+                                                case 2: {
+                                                  const _SetType = _bind$8;
+                                                  const _col$2 = _SetType._0;
+                                                  const _typ = _SetType._1;
+                                                  const _using_expr = _SetType._3;
+                                                  if (_M0FP45local14pg_2dlockcheck3src5rules10safe__type(_M0MP45local14pg_2dlockcheck3src7catalog5State12column__type(state, _n, _col$2), _typ, _using_expr)) {
+                                                    _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 3 (Contract)", `${table} ${a.raw}`);
+                                                  } else {
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "类型转换需要影子列、双写、转换和回填验证，再协调应用切换。");
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Type conversion needs shadow-column dual writes, reviewed conversion/backfill and application cutover; no semantics-preserving automatic rewrite is claimed.");
+                                                    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                                  }
+                                                  break;
+                                                }
+                                                case 1: {
+                                                  break _L$20;
+                                                }
+                                                case 9: {
+                                                  break _L$20;
+                                                }
+                                                case 10: {
+                                                  break _L$20;
+                                                }
+                                                case 11: {
+                                                  const _Partition = _bind$8;
+                                                  const _x = _Partition._0;
+                                                  if (_x === "detach") {
+                                                    const _part = _Partition._1;
+                                                    if (pg >= 14) {
+                                                      _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", `${table} DETACH PARTITION ${_M0MP45local14pg_2dlockcheck3src6parser4Name3sql(_part)} CONCURRENTLY`);
+                                                    } else {
+                                                      break _L$18;
+                                                    }
+                                                  } else {
+                                                    break _L$18;
+                                                  }
+                                                  break;
+                                                }
+                                                default: {
+                                                  break _L$18;
+                                                }
+                                              }
+                                              break _L$19;
+                                            }
+                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "等旧版应用全部退役后再删除或改名。");
+                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Destructive/rename contract deferred until all old application versions retire.");
+                                            _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${table} ${a.raw};`);
+                                          }
+                                          break _L$17;
+                                        }
+                                        _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 1 (Expand)", `${table} ${a.raw}`);
+                                      }
+                                      break _L$16;
+                                    }
+                                    _tmp$5 = ai + 1 | 0;
+                                    continue;
+                                  } else {
+                                    break;
+                                  }
+                                }
+                                break;
+                              }
+                              case 13: {
+                                const _Dml = _bind$5;
+                                const _k = _Dml._0;
+                                if (_k === "update" || _k === "delete") {
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "先核对已有回填的筛选条件，再分批独立提交。");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Existing backfill needs reviewed batch predicates and independently committed batches.");
+                                  _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                                } else {
+                                  break _L$7;
+                                }
+                                break;
+                              }
+                              case 11: {
+                                break _L$13;
+                              }
+                              case 14: {
+                                break _L$13;
+                              }
+                              case 12: {
+                                const _Maintenance = _bind$5;
+                                const _x = _Maintenance._0;
+                                if (_x === "reindex") {
+                                  const _x$2 = _Maintenance._2;
+                                  if (_x$2 === false) {
+                                    if (_M0FP45local14pg_2dlockcheck3src6parser12has__keyword(st.raw, "concurrently")) {
+                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "已明确关闭并发重建，请安排维护窗口或先确认变更执行方式。");
+                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "An explicit non-concurrent REINDEX option needs a maintenance window or a reviewed change of mode.");
+                                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                                    } else {
+                                      if (pg >= 12) {
+                                        break _L$11;
+                                      } else {
+                                        break _L$9;
+                                      }
+                                    }
+                                  } else {
+                                    if (pg >= 12) {
+                                      break _L$11;
+                                    } else {
+                                      break _L$9;
+                                    }
+                                  }
+                                } else {
+                                  break _L$9;
+                                }
+                                break;
+                              }
+                              default: {
+                                break _L$7;
+                              }
+                            }
+                            break _L$14;
+                          }
+                          split_transactions = true;
+                        }
+                        break _L$12;
+                      }
+                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "删除或独占操作需要单独安排上线和恢复窗口。");
+                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Operationally destructive/exclusive step requires explicit rollout coordination.");
+                      _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+                    }
+                    break _L$10;
+                  }
+                  _M0FP45local14pg_2dlockcheck3src8rewriter5phase(out, "Phase 2 (Validate / Concurrent Index)", _M0FP45local14pg_2dlockcheck3src6parser19concurrent__reindex(st.raw));
+                }
+                break _L$8;
+              }
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "请单独安排重型维护操作。");
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Heavy maintenance is outside this automatic online rewrite.");
+              _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(deferred, `${st.raw};`);
+            }
+            break _L$6;
+          }
+          _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(out, `${st.raw};`);
+        }
+        _M0MP45local14pg_2dlockcheck3src7catalog5State5apply(state, st, pg);
+        break _L$5;
+      }
+      _tmp$4 = idx + 1 | 0;
       continue;
     } else {
       break;
     }
   }
   if (split_transactions) {
-    _M0MPC15array5Array6insertGsE(out, 0, "-- TRANSACTION BOUNDARIES CHANGED: review application atomicity; execute each phase with autocommit ON.");
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "预览移除了原事务。请确认回滚范围，恢复必要的 SET LOCAL 作用域。");
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "Transaction control removed in preview. Confirm rollback boundaries and re-establish any SET LOCAL scope before execution.");
+    _M0MPC15array5Array6insertGsE(out, 0, "-- REVIEW: transaction boundaries changed.");
   }
-  return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(_M0MPC15array5Array4joinGsE(out, _M0FP45local14pg_2dlockcheck3src8rewriter7rewriteN6recordS3007), manual, deferred, split_transactions, manual.len === 0);
+  if (split_statement) {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual_zh, "一条命令已拆为多步。先核对现有数据、对象名称和依赖，确认允许部分提交，并准备失败恢复方案。");
+    _M0MPC15array5Array4pushGRPB5ArrayGRP45local14pg_2dlockcheck3src5lexer5TokenEE(manual, "One command became several. Check existing data, names and dependencies. Approve partial commits and recovery before running phases.");
+  }
+  return new _M0TP45local14pg_2dlockcheck3src8rewriter4Plan(sql, _M0MPC15array5Array4joinGsE(out, _M0FP45local14pg_2dlockcheck3src8rewriter11build__planN6recordS3379), manual, manual_zh, deferred, split_transactions || split_statement, manual.len === 0);
 }
-function _M0MP45local14pg_2dlockcheck3src8rewriter4Plan4json(p, pg) {
-  const after = _M0FP45local14pg_2dlockcheck3src5rules7analyze(p.sql, pg, 15);
-  const _p = p.deferred_sql;
+function _M0FP45local14pg_2dlockcheck3src8rewriter8decision(before, after, p, ready) {
+  const a = before.execution;
+  const b = after.execution;
+  const _p = p.sql;
+  const _p$2 = p.original;
+  const changed = !(_p === _p$2);
+  let _bind_buf = ["conflict", "review", "lock", "conditional"];
+  let _bind_len = 4;
+  const _bind = _bind_len;
+  const _bind$2 = _bind_buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const kind = _bind$2[_];
+      let _tmp$2;
+      if (before.statement_count === 0) {
+        const _p$3 = before.parse_errors;
+        _tmp$2 = _p$3.len === 0;
+      } else {
+        _tmp$2 = false;
+      }
+      if (_tmp$2) {
+        break;
+      }
+      let _bind_buf$2 = ["original", "preview"];
+      let _bind_len$2 = 2;
+      const _bind$3 = _bind_len$2;
+      const _bind$4 = _bind_buf$2;
+      let _tmp$3 = 0;
+      while (true) {
+        const _$2 = _tmp$3;
+        if (_$2 < _bind$3) {
+          const target = _bind$4[_$2];
+          const e = target === "original" ? a : b;
+          const _bind$5 = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules5IssueE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(e.issues), (i) => i.kind === kind);
+          if (_bind$5 === undefined) {
+          } else {
+            const _Some = _bind$5;
+            const _i = _Some;
+            const prefix = target === "original" ? "原句" : "改写后";
+            let title;
+            if (_i.code === "EX009") {
+              title = _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3516;
+            } else {
+              if (_i.code === "EX010") {
+                title = _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3517;
+              } else {
+                switch (kind) {
+                  case "conflict": {
+                    title = _i.code === "PG005" && e.runner.send === "file" ? { _0: `${prefix}无法整批执行`, _1: `Cannot run ${target === "preview" ? "the rewrite" : "the original"} as one batch` } : { _0: `${prefix}与执行方式冲突`, _1: "Execution conflict" };
+                    break;
+                  }
+                  case "lock": {
+                    title = _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3518;
+                    break;
+                  }
+                  case "conditional": {
+                    title = _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3519;
+                    break;
+                  }
+                  default: {
+                    title = _i.code === "EX007" ? _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3520 : _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3521;
+                  }
+                }
+              }
+            }
+            const risk = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(before.diagnostics), (d) => d.rule_id === "PG003" || d.rule_id === "PG010");
+            let extra;
+            _L: {
+              _L$2: {
+                if (target === "preview") {
+                  if (risk === undefined) {
+                    break _L$2;
+                  } else {
+                    const _Some$2 = risk;
+                    const _d = _Some$2;
+                    extra = { _0: `${_d.message_zh}。`, _1: `${_d.message_en}. ` };
+                  }
+                } else {
+                  break _L$2;
+                }
+                break _L;
+              }
+              extra = _M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3522;
+            }
+            return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([{ _0: "target", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(target) }, { _0: "code", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_i.code) }, { _0: "span", _1: _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(_i.span) }, { _0: "kind", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(kind) }, { _0: "title_zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(title._0) }, { _0: "title_en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(title._1) }, { _0: "zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(`${extra._0}${_i.zh}`) }, { _0: "en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(`${extra._1}${_i.en}`) }, { _0: "next_zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_i.next_zh) }, { _0: "next_en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_i.next_en) }], 10));
+          }
+          _tmp$3 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const risk = _M0MPB4Iter11find__firstGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(_M0MPC15array5Array4iterGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(before.diagnostics), (d) => {
+    if (_M0IP45local14pg_2dlockcheck3src5rules8SeverityPB2Eq5equal(d.severity, 0)) {
+      const _p$3 = d.rule_id;
+      const _p$4 = "PG001";
+      return !(_p$3 === _p$4);
+    } else {
+      return false;
+    }
+  });
+  let first;
+  if (risk === undefined) {
+    first = _M0MPC15array5Array3getGRP45local14pg_2dlockcheck3src5rules10DiagnosticE(before.diagnostics, 0);
+  } else {
+    const _Some = risk;
+    const _d = _Some;
+    first = _d;
+  }
+  let title;
+  let en;
+  let why;
+  let reason;
+  let next;
+  let hint;
+  _L: {
+    if (before.statement_count === 0) {
+      title = "粘贴迁移 SQL 开始检查";
+      en = "Paste SQL to begin";
+      why = "尚未识别出可检查的语句。";
+      reason = "No commands detected.";
+      next = "输入 SQL 或选择示例。";
+      hint = "Enter SQL or choose an example.";
+      break _L;
+    } else {
+      if (!ready && p.atomicity_changed) {
+        title = "需要确认分步提交";
+        en = "Confirm partial commits";
+        why = "预览改变了事务或语句边界。后续失败时，已提交的更改不会自动回滚。";
+        reason = "The preview changes statement or transaction boundaries. Earlier commits survive later failures.";
+        next = "先核对数据、依赖和重试方案，再分步执行。检查下方待审步骤。";
+        hint = "Check data, dependencies and recovery. Review the steps below before splitting the work.";
+        break _L;
+      } else {
+        if (!ready) {
+          title = "仍有步骤需要复核";
+          en = "Manual work remains";
+          why = "预览尚未覆盖完整迁移，或重验仍发现风险。";
+          reason = "The preview is incomplete or still has blocking findings.";
+          next = "检查待审 SQL、结构诊断及回填要求。不要只执行前置步骤。";
+          hint = "Review deferred SQL, findings and backfill needs. Do not run the prefix alone.";
+          break _L;
+        } else {
+          let _tmp$2;
+          if (changed) {
+            const _p$3 = before.diagnostics;
+            let _tmp$3;
+            let _p$4;
+            _L$2: {
+              _L$3: {
+                const _p$5 = _p$3.len;
+                const _p$6 = _p$3.buf;
+                let _tmp$4 = 0;
+                while (true) {
+                  const _p$7 = _tmp$4;
+                  if (_p$7 < _p$5) {
+                    const _p$8 = _p$6[_p$7];
+                    if (_p$8.rule_id === "PG003") {
+                      _p$4 = true;
+                      break _L$3;
+                    }
+                    _tmp$4 = _p$7 + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                _tmp$3 = false;
+                break _L$2;
+              }
+              _tmp$3 = _p$4;
+            }
+            _tmp$2 = _tmp$3;
+          } else {
+            _tmp$2 = false;
+          }
+          if (_tmp$2) {
+            title = "改写后可逐句执行";
+            en = "Send the rewrite separately";
+            why = "普通建索引会阻塞写入。逐句自动提交后，并发建索引可以单独执行。";
+            reason = "A regular index build blocks writes. Separate autocommit sends let the concurrent build run alone.";
+            next = "同一连接上按表大小设置超时，完成后恢复。若创建失败，先检查是否留下无效索引。";
+            hint = "Reuse one connection and tune timeouts to table size. Check for an invalid index after any failure.";
+            break _L;
+          } else {
+            if (changed) {
+              title = "改写通过执行检查";
+              en = "Rewrite passes this check";
+              why = "在当前发送方式下，改写未触发已知的执行冲突或阻断规则。";
+              reason = "The selected runner introduces no known conflict or blocking finding in the preview.";
+              next = "按实际耗时调整超时值，在同一连接执行并恢复会话设置。应用只会更新编辑器。";
+              hint = "Tune timeouts, use the same connection and restore session settings. Apply edits the local SQL only.";
+              break _L;
+            } else {
+              const _p$3 = before.diagnostics;
+              let _tmp$3;
+              let _p$4;
+              _L$2: {
+                _L$3: {
+                  const _p$5 = _p$3.len;
+                  const _p$6 = _p$3.buf;
+                  let _tmp$4 = 0;
+                  while (true) {
+                    const _p$7 = _tmp$4;
+                    if (_p$7 < _p$5) {
+                      const _p$8 = _p$6[_p$7];
+                      if (_p$8.rule_id === "PG002") {
+                        _p$4 = true;
+                        break _L$3;
+                      }
+                      _tmp$4 = _p$7 + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$3 = false;
+                  break _L$2;
+                }
+                _tmp$3 = _p$4;
+              }
+              if (_tmp$3) {
+                title = "建议保留原句";
+                en = "Keep the original SQL";
+                why = "未发现执行冲突，脚本没有有效的执行超时。保留原句可避免添加额外命令。";
+                reason = "No execution conflict found. No statement timeout is evident. The original is preserved without additional SET commands.";
+                next = "确认会话超时符合预期。如需单独设置，在同一连接先发送 SET，再执行原句并恢复设置。";
+                hint = "Check session timeouts. If necessary send SET separately on the same connection, then run the original and restore settings.";
+                break _L;
+              } else {
+                title = "未发现执行冲突";
+                en = "No execution conflict found";
+                why = "已保留原句。当前模式下无需自动改写。";
+                reason = "The input is unchanged. No automatic rewrite is needed for this runner.";
+                next = "查看结构诊断，并用实际数据核对约束、耗时及应用兼容性。";
+                hint = "Review findings and check constraints, timing and application compatibility with representative data.";
+                break _L;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_M0FP45local14pg_2dlockcheck3src8rewriter8decisionN5tupleS3523, { _0: "code", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(_M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5rules10DiagnosticsE(first, (d) => d.rule_id), "")) }, { _0: "span", _1: _M0MPC16option6Option10unwrap__orGsE(_M0MPC16option6Option3mapGRP45local14pg_2dlockcheck3src5rules10DiagnosticsE(first, (d) => _M0MP45local14pg_2dlockcheck3src5lexer4Span4json(d.span)), "null") }, { _0: "kind", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(!ready ? "review" : after.warning_count > 0 ? "warning" : "ok") }, { _0: "title_zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(title) }, { _0: "title_en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(en) }, { _0: "zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(why) }, { _0: "en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(reason) }, { _0: "next_zh", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(next) }, { _0: "next_en", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(hint) }], 10));
+}
+function _M0MP45local14pg_2dlockcheck3src8rewriter4Plan12report__with(p, pg, seconds, mode, original) {
+  const _p = p.original;
+  const _p$2 = p.sql;
+  const changed = !(_p === _p$2);
+  const after = changed ? _M0FP45local14pg_2dlockcheck3src5rules11analyze__in(p.sql, pg, seconds, mode) : original;
+  const exec = after.execution;
+  const _p$3 = p.deferred_sql;
   let deferred_ok;
-  let _p$2;
+  let _p$4;
   _L: {
     _L$2: {
-      const _p$3 = _p.len;
-      const _p$4 = _p.buf;
+      const _p$5 = _p$3.len;
+      const _p$6 = _p$3.buf;
       let _tmp = 0;
       while (true) {
-        const _p$5 = _tmp;
-        if (_p$5 < _p$3) {
-          const _p$6 = _p$4[_p$5];
-          const _p$7 = _M0FP45local14pg_2dlockcheck3src6parser5parse(_p$6).diagnostics;
-          if (!(_p$7.len === 0)) {
-            _p$2 = false;
+        const _p$7 = _tmp;
+        if (_p$7 < _p$5) {
+          const _p$8 = _p$6[_p$7];
+          const _p$9 = _M0FP45local14pg_2dlockcheck3src6parser5parse(_p$8).diagnostics;
+          if (!(_p$9.len === 0)) {
+            _p$4 = false;
             break _L$2;
           }
-          _tmp = _p$5 + 1 | 0;
+          _tmp = _p$7 + 1 | 0;
           continue;
         } else {
           break;
@@ -8816,25 +10566,102 @@ function _M0MP45local14pg_2dlockcheck3src8rewriter4Plan4json(p, pg) {
       deferred_ok = true;
       break _L;
     }
-    deferred_ok = _p$2;
+    deferred_ok = _p$4;
   }
-  const plan_complete = p.complete && (after.complete && deferred_ok);
-  const _tmp = { _0: "sql", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(p.sql) };
-  const _tmp$2 = { _0: "complete", _1: plan_complete ? "true" : "false" };
-  const _p$3 = p.atomicity_changed;
-  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp, _tmp$2, { _0: "atomicity_changed", _1: _p$3 ? "true" : "false" }, { _0: "manual_steps", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(p.manual_steps) }, { _0: "deferred_sql", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(p.deferred_sql) }, { _0: "critical_after", _1: _M0FP45local14pg_2dlockcheck3src6common3num(after.critical_count) }, { _0: "status", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(!plan_complete ? "REVIEW REQUIRED" : after.critical_count > 0 ? "OUTAGE RISK" : "SAFE") }, { _0: "analysis", _1: _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(after, pg) }], 8));
+  const blocked = exec.compatibility === "conflict" || original.execution.compatibility === "conflict";
+  const conditional = exec.compatibility === "conditional" || original.execution.compatibility === "conditional";
+  let ready;
+  if (p.complete) {
+    let _tmp;
+    if (after.complete) {
+      let _tmp$2;
+      if (original.complete) {
+        let _tmp$3;
+        if (deferred_ok) {
+          let _tmp$4;
+          if (!p.atomicity_changed) {
+            let _tmp$5;
+            const _p$5 = p.manual_steps;
+            if (_p$5.len === 0) {
+              let _tmp$6;
+              const _p$6 = p.deferred_sql;
+              if (_p$6.len === 0) {
+                _tmp$6 = !exec.review_required && (!original.execution.review_required && (after.critical_count === 0 && after.statement_count > 0));
+              } else {
+                _tmp$6 = false;
+              }
+              _tmp$5 = _tmp$6;
+            } else {
+              _tmp$5 = false;
+            }
+            _tmp$4 = _tmp$5;
+          } else {
+            _tmp$4 = false;
+          }
+          _tmp$3 = _tmp$4;
+        } else {
+          _tmp$3 = false;
+        }
+        _tmp$2 = _tmp$3;
+      } else {
+        _tmp$2 = false;
+      }
+      _tmp = _tmp$2;
+    } else {
+      _tmp = false;
+    }
+    ready = _tmp;
+  } else {
+    ready = false;
+  }
+  const status = blocked ? "EXECUTION CONFLICT" : !p.complete || (!original.complete || (!after.complete || (!deferred_ok || (p.atomicity_changed || after.statement_count === 0)))) ? "REVIEW REQUIRED" : conditional ? "CONDITIONAL" : !ready ? "REVIEW REQUIRED" : after.warning_count > 0 ? "CAUTION" : "SAFE";
+  let can_apply;
+  if (ready) {
+    let _tmp;
+    if (changed) {
+      const _p$5 = exec.runner.mode;
+      const _p$6 = "unknown";
+      _tmp = !(_p$5 === _p$6);
+    } else {
+      _tmp = false;
+    }
+    can_apply = _tmp;
+  } else {
+    can_apply = false;
+  }
+  const _tmp = { _0: "source_sql", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(p.original) };
+  const _tmp$2 = { _0: "sql", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(p.sql) };
+  const _tmp$3 = { _0: "complete", _1: ready ? "true" : "false" };
+  const _tmp$4 = { _0: "can_apply", _1: can_apply ? "true" : "false" };
+  const _tmp$5 = { _0: "decision", _1: _M0FP45local14pg_2dlockcheck3src8rewriter8decision(original, after, p, ready) };
+  const _tmp$6 = { _0: "changed", _1: changed ? "true" : "false" };
+  const _p$5 = p.atomicity_changed;
+  return _M0FP45local14pg_2dlockcheck3src6common3obj(new _M0TPB5ArrayGUssEE([_tmp, _tmp$2, _tmp$3, _tmp$4, _tmp$5, _tmp$6, { _0: "atomicity_changed", _1: _p$5 ? "true" : "false" }, { _0: "manual_steps", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(p.manual_steps) }, { _0: "manual_steps_zh", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(p.manual_steps_zh) }, { _0: "deferred_sql", _1: _M0FP45local14pg_2dlockcheck3src6common7strings(p.deferred_sql) }, { _0: "critical_after", _1: _M0FP45local14pg_2dlockcheck3src6common3num(after.critical_count) }, { _0: "status", _1: _M0FP45local14pg_2dlockcheck3src6common5quote(status) }, { _0: "original", _1: _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(original, pg) }, { _0: "analysis", _1: _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(after, pg) }], 14));
+}
+function _M0FP45local14pg_2dlockcheck3src8rewriter11check__json(sql, pg, seconds, mode) {
+  const original = _M0FP45local14pg_2dlockcheck3src5rules11analyze__in(sql, pg, seconds, mode);
+  return _M0MP45local14pg_2dlockcheck3src8rewriter4Plan12report__with(_M0FP45local14pg_2dlockcheck3src8rewriter11build__plan(sql, pg, original), pg, seconds, mode, original);
+}
+function _M0FP45local14pg_2dlockcheck3src3api21analyze__runner__json(sql, pg, seconds, runner) {
+  return _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(_M0FP45local14pg_2dlockcheck3src5rules11analyze__in(sql, pg, seconds, runner), pg);
 }
 function _M0FP45local14pg_2dlockcheck3src3api24analyze__migration__json(sql, pg_version, long_query_sec) {
-  return _M0MP45local14pg_2dlockcheck3src5rules8Analysis4json(_M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg_version, long_query_sec), pg_version);
+  return _M0FP45local14pg_2dlockcheck3src3api21analyze__runner__json(sql, pg_version, long_query_sec, "unknown");
+}
+function _M0FP45local14pg_2dlockcheck3src3api22execution__check__json(sql, pg, seconds, runner) {
+  return _M0FP45local14pg_2dlockcheck3src8rewriter11check__json(sql, pg, seconds, runner);
 }
 function _M0FP45local14pg_2dlockcheck3src3api24rewrite__migration__json(sql, pg_version) {
-  return _M0MP45local14pg_2dlockcheck3src8rewriter4Plan4json(_M0FP45local14pg_2dlockcheck3src8rewriter7rewrite(sql, pg_version), pg_version);
+  return _M0FP45local14pg_2dlockcheck3src3api22execution__check__json(sql, pg_version, 15, "unknown");
 }
 function _M0FP45local14pg_2dlockcheck3src3api18lock__matrix__json() {
   return _M0FP45local14pg_2dlockcheck3src5locks12matrix__json();
 }
-function _M0FP45local14pg_2dlockcheck3src3api23queue__projection__json(sql, pg_version, long_query_sec, timeout_override_ms) {
-  const a = _M0FP45local14pg_2dlockcheck3src5rules7analyze(sql, pg_version, long_query_sec);
+function _M0FP45local14pg_2dlockcheck3src3api19queue__runner__json(sql, pg_version, long_query_sec, timeout_override_ms, mode) {
+  const a = _M0FP45local14pg_2dlockcheck3src5rules11analyze__in(sql, pg_version, long_query_sec, mode);
   return timeout_override_ms > 0 ? _M0FP45local14pg_2dlockcheck3src5locks11queue__json(a.queue_lock, long_query_sec, timeout_override_ms) : a.queue;
 }
-export { _M0FP45local14pg_2dlockcheck3src3api24analyze__migration__json as analyze_migration_json, _M0FP45local14pg_2dlockcheck3src3api24rewrite__migration__json as rewrite_migration_json, _M0FP45local14pg_2dlockcheck3src3api18lock__matrix__json as lock_matrix_json, _M0FP45local14pg_2dlockcheck3src3api23queue__projection__json as queue_projection_json }
+function _M0FP45local14pg_2dlockcheck3src3api23queue__projection__json(sql, pg_version, long_query_sec, timeout_override_ms) {
+  return _M0FP45local14pg_2dlockcheck3src3api19queue__runner__json(sql, pg_version, long_query_sec, timeout_override_ms, "statement");
+}
+export { _M0FP45local14pg_2dlockcheck3src3api21analyze__runner__json as analyze_runner_json, _M0FP45local14pg_2dlockcheck3src3api24analyze__migration__json as analyze_migration_json, _M0FP45local14pg_2dlockcheck3src3api22execution__check__json as execution_check_json, _M0FP45local14pg_2dlockcheck3src3api24rewrite__migration__json as rewrite_migration_json, _M0FP45local14pg_2dlockcheck3src3api18lock__matrix__json as lock_matrix_json, _M0FP45local14pg_2dlockcheck3src3api19queue__runner__json as queue_runner_json, _M0FP45local14pg_2dlockcheck3src3api23queue__projection__json as queue_projection_json }

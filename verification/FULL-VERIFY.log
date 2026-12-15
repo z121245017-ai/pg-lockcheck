@@ -1,18 +1,50 @@
-Total tests: 225, passed: 225, failed: 0.
-Total tests: 225, passed: 225, failed: 0.
-Total tests: 225, passed: 225, failed: 0.
-Finished. moon: ran 25 tasks, now up to date
-Finished. moon: ran 4 tasks, now up to date
+Total tests: 233, passed: 233, failed: 0.
+Total tests: 233, passed: 233, failed: 0.
+Total tests: 233, passed: 233, failed: 0.
+Finished. moon: ran 28 tasks, now up to date
+Finished. moon: ran 8 tasks, now up to date
 
 Artifacts:
   local/pg-lockcheck/src/api  js  <repo>/_build/js/release/build/src/api/api.js
 Artifacts:
   local/pg-lockcheck/src/api  wasm-gc  <repo>/_build/wasm-gc/release/build/src/api/api.wasm
-Offline workbench: 718443 bytes
+Offline workbench: 886388 bytes
 Corpus 42/42; CLI 18 checks passed
 Preset reanalysis [
   {
+    id: 'index',
+    runner: 'statement',
+    can_apply: true,
+    before: 2,
+    active_sql_critical_after: 0,
+    plan_complete: true,
+    manual_steps: 0,
+    status: 'SAFE'
+  },
+  {
+    id: 'standalone',
+    runner: 'statement',
+    can_apply: false,
+    before: 0,
+    active_sql_critical_after: 0,
+    plan_complete: true,
+    manual_steps: 0,
+    status: 'CAUTION'
+  },
+  {
+    id: 'foreign',
+    runner: 'statement',
+    can_apply: false,
+    before: 2,
+    active_sql_critical_after: 0,
+    plan_complete: false,
+    manual_steps: 1,
+    status: 'REVIEW REQUIRED'
+  },
+  {
     id: 'defaults',
+    runner: 'statement',
+    can_apply: false,
     before: 4,
     active_sql_critical_after: 0,
     plan_complete: false,
@@ -21,6 +53,8 @@ Preset reanalysis [
   },
   {
     id: 'cascade',
+    runner: 'statement',
+    can_apply: true,
     before: 1,
     active_sql_critical_after: 0,
     plan_complete: true,
@@ -29,22 +63,28 @@ Preset reanalysis [
   },
   {
     id: 'concurrent',
+    runner: 'statement',
+    can_apply: false,
     before: 1,
     active_sql_critical_after: 0,
-    plan_complete: true,
-    manual_steps: 0,
-    status: 'SAFE'
+    plan_complete: false,
+    manual_steps: 1,
+    status: 'EXECUTION CONFLICT'
   },
   {
     id: 'validate',
+    runner: 'statement',
+    can_apply: false,
     before: 1,
     active_sql_critical_after: 0,
-    plan_complete: true,
-    manual_steps: 0,
-    status: 'SAFE'
+    plan_complete: false,
+    manual_steps: 2,
+    status: 'REVIEW REQUIRED'
   },
   {
     id: 'newtable',
+    runner: 'statement',
+    can_apply: false,
     before: 0,
     active_sql_critical_after: 0,
     plan_complete: true,
@@ -53,48 +93,58 @@ Preset reanalysis [
   },
   {
     id: 'heavy',
+    runner: 'statement',
+    can_apply: false,
     before: 8,
     active_sql_critical_after: 0,
     plan_complete: false,
-    manual_steps: 2,
+    manual_steps: 4,
     status: 'REVIEW REQUIRED'
   }
 ]
-Fuzzer: {"seeds":1000,"byte_equal_inputs":1000,"api_comparisons":3000,"panics":0,"timeouts":0,"max_seed_ms":4.9211669999999685,"digest":"a034e2922ec1f6c55ed6eb8ff69a3f1c11a9e9ae43165bfb00d6193316e1a71b","corpus_cases_used":42,"mutation_counts":[104,100,104,100,104,100,94,101,96,97]}
+Execution cases: 109 additional CLI: 24
+Fuzzer: {"seeds":1000,"byte_equal_inputs":1000,"api_comparisons":5000,"panics":0,"timeouts":0,"max_seed_ms":6.740375000000313,"digest":"fa3fb6e7ba2d86ef16e8b913e331ff219e08abef5e30f423c5bb9d4e57fcb755","corpus_cases_used":42,"mutation_counts":[104,100,104,100,104,100,94,101,96,97]}
 # Measured benchmark
 
-2026-12-10T06:11:00.770Z · v24.14.1 · darwin arm64 · Apple M5 Pro
+2026-12-15T18:00:49.810Z · v24.14.1 · darwin arm64 · Apple M5 Pro
 
 Release builds. 15 warmups, 100 sequential in-process samples per row. Includes analysis and JSON serialization, excludes module startup, file IO and JSON parsing. These are local microbenchmarks, not database execution timings.
 
 | Engine | Raw KB | Gzip KB |
 |---|---:|---:|
-| js | 369.87 | 50.71 |
-| wasm-gc | 95.88 | 42.04 |
+| js | 451.34 | 66.69 |
+| wasm-gc | 122.35 | 53.48 |
 
 | Engine | DDL lines | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| js | 10 | 0.125 | 0.259 | 0.336 |
-| wasm-gc | 10 | 0.184 | 0.265 | 0.339 |
-| js | 100 | 0.954 | 1.353 | 1.495 |
-| wasm-gc | 100 | 2.036 | 2.544 | 2.848 |
-| js | 500 | 6.510 | 7.195 | 7.679 |
-| wasm-gc | 500 | 11.670 | 12.681 | 13.356 |
+| js | 10 | 0.149 | 0.288 | 0.372 |
+| wasm-gc | 10 | 0.210 | 0.253 | 0.268 |
+| js | 100 | 1.189 | 1.391 | 1.433 |
+| wasm-gc | 100 | 2.192 | 2.507 | 2.822 |
+| js | 500 | 7.446 | 9.141 | 9.603 |
+| wasm-gc | 500 | 13.784 | 18.469 | 20.862 |
 
-Squawk is not installed locally. No Squawk latency, binary size or relative speedup is claimed. See its public documentation for architecture; no numeric baseline is invented.
+Squawk was not run for this benchmark. No Squawk latency, binary size or relative speedup is claimed. See its public documentation for architecture; no numeric baseline is invented.
 
-Offline workbench: 718452 bytes
+Offline workbench: 886398 bytes
 {
   "passed": true,
-  "browser": "159.0.8154.6",
+  "browser": "158.0.8127.108",
   "offline": true,
   "external_requests": 0,
   "console_errors": 0,
   "pageerrors": 0,
   "checks": [
-    "embedded licenses open and close offline",
+    "1440-batch",
     "1440-light",
+    "copy original via clipboard succeeds without applying",
     "1440-dark",
+    "1440-statement",
+    "1440-conditional",
+    "1440-retained",
+    "1440 execution: mode, boundaries, source and preview targets, apply + undo, stale edits, PG version, file import, preserved SQL, split risk and manual gates",
+    "embedded licenses open and close offline",
+    "1440-queue",
     "runtime switch and simulation sliders",
     "1280-queue",
     "1280-timeout",
@@ -110,7 +160,7 @@ Offline workbench: 718452 bytes
     "1280-english",
     "latency resolution floor, line plurals and existing parity localization",
     "1280-validate-rewrite",
-    "all six presets reanalyzed with honest completeness gates",
+    "all nine presets reanalyzed with honest completeness gates",
     "768-tablet",
     "768 mobile all views in both languages: no horizontal overflow",
     "390-mobile",
@@ -118,25 +168,35 @@ Offline workbench: 718452 bytes
     "390 mobile all views in both languages: no horizontal overflow",
     "320-mobile",
     "320-timeout",
-    "320 mobile all views in both languages: no horizontal overflow"
+    "320 mobile all views in both languages: no horizontal overflow",
+    "390-batch",
+    "390-statement",
+    "390-conditional",
+    "390-retained",
+    "390 execution: mode, boundaries, source and preview targets, apply + undo, stale edits, PG version, file import, preserved SQL, split risk and manual gates",
+    "320-execution",
+    "320 touch navigation and English execution",
+    "CRLF preserved and textarea offsets mapped",
+    "oversized input invalidates the result and recovers",
+    "long migration scroll and escaped comment"
   ],
   "parity": {
     "equal": true,
     "results": [
       {
         "name": "js",
-        "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.020000004768371583,
-        "p95_ms": 0.044999992847442626,
+        "hash": "5626470fdfc5b8885e6d479503e6ee5f62cf1653ec78a9567797e0baca30e7a8",
+        "p50_ms": 0.05999999940395355,
+        "p95_ms": 0.0800000011920929,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
       },
       {
         "name": "wasm-gc",
-        "hash": "ec13bb2f9122cad2a10cd17cd529a960517458fc250ba381ce06f71a28c37f7c",
-        "p50_ms": 0.03499999046325684,
-        "p95_ms": 0.045000004768371585,
+        "hash": "5626470fdfc5b8885e6d479503e6ee5f62cf1653ec78a9567797e0baca30e7a8",
+        "p50_ms": 0.10999999940395355,
+        "p95_ms": 0.1300000011920929,
         "samples": 100,
         "calls_per_sample": 20,
         "statistic": "per-call mean in each batch"
@@ -148,11 +208,11 @@ Offline workbench: 718452 bytes
       "label": "1440 default",
       "layout": "normal",
       "left": 132,
-      "vertical_gap": 18.47368621826172,
-      "release_left": 582.2500610351562,
-      "release_right": 666.0000610351562,
+      "vertical_gap": 18.538299560546875,
+      "release_left": 582.2882080078125,
+      "release_right": 665.9999694824219,
       "canvas": 690,
-      "lane_gap": 32.65789031982422,
+      "lane_gap": 32.686500549316406,
       "anchor": "end",
       "hatch_height": 6
     },
@@ -160,11 +220,11 @@ Offline workbench: 718452 bytes
       "label": "1440 2s timeout",
       "layout": "normal",
       "left": 132,
-      "vertical_gap": 18.47368621826172,
-      "release_left": 245.6000213623047,
-      "release_right": 322.7217330932617,
+      "vertical_gap": 18.538299560546875,
+      "release_left": 245.59999084472656,
+      "release_right": 322.7005386352539,
       "canvas": 690,
-      "lane_gap": 32.65789031982422,
+      "lane_gap": 32.686500549316406,
       "anchor": "start",
       "hatch_height": 6
     },
@@ -172,11 +232,11 @@ Offline workbench: 718452 bytes
       "label": "1280 default",
       "layout": "compact-desktop",
       "left": 132,
-      "vertical_gap": 19.307693481445312,
-      "release_left": 582.2860107421875,
-      "release_right": 665.9999542236328,
+      "vertical_gap": 18.44928741455078,
+      "release_left": 582.2537841796875,
+      "release_right": 666.0000610351562,
       "canvas": 690,
-      "lane_gap": 26.07451629638672,
+      "lane_gap": 26.039535522460938,
       "anchor": "end",
       "hatch_height": 6
     },
@@ -184,11 +244,11 @@ Offline workbench: 718452 bytes
       "label": "1280 2s timeout",
       "layout": "compact-desktop",
       "left": 132,
-      "vertical_gap": 19.307693481445312,
-      "release_left": 245.6000213623047,
-      "release_right": 322.68414306640625,
+      "vertical_gap": 18.44928741455078,
+      "release_left": 245.60000610351562,
+      "release_right": 322.7108688354492,
       "canvas": 690,
-      "lane_gap": 26.07451629638672,
+      "lane_gap": 26.039535522460938,
       "anchor": "start",
       "hatch_height": 6
     },
@@ -245,9 +305,9 @@ Offline workbench: 718452 bytes
       "layout": "mobile",
       "left": 112,
       "vertical_gap": 19,
-      "release_left": 232.25,
-      "release_right": 316,
-      "canvas": 340,
+      "release_left": 258.25,
+      "release_right": 342,
+      "canvas": 366,
       "lane_gap": 26.203125,
       "anchor": "end",
       "hatch_height": 6
@@ -257,9 +317,9 @@ Offline workbench: 718452 bytes
       "layout": "mobile",
       "left": 112,
       "vertical_gap": 19,
-      "release_left": 159.60000610351562,
-      "release_right": 236.72500610351562,
-      "canvas": 340,
+      "release_left": 164.8000030517578,
+      "release_right": 241.9250030517578,
+      "canvas": 366,
       "lane_gap": 26.203125,
       "anchor": "start",
       "hatch_height": 6
@@ -269,9 +329,9 @@ Offline workbench: 718452 bytes
       "layout": "mobile",
       "left": 112,
       "vertical_gap": 19,
-      "release_left": 210.03125,
-      "release_right": 316,
-      "canvas": 340,
+      "release_left": 236.03125,
+      "release_right": 342,
+      "canvas": 366,
       "lane_gap": 25.90625,
       "anchor": "end",
       "hatch_height": 6
@@ -280,10 +340,10 @@ Offline workbench: 718452 bytes
       "label": "320 default",
       "layout": "mobile",
       "left": 112,
-      "vertical_gap": 20,
-      "release_left": 169.875,
-      "release_right": 246,
-      "canvas": 270,
+      "vertical_gap": 19,
+      "release_left": 188.25,
+      "release_right": 272,
+      "canvas": 296,
       "lane_gap": 26.203125,
       "anchor": "end",
       "hatch_height": 6
@@ -292,10 +352,10 @@ Offline workbench: 718452 bytes
       "label": "320 2s timeout",
       "layout": "mobile",
       "left": 112,
-      "vertical_gap": 20,
-      "release_left": 145.60000610351562,
-      "release_right": 215.70938110351562,
-      "canvas": 270,
+      "vertical_gap": 19,
+      "release_left": 150.8000030517578,
+      "release_right": 227.9250030517578,
+      "canvas": 296,
       "lane_gap": 26.203125,
       "anchor": "start",
       "hatch_height": 6
@@ -304,79 +364,119 @@ Offline workbench: 718452 bytes
       "label": "320 English",
       "layout": "mobile",
       "left": 112,
-      "vertical_gap": 20,
-      "release_left": 149.671875,
-      "release_right": 246,
-      "canvas": 270,
-      "lane_gap": 26.203125,
+      "vertical_gap": 19,
+      "release_left": 166.03125,
+      "release_right": 272,
+      "canvas": 296,
+      "lane_gap": 25.90625,
       "anchor": "end",
       "hatch_height": 6
     }
   ],
   "screenshots": [
     {
+      "file": "screenshots/1440-batch.png",
+      "sha256": "aaa1340532bdc338e4527709ef8b4b693eaf1de2c79ccb7237e40fcccf90a572"
+    },
+    {
       "file": "screenshots/1440-light.png",
-      "sha256": "f19d8804b5028e93e259f5a8ead335afbfb598fbea4024a578e2d00542c07a2d"
+      "sha256": "73bf2d82d457a25f1dcb2286892e25b4ab9d8f448c01368eb060fa4178c8ef29"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "24c5c8b232d42d0ca3073fee6f0fefddf03ec83607d82a76763b6e688035e986"
+      "sha256": "bee22244ccd6298bd368ece3348ad3bc7c0be4600c87d634a19e735b26fbc8d0"
+    },
+    {
+      "file": "screenshots/1440-statement.png",
+      "sha256": "1dabe9341c1d80e1aa3bb3106bb6bc7b908c1ef1ddf932da16111d111fd8c363"
+    },
+    {
+      "file": "screenshots/1440-conditional.png",
+      "sha256": "6202d6bb8dec3679852f77fdd51cdbcfa81f16be07ed5d7f8716f57c093c97d3"
+    },
+    {
+      "file": "screenshots/1440-retained.png",
+      "sha256": "c9b4691a57e0d3a3f17c3a41bf71fd210d5a88e43cc1acd4012070e1c4630217"
+    },
+    {
+      "file": "screenshots/1440-queue.png",
+      "sha256": "22ff721773b4582900f55ba01d56e06a794c65900de6dea5821e7a203e1668a0"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "32338dd34eea0213499c438571ff762ff5f65202f83f9a2f4a33789c983ecd9f"
+      "sha256": "b4a7ba42315f3f86c389b1050dcb7a42c8fe80c6c1c506d10ed8e34e4b62e7c1"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "8f0f37079e4eaa084ff9e8fc37813b99791c66e56752c772d9f7ee66db627636"
+      "sha256": "508431a4afdc2754b9476c3fd8313e118502e3c7e00f4417de98e0aca330c93f"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "0099b6b28c5383e6cd37555ea395c6b2b3b7f254d8f9ce492f2969f1235ea8e9"
+      "sha256": "da23e1ec9ec4c2fa6a9072f9bdb34912eb90b00b8e098e228bc81de3c0643ac5"
     },
     {
       "file": "screenshots/1280-catalog.png",
-      "sha256": "25274d66f5524d5899478546275bc901241cdd4efaae8faf0c8b6fff2411bc1a"
+      "sha256": "afc1b4087507e7ae315faa36bcc30b79a9d9ff9ab1174db098dc8f58e9691a22"
     },
     {
       "file": "screenshots/1280-findings.png",
-      "sha256": "e889b33c0840013fe05acf2f3652e1e1e248c09928ce102b754e892e9747a61c"
+      "sha256": "ad6737da6c9e0eeb644c16bafee86482e44a1e78f25bbc5306104e92f7458dfd"
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "cc22263f9ebfe4aa87f5040abb52598e6134af93cb47f7a76af1955fd2357265"
+      "sha256": "44a0b50790321806f146d7ccac34a1ef53341b811ba5567507d0c9a790955c3b"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "6a898fe1d2469dac41ca5e3d0578751b5c70162ebf3a8c6c0aa3ccf4cab7ed6e"
+      "sha256": "f7207c227c77ffb346a10ff2a8401e066b73c8b0cc3801ac7024990e9a9e3d7f"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "2561eb63c0985c28c43fef5009f16233cc613aa4e1e757f1a8673191f7e759eb"
+      "sha256": "1ef5775ed7d5db8388be3374e1239b9b87268c1992721243b9e62f3ea29d54f7"
     },
     {
       "file": "screenshots/1280-validate-rewrite.png",
-      "sha256": "1178b26204d3e8e5f55f93dbdc0d235afb1a11d392ba1531c6ae8370902c568d"
+      "sha256": "165704f8f088db5333d0e4edb30b358f13dac9989ded49f194b6bdc1778c7082"
     },
     {
       "file": "screenshots/768-tablet.png",
-      "sha256": "b04a3620866491f7ec4765ae5a3d0777f4c92928a007b6112bff8d824f2ec1ba"
+      "sha256": "7a213163c2b8b4f89e3873626a9393c96e94c9cfd17acdc6ac3cc1b1583f4af3"
     },
     {
       "file": "screenshots/390-mobile.png",
-      "sha256": "500f72801288403ea715b546d286942729cc7507b1870329ae4dc398734d6d7e"
+      "sha256": "4f91c28e3585958099415e8ab7ee0176e308288c24d59bb33a9052903babb966"
     },
     {
       "file": "screenshots/390-timeout.png",
-      "sha256": "67d00a9d4475ad67fa0b67ef682cbea7b3457236faf0e9c2b3bb0addf0091368"
+      "sha256": "d195f01de58d70a95d5c0d43c7dc6c60ffc23d14c57f3b6ff26a3e9f4fd649f8"
     },
     {
       "file": "screenshots/320-mobile.png",
-      "sha256": "2a44444f49ee601eacc5bca31d0813afbb7fd0c6f11b174508702ef94d870364"
+      "sha256": "9466ab91d97a116ca15c4bfadd848f37eb80196fd11e63eed7fe5f95de64139a"
     },
     {
       "file": "screenshots/320-timeout.png",
-      "sha256": "05ec529ff0ac4d6e8fb5a0828a55cd56c2b2f7abb79467b2fd9ff659a20c5033"
+      "sha256": "3a52b5bb1819aadddc62e7a529db905d07b4e8fed8ca56f551c325ebadf59784"
+    },
+    {
+      "file": "screenshots/390-batch.png",
+      "sha256": "46015f5500538352bb6c693d1e719e33bfb468323f4ebc8d7a071afbcae6137f"
+    },
+    {
+      "file": "screenshots/390-statement.png",
+      "sha256": "7eef66a2e5ddff3def66f94d159bfbe218e12033ee9192b32d19cfef568f785e"
+    },
+    {
+      "file": "screenshots/390-conditional.png",
+      "sha256": "a9581d8e6bacfd28b1a1459c553d4c683a82b137549308ab8f0707ee3edb00cf"
+    },
+    {
+      "file": "screenshots/390-retained.png",
+      "sha256": "c12c622e13dbd7277aa4f0eebc5fa72f599fa5296e0b0d21add5050c62629c6a"
+    },
+    {
+      "file": "screenshots/320-execution.png",
+      "sha256": "4f85b753bd76869c10c2977b700376c51c49384e9a5404b4274c162f8486a2c8"
     }
   ],
   "tablet": {
@@ -393,106 +493,180 @@ Offline workbench: 718452 bytes
         "label": "768 Chinese queue",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 364,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 384,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 Chinese 2s timeout",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 364,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 384,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 Chinese diagnostics",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 82,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 108,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
-        "label": "768 Chinese rewrite",
+        "label": "768 Chinese execution",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 43,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 64,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 Chinese evidence",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 44,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 61,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 English queue",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 364,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 384,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 English diagnostics",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 82,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 108,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
-        "label": "768 English rewrite",
+        "label": "768 English execution",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 43,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 64,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       },
       {
         "label": "768 English evidence",
         "horizontal_overflow_px": 0,
         "overlap_pairs": [],
-        "layout_groups_checked": 29,
-        "element_pairs_checked": 44,
-        "panel_gap_px": 16,
+        "layout_groups_checked": 32,
+        "element_pairs_checked": 61,
+        "panel_gap_px": 12,
         "panel_left_difference_px": 0,
-        "editor_width_px": 744,
-        "analysis_width_px": 744
+        "editor_width_px": 768,
+        "analysis_width_px": 768
       }
     ]
   },
-  "workbench_sha256": "473c2fd7acf51309e6580a084c4c9392b3c1876cf651b86970b5c28041b56d00"
+  "workbench_sha256": "aa02822dc338711bcd3b0761ea994d926ec7b6bd5715bed34e044d4b28047346"
 }
-Verification passed in 11501 ms
-Report generated: 225 tests; 3668 core MoonBit lines
-Finished. moon: ran 3 tasks, now up to date
-Finished. moon: ran 3 tasks, now up to date
+baseline index migrate source 0 [] f [ 'idx_u' ]
+baseline index migrate preview 1 [ '25001' ] t []
+baseline index migrate-multi source 0 [] f [ 'idx_u' ]
+baseline index migrate-multi preview 1 [ '42601' ] t []
+baseline fk migrate source 0 [] f [] t
+baseline fk migrate preview 1 [ '25001' ] t []
+baseline fk migrate-multi source 0 [] f [] t
+baseline fk migrate-multi preview 1 [ '42601' ] t []
+candidate index migrate source 0 [] f [ 'idx_u' ]
+candidate index migrate preview 0 [] f [ 'idx_u' ]
+candidate index migrate-multi source 0 [] f [ 'idx_u' ]
+candidate index migrate-multi preview 0 [] f [ 'idx_u' ]
+candidate fk migrate source 0 [] f [] t
+candidate fk migrate preview 1 [ '25001' ] t []
+candidate fk migrate-multi source 0 [] f [] t
+candidate fk migrate-multi preview 0 [] f [ 'pglock_100_fk' ] t
+candidate ordinary migrate source 0 [] f [ 'idx_u' ]
+candidate ordinary migrate preview 1 [ '25001' ] t []
+candidate ordinary migrate-multi source 0 [] f [ 'idx_u' ]
+candidate ordinary migrate-multi preview 0 [] f [ 'idx_u' ]
+candidate prefix migrate source 1 [ '25001' ] t []
+candidate prefix migrate preview 1 [ '25001' ] t []
+candidate prefix migrate-multi source 0 [] f [ 'idx_u' ]
+candidate prefix migrate-multi preview 0 [] f [ 'idx_u' ]
+candidate quoted migrate source 0 [] f [ 'idx;u' ]
+candidate quoted migrate preview 0 [] f [ 'idx;u' ]
+candidate quoted migrate-multi source 1 [ '42601' ] t []
+candidate quoted migrate-multi preview 1 [ '42601' ] t []
+candidate simple migrate source 0 [] f []
+candidate simple migrate preview 0 [] f []
+candidate simple migrate-multi source 0 [] f []
+candidate simple migrate-multi preview 0 [] f []
+lock in implicit block 0
+savepoint in implicit block 1 ERROR:  25P01: SAVEPOINT can only be used in transaction blocks
+commit followed by index 1 ERROR:  25001: CREATE INDEX CONCURRENTLY cannot run inside a transaction block
+reindex option 0
+reindex false in batch 0
+reindex true in batch 1 ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block
+reindex outside 0
+reindex in batch 1 ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block
+drop in batch 1 ERROR:  25001: DROP INDEX CONCURRENTLY cannot run inside a transaction block
+vacuum in batch 1 ERROR:  25001: VACUUM cannot run inside a transaction block
+unnamed concurrent 0
+reindex system 0
+reindex system implicit target 0
+reindex system concurrently 1 ERROR:  0A000: cannot reindex system catalogs concurrently
+reindex option system 1 ERROR:  0A000: cannot reindex system catalogs concurrently
+reindex database in batch 1 ERROR:  25001: REINDEX DATABASE cannot run inside a transaction block
+direct REINDEX after option 1 ERROR:  25001: REINDEX CONCURRENTLY cannot run inside a transaction block
+unnamed conditional 1 ERROR:  42601: syntax error at or near "ON"
+qualified index name 1 ERROR:  42601: syntax error at or near "."
+quoted ON 0
+conditional existing 0 NOTICE:  42P07: relation "users_pkey" already exists, skipping
+conditional definition 0
+partitioned parent 0
+partitioned concurrent 1 ERROR:  0A000: cannot create index on partitioned table "partitioned" concurrently
+partitioned ordinary 0
+[
+  [ 'separate', [ '0', '0' ] ],
+  [ 'batch', [ '0', '1234ms', '0' ] ],
+  [ 'explicit', [ '0', '1234ms', '0' ] ],
+  [
+    'same transaction',
+    [
+      'AccessShareLock',
+      'ShareRowExclusiveLock',
+      'ShareUpdateExclusiveLock'
+    ]
+  ],
+  [
+    'separate commits',
+    [ 'AccessShareLock', 'ShareUpdateExclusiveLock' ]
+  ]
+] stopped true cleaned true
+Verification passed in 32096 ms
+Report generated: [ '233', '233', '233' ] postgres: true visual receipt: false
+Finished. moon: no work to do
+Finished. moon: no work to do

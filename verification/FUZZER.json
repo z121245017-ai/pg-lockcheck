@@ -1,11 +1,11 @@
 {
   "seeds": 1000,
   "byte_equal_inputs": 1000,
-  "api_comparisons": 3000,
+  "api_comparisons": 5000,
   "panics": 0,
   "timeouts": 0,
-  "max_seed_ms": 4.9211669999999685,
-  "digest": "a034e2922ec1f6c55ed6eb8ff69a3f1c11a9e9ae43165bfb00d6193316e1a71b",
+  "max_seed_ms": 6.740375000000313,
+  "digest": "fa3fb6e7ba2d86ef16e8b913e331ff219e08abef5e30f423c5bb9d4e57fcb755",
   "corpus_cases_used": 42,
   "mutation_counts": [
     104,

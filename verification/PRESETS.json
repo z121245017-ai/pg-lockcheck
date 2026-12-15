@@ -1,6 +1,38 @@
 [
   {
+    "id": "index",
+    "runner": "statement",
+    "can_apply": true,
+    "before": 2,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "SAFE"
+  },
+  {
+    "id": "standalone",
+    "runner": "statement",
+    "can_apply": false,
+    "before": 0,
+    "active_sql_critical_after": 0,
+    "plan_complete": true,
+    "manual_steps": 0,
+    "status": "CAUTION"
+  },
+  {
+    "id": "foreign",
+    "runner": "statement",
+    "can_apply": false,
+    "before": 2,
+    "active_sql_critical_after": 0,
+    "plan_complete": false,
+    "manual_steps": 1,
+    "status": "REVIEW REQUIRED"
+  },
+  {
     "id": "defaults",
+    "runner": "statement",
+    "can_apply": false,
     "before": 4,
     "active_sql_critical_after": 0,
     "plan_complete": false,
@@ -9,6 +41,8 @@
   },
   {
     "id": "cascade",
+    "runner": "statement",
+    "can_apply": true,
     "before": 1,
     "active_sql_critical_after": 0,
     "plan_complete": true,
@@ -17,22 +51,28 @@
   },
   {
     "id": "concurrent",
+    "runner": "statement",
+    "can_apply": false,
     "before": 1,
     "active_sql_critical_after": 0,
-    "plan_complete": true,
-    "manual_steps": 0,
-    "status": "SAFE"
+    "plan_complete": false,
+    "manual_steps": 1,
+    "status": "EXECUTION CONFLICT"
   },
   {
     "id": "validate",
+    "runner": "statement",
+    "can_apply": false,
     "before": 1,
     "active_sql_critical_after": 0,
-    "plan_complete": true,
-    "manual_steps": 0,
-    "status": "SAFE"
+    "plan_complete": false,
+    "manual_steps": 2,
+    "status": "REVIEW REQUIRED"
   },
   {
     "id": "newtable",
+    "runner": "statement",
+    "can_apply": false,
     "before": 0,
     "active_sql_critical_after": 0,
     "plan_complete": true,
@@ -41,10 +81,12 @@
   },
   {
     "id": "heavy",
+    "runner": "statement",
+    "can_apply": false,
     "before": 8,
     "active_sql_critical_after": 0,
     "plan_complete": false,
-    "manual_steps": 2,
+    "manual_steps": 4,
     "status": "REVIEW REQUIRED"
   }
 ]

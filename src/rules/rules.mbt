@@ -63,7 +63,7 @@ fn rule(id : Int32) -> (String, String, String, String) {
       )
     3 =>
       (
-        "require-concurrent-index-creation", "普通索引构建持 SHARE 锁阻塞写入",
+        "require-concurrent-index-creation", "普通建索引持有 SHARE 锁，阻塞写入",
         "Non-concurrent index build blocks writes", "CREATE INDEX CONCURRENTLY outside an explicit transaction.",
       )
     4 =>
@@ -73,8 +73,8 @@ fn rule(id : Int32) -> (String, String, String, String) {
       )
     5 =>
       (
-        "concurrent-op-in-transaction", "此并发操作在显式事务块内无效",
-        "This concurrent operation cannot run in an explicit transaction", "Move this operation outside BEGIN/COMMIT; review the loss of atomicity.",
+        "concurrent-op-in-transaction", "此命令不能在事务块内执行", "This command cannot run in a transaction block",
+        "Send the command alone outside a transaction. Review the change in atomicity.",
       )
     6 =>
       (
@@ -308,6 +308,7 @@ fn constraints(
 ///|
 #derive(Debug)
 pub(all) struct Analysis {
+  execution : Execution
   diagnostics : Array[Diagnostic]
   snapshots : Array[String]
   parse_errors : Array[@parser.ParseDiagnostic]
@@ -324,7 +325,22 @@ pub(all) struct Analysis {
 
 ///|
 pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
+  analyze_in(sql, pg, long_sec, "statement")
+}
+
+///|
+pub fn analyze_in(
+  sql : String,
+  pg : Int32,
+  long_sec : Int32,
+  mode : String,
+) -> Analysis {
   let parsed = @parser.parse(sql)
+  let runner = profile(mode)
+  let batch = runner.send == "file" && parsed.statements.length() > 1
+  let issues : Array[Issue] = []
+  let commands : Array[String] = []
+  let mut explicit = false
   let state = @catalog.initial()
   let out : Array[Diagnostic] = []
   let snapshots : Array[String] = []
@@ -334,6 +350,40 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
   let mut queue_timeout : Int32? = None
   let mut queue_wait = -1
   for idx, st in parsed.statements {
+    // A multi-command simple Query starts an implicit block even if
+    // the command following COMMIT is the last one in that message.
+    let opening = st.kind is @parser.Begin
+    let promote = opening && state.in_tx && !explicit && batch
+    if !state.in_tx && (runner.outer || (batch && !opening)) {
+      state.start_tx()
+    }
+    let tx = if explicit || opening {
+      "sql"
+    } else if runner.outer {
+      "outer"
+    } else if batch {
+      "implicit"
+    } else {
+      "autocommit"
+    }
+    assess_statement(issues, runner, st, tx, parsed.statements.length(), state)
+    commands.push(
+      @common.obj([
+        ("tag", @common.quote(command(st))),
+        ("index", @common.num(idx)),
+        (
+          "tx",
+          @common.quote(
+            if runner.mode == "unknown" && tx == "autocommit" {
+              "unknown"
+            } else {
+              tx
+            },
+          ),
+        ),
+        ("span", st.span.json()),
+      ]),
+    )
     let requests = @locks.requests(st, pg)
     let mut max_lock = 0
     let mut online_lock = 0
@@ -360,6 +410,18 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
         all_new = false
         online_lock = online_lock.max(pair.1)
       }
+    }
+    if standalone(st) && state.in_tx {
+      emit(
+        out,
+        5,
+        Critical,
+        max_lock,
+        pinpoint(st),
+        idx,
+        pg,
+        "Transaction context: " + tx,
+      )
     }
     if online_lock >= 4 {
       let limit = state.lock_timeout().unwrap_or(0)
@@ -406,19 +468,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
       }
     }
     match st.kind {
-      @parser.CreateIndex(i) => {
-        if i.concurrent && state.in_tx {
-          emit(
-            out,
-            5,
-            Critical,
-            3,
-            st.span,
-            idx,
-            pg,
-            "Concurrent index operations cannot execute in BEGIN",
-          )
-        }
+      @parser.CreateIndex(i) =>
         if !i.concurrent && !state.is_new(i.table) {
           emit(
             out,
@@ -431,27 +481,7 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
             "SHARE blocks RowExclusive writes",
           )
         }
-        if i.concurrent &&
-          state.table(i.table).map(t => t.partitioned).unwrap_or(false) {
-          errors.push({
-            message: "CREATE INDEX CONCURRENTLY on partitioned parents is unsupported; index partitions individually",
-            span: st.span,
-          })
-        }
-      }
-      @parser.DropIndex(_, cc) => {
-        if cc && state.in_tx {
-          emit(
-            out,
-            5,
-            Critical,
-            3,
-            st.span,
-            idx,
-            pg,
-            "Cannot drop concurrently in a transaction",
-          )
-        }
+      @parser.DropIndex(_, cc) =>
         if !cc && !all_new {
           emit(
             out,
@@ -464,7 +494,6 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
             "Unknown index owner conservatively treated as existing",
           )
         }
-      }
       @parser.AlterTable(n, actions) => {
         let exempt = state.is_new(n)
         for a in actions {
@@ -603,18 +632,6 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
                 "Requires application rollout coordination",
               )
             @parser.Partition("detach", _, cc) => {
-              if cc && state.in_tx {
-                emit(
-                  out,
-                  5,
-                  Critical,
-                  3,
-                  a.span,
-                  idx,
-                  pg,
-                  "Concurrent detach cannot execute in a transaction",
-                )
-              }
               if cc && pg < 14 {
                 errors.push({
                   message: "DETACH CONCURRENTLY requires PG14+",
@@ -681,7 +698,13 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
           pg,
           "Destructive contract requires application retirement",
         )
-      @parser.Maintenance(k, _, cc, full) => {
+      @parser.Maintenance(k, targets, cc, full) => {
+        if k == "reindex" && targets.is_empty() && pg < 18 {
+          errors.push({
+            message: "Omitted database name verified only on PG18. Specify the database to check this version.",
+            span: st.span,
+          })
+        }
         if k == "truncate" ||
           k == "cluster" ||
           (k == "vacuum" && full) ||
@@ -695,18 +718,6 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
             idx,
             pg,
             "No online safety guarantee from a timeout alone",
-          )
-        }
-        if (k == "vacuum" || cc) && state.in_tx {
-          emit(
-            out,
-            5,
-            Critical,
-            max_lock,
-            st.span,
-            idx,
-            pg,
-            "Maintenance operation cannot run in a transaction block",
           )
         }
         if cc && k == "reindex" && pg < 12 {
@@ -731,7 +742,12 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
       _ => ()
     }
     let before = state.json()
-    let notes = state.apply(st, pg)
+    let notes = if promote { [] } else { state.apply(st, pg) }
+    match st.kind {
+      @parser.Begin => explicit = true
+      @parser.Commit | @parser.Rollback => explicit = false
+      _ => ()
+    }
     if state.in_tx && state.dml && !state.ddl.is_empty() {
       emit(
         out,
@@ -780,6 +796,9 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
       ]),
     )
   }
+  if state.in_tx && !explicit {
+    state.clear_tx()
+  }
   if state.in_tx && !parsed.statements.is_empty() {
     errors.push({
       message: "Explicit transaction remains open at end of script",
@@ -789,7 +808,15 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
   let critical_count = out.filter(d => d.severity == Critical).length()
   let warning_count = out.filter(d => d.severity == Warning).length()
   let info_count = out.filter(d => d.severity == Info).length()
+  let complete = !parsed.statements.is_empty() &&
+    errors.is_empty() &&
+    unknown == 0 &&
+    pg >= 11 &&
+    pg <= 18
   {
+    execution: execution(
+      sql, parsed, runner, commands, issues, out, errors, complete,
+    ),
     diagnostics: out,
     snapshots,
     parse_errors: errors,
@@ -801,19 +828,37 @@ pub fn analyze(sql : String, pg : Int32, long_sec : Int32) -> Analysis {
     warning_count,
     info_count,
     statement_count: parsed.statements.length(),
-    complete: errors.is_empty() && unknown == 0 && pg >= 11 && pg <= 18,
+    complete,
   }
 }
 
 ///|
 pub fn Analysis::json(a : Analysis, pg : Int32) -> String {
+  let lock_critical = a.diagnostics
+    .filter(d => d.severity == Critical && d.rule_id != "PG005")
+    .length()
   @common.obj([
-    ("schema_version", "1"),
+    ("schema_version", "2"),
+    (
+      "lock_risk",
+      @common.obj([
+        ("critical", @common.num(lock_critical)),
+        ("warnings", @common.num(a.warning_count)),
+        ("coverage_complete", @common.bool(a.complete)),
+      ]),
+    ),
+    ("execution", a.execution.json()),
     ("pg_version", @common.num(pg)),
     (
       "status",
       @common.quote(
-        if a.critical_count > 0 {
+        if a.execution.compatibility == "conflict" {
+          "EXECUTION CONFLICT"
+        } else if a.execution.compatibility == "conditional" {
+          "CONDITIONAL"
+        } else if a.execution.review_required {
+          "REVIEW REQUIRED"
+        } else if a.critical_count > 0 {
           "OUTAGE RISK"
         } else if !a.complete {
           "REVIEW REQUIRED"

@@ -109,7 +109,7 @@ pub fn lex(sql : String) -> Lexed {
       emit = false
     } else if c == 45 && next == 45 {
       i += 2
-      while i < n && @common.unit(sql, i) != 10 {
+      while i < n && @common.unit(sql, i) != 10 && @common.unit(sql, i) != 13 {
         i += 1
       }
       emit = false
@@ -208,7 +208,8 @@ pub fn lex(sql : String) -> Lexed {
       i += multi_op_len(sql, i, n)
     }
     for p = start; p < i; p = p + 1 {
-      if @common.unit(sql, p) == 10 {
+      if @common.unit(sql, p) == 10 ||
+        (@common.unit(sql, p) == 13 && @common.unit(sql, p + 1) != 10) {
         line += 1
         col = 1
       } else {

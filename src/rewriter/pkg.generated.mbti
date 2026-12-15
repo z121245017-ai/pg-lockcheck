@@ -2,19 +2,26 @@
 package "local/pg-lockcheck/src/rewriter"
 
 // Values
+pub fn check_json(String, Int32, Int32, String) -> String
+
+pub fn propose(String, Int32, String) -> Plan
+
 pub fn rewrite(String, Int32) -> Plan
 
 // Errors
 
 // Types and methods
 pub(all) struct Plan {
+  original : String
   sql : String
   manual_steps : Array[String]
+  manual_steps_zh : Array[String]
   deferred_sql : Array[String]
   atomicity_changed : Bool
   complete : Bool
 }
 pub fn Plan::json(Self, Int32) -> String
+pub fn Plan::report(Self, Int32, Int32, String) -> String
 
 // Type aliases
 

@@ -1,7 +1,8 @@
 {
-  "completed": "2026-12-10T06:11:10.224Z",
-  "elapsed_ms": 11501,
+  "completed": "2026-12-15T18:01:18.607Z",
+  "elapsed_ms": 32096,
   "passed": true,
+  "postgres_included": true,
   "browser_included": true,
   "public_hygiene_included": true
 }

@@ -24,7 +24,9 @@ test "rewrite concurrent in tx" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -36,7 +38,9 @@ test "rewrite check split" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -47,7 +51,9 @@ test "rewrite fk indexed" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -56,7 +62,9 @@ test "rewrite unique attach" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -65,7 +73,9 @@ test "rewrite not null PG12" {
   let a = @rules.analyze(p.sql, 12, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -74,7 +84,9 @@ test "rewrite not null PG17" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -83,7 +95,9 @@ test "rewrite not null PG18" {
   let a = @rules.analyze(p.sql, 18, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -124,7 +138,9 @@ test "rewrite multi clause" {
   let a = @rules.analyze(p.sql, 17, 15)
   inspect(a.critical_count, content="0")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(p.complete, content="false")
 }
 
 ///|
@@ -232,7 +248,12 @@ test "rewrite CHECK NOT VALID preserves >= operator and does not duplicate VALID
     })
     .length()
   inspect(validate_count, content="1")
-  inspect(p.json(17).contains("\"status\":\"SAFE\""), content="true")
+  inspect(p.atomicity_changed, content="true")
+  inspect(
+    p.deferred_sql.contains("SET LOCAL lock_timeout = '2s';"),
+    content="true",
+  )
+  inspect(p.json(17).contains("\"can_apply\":false"), content="true")
 }
 
 ///|

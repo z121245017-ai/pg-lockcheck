@@ -100,28 +100,222 @@ const visualCurrent =
 const hygiene = fs.existsSync("verification/PUBLIC-HYGIENE.json")
   ? json("verification/PUBLIC-HYGIENE.json")
   : null;
-const date = new Intl.DateTimeFormat("zh-CN", {
-  timeZone: "Asia/Shanghai",
-  dateStyle: "full",
-  timeStyle: "long",
-}).format(new Date());
-let report = `# pg-lockcheck 实机验收报告\n\n${date}\n\n**自动化验证通过。** 四个预设可完整自动改写；两个预设保留人工审核步骤。静态分析结果仍需结合真实 PostgreSQL 数据与应用验证。\n\n## MoonBit 编译器与测试\n\n- MoonBit 1.0 RC1；完整版本见 [TOOLCHAIN.txt](TOOLCHAIN.txt)。\n- \`moon fmt --check\`、\`moon check --deny-warn\`、默认测试、JS 与 Wasm-GC 测试均成功，警告按错误处理。\n- 原生快照测试：**${testBlocks} / ${testBlocks}**（每个后端；不把重复运行相加）。\n- \`.mbt\` 合计 ${stats.mbt_lines} 行，其中核心 ${stats.core_mbt_lines} 行、测试 ${stats.test_mbt_lines} 行。核心实现语言占比 100%；手写产品源码按字节统计 MoonBit ${stats.authored_product_moonbit_byte_percent.toFixed(2)}%（分母含 Web JS/CSS/HTML 与 CLI，排除测试、文档和生成物）。\n- 源码指纹：\`${stats.source_sha256}\`。原始日志见 [MOON-GATE.log](MOON-GATE.log)，历次提交前的记录见 [STAGE-GATES.md](STAGE-GATES.md)。\n\n## Harness、CLI 与对标\n\n公开文件防泄露检查：${hygiene?.passed ? `${hygiene.files_checked} 个文件，0 命中；${hygiene.regression_controls} 项通用规则/动态路径正反例通过` : "等待本轮检查完成"}，见 PUBLIC-HYGIENE.json。\n\n| 检查 | 实测 |\n|---|---|\n| 标注语料 | ${parity.passed}/${parity.cases}，双后端通过；未运行 squawk |\n| Fuzzer | ${f.byte_equal_inputs}/${f.seeds} 输入字节一致，${f.api_comparisons} 次 API 对比；${f.panics} panic，${f.timeouts} 超时 |\n| Fuzzer 语料覆盖 | ${f.corpus_cases_used}/40 基础语料；固定种子与变异分布见 FUZZER.json |\n| CLI | ${cli.passed} 项格式、重写、双后端、退出码及错误输入检查通过 |\n| 生产依赖审计 | ${audit.metadata.vulnerabilities.total} 漏洞；运行时无 npm 第三方依赖 |\n| 最终语义反例 | 13 项真实失败先留痕，修复后与所有控制用例一起通过 |\n\n随机测试未发现 panic，不等于任意输入安全证明。40/40 是对本项目语料标签的符合率，不是对 squawk 或真实数据库的测量准确率。\n\n## 六预设改写\n\n| 预设 | 原始 Critical | 自动前置 SQL Critical | 完整计划 |\n|---|---:|---:|---|\n`;
-for (const p of presets)
-  report += `| ${p.id} | ${p.before} | ${p.active_sql_critical_after} | ${p.plan_complete ? "SAFE" : "REVIEW REQUIRED"} |\n`;
-report +=
-  "\ndefaults 与 heavy 的回填、类型转换和业务切换仍需人工协调；工作台禁用不完整计划的应用按钮，原始/待审 SQL 没有被静默删除。\n\n## 体积与延迟\n\n单位 KB = 1,000 bytes；release 产物。15 次预热、100 次采样，耗时包含分析与 JSON 序列化，不含数据库执行、启动或 IO。\n\n| 后端 | 原始 KB | gzip KB |\n|---|---:|---:|\n";
-for (const [k, v] of Object.entries(b.sizes))
-  report += `| ${k} | ${(v.raw_bytes / 1000).toFixed(2)} | ${(v.gzip_bytes / 1000).toFixed(2)} |\n`;
-report +=
-  "\n| 后端 | DDL 行数 | P50 ms | P95 ms | P99 ms |\n|---|---:|---:|---:|---:|\n";
-for (const r of b.rows)
-  report += `| ${r.engine} | ${r.lines} | ${r.p50_ms.toFixed(3)} | ${r.p95_ms.toFixed(3)} | ${r.p99_ms.toFixed(3)} |\n`;
-report += `\n单文件离线工作台：${(fs.statSync("dist/pg-lockcheck-workbench-offline.html").size / 1000).toFixed(2)} KB，包含两个编译核心及许可证。环境：${b.node} / ${b.platform} / ${b.cpu}。未安装 squawk，没有其本机体积或耗时数字。\n\n## 离线浏览器与视觉自审\n\nChromium ${browser.browser}，offline=true：**${browser.external_requests} external requests / ${browser.console_errors} console errors / ${browser.pageerrors} pageerrors**。\n\n- 1440×900 浅/深主题；1280×800 队列、Diff、Catalog、实证与英文视图；768×1024 平板单列布局（溢出/布局重叠检查）；390×844 与 320×568 移动端；另覆盖 2s 超时、真实诊断卡片和 heavy 人工审核视图。\n- JS/Wasm 真切换、滑块、源行定位、六预设与人工门禁、SAFE 重验、全视图移动端无横向溢出。\n- 平板中英文 ${browser.tablet.checks.length} 个布局状态、${browser.tablet.checks.reduce((n, c) => n + c.element_pairs_checked, 0)} 对可见兄弟元素边界检查：检测到的重叠 ${browser.tablet.checks.reduce((n, c) => n + c.overlap_pairs.length, 0)}，最大水平溢出 ${Math.max(...browser.tablet.checks.map((c) => c.horizontal_overflow_px))} px；详见 BROWSER.json。\n- 首屏矩阵底边不越过面板和视口；初版真实截图发现的越界与移动 SVG 小字均已修复并加入断言。\n- 浏览器 SHA-256：\`${browser.parity.results[0].hash}\`，两端一致。100 组 × 20 次分析，展示每组单次均值的 P50/P95，避免计时精度导致的假 0。\n- 最新截图的实际读取审查：${visualCurrent ? "已完成，见 VISUAL_REVIEW.md；代理自审 0 P0 / 0 P1，不是人类验收。" : "截图已生成；当前回执尚未匹配新的逐图审查记录。"}\n\n## 交付与复跑\n\n- 核心包：src/；CLI：bin/pg-lockcheck.mjs。\n- 离线单文件：dist/pg-lockcheck-workbench-offline.html；静态站点：web/dist/。\n- 产物校验：dist/SHA256SUMS。阶段验证见 [STAGE-GATES.md](STAGE-GATES.md)，提交历史通过 \`git log --oneline\` 查看。\n- 本机复跑：\`source scripts/env.sh && npm run verify\`（bash）；安装与跨机步骤见 README。\n\n## 验证范围\n\n尚未执行真实 PG11–18 集群集成测试或独立人类可用性验收。解析器覆盖迁移 DDL 子集，静态 SAFE 不保证数据约束或应用兼容性。详见 docs/SOURCES_AND_LIMITS.md。\n`;
+const inputs = json("verification/EXECUTION.json");
+const run = json("verification/VERIFY.json");
+const digest = (path) =>
+  crypto.createHash("sha256").update(fs.readFileSync(path)).digest("hex");
+const pg =
+  run.postgres_included && fs.existsSync("verification/POSTGRES.json")
+    ? json("verification/POSTGRES.json")
+    : null;
+const replay =
+  pg?.passed &&
+  pg.stopped &&
+  pg.cleaned &&
+  pg.artifacts.candidate?.js === digest("dist/core/pg-lockcheck.mjs") &&
+  pg.artifacts.candidate?.wasm === digest("dist/core/pg-lockcheck.wasm") &&
+  pg.artifacts.candidate?.cli === digest("bin/pg-lockcheck.mjs");
+const tested = [
+  ...read("verification/MOON-GATE.log").matchAll(
+    /Total tests: (\d+), passed: (\d+), failed: (\d+)/g,
+  ),
+];
+if (
+  !run.passed ||
+  !browser.passed ||
+  browser.workbench_sha256 !==
+    digest("dist/pg-lockcheck-workbench-offline.html") ||
+  tested.length !== 3 ||
+  tested.some((row) => row[1] !== row[2] || row[3] !== "0") ||
+  (run.postgres_included && !replay)
+)
+  throw Error("Missing or mismatched verification receipts");
+const tbl = (titles, rows) =>
+  [titles, titles.map(() => "---"), ...rows]
+    .map((cells) => "| " + cells.join(" | ") + " |")
+    .join("\n");
+const links = ["batch", "statement", "conditional", "retained"].map(
+  (name, i) => [
+    ["整批", "逐句", "待确认", "保留原句"][i],
+    ...[1440, 390].map(
+      (w) => "[" + w + "](screenshots/" + w + "-" + name + ".png)",
+    ),
+  ],
+);
+const pgTable = () =>
+  tbl(
+    ["版本", "用例", "运行器", "CLI 改写判断", "原句实跑", "预览实跑"],
+    pg.plans.map((p) => {
+      const runs = pg.runs.filter(
+        (r) =>
+          r.label === p.label && r.scenario === p.scenario && r.mode === p.mode,
+      );
+      return [
+        p.label,
+        p.scenario,
+        p.mode,
+        p.status + " / " + p.exit,
+        ...runs.map((r) =>
+          [
+            r.exit,
+            ...r.sqlstates,
+            r.dirty ? "dirty" : "clean",
+            ...r.indexes.map(
+              (i) => i.name + (i.valid && i.ready ? " ✓" : " ?"),
+            ),
+            r.fk_validated ? "FK ✓" : "",
+            r.note_added ? "column ✓" : "",
+          ]
+            .filter((x) => x !== "")
+            .join(" "),
+        ),
+      ];
+    }),
+  );
+const report = `# pg-lockcheck v${json("package.json").version} 本地验收
+
+${run.completed} · ${b.node} · ${b.platform} · ${b.cpu}
+
+**自动验证通过。** ${replay ? "本轮在全新、仅 Unix socket 的临时集群上核对了迁移实际结果。" : "本轮未纳入实库复验。"}不同发送方式可能改变结论。请结合数据、依赖和回滚要求审阅。
+
+[产物 SHA-256](../dist/SHA256SUMS) · [完整日志](FULL-VERIFY.log) · [验证入口](../docs/EXECUTION.md)
+
+## 构建和回归
+
+${tbl(
+  ["检查", "实测"],
+  [
+    [
+      "[MoonBit](MOON-GATE.log)",
+      "格式、零警告检查、默认 / JS / Wasm-GC 分别通过 " +
+        tested.map((x) => x[2]).join(" / ") +
+        " 项",
+    ],
+    [
+      "[原始标签](PARITY.md)",
+      parity.passed + "/" + parity.cases + "。未运行外部 Squawk",
+    ],
+    [
+      "[v0.2 执行用例](EXECUTION.json)",
+      inputs.passed + "/" + inputs.cases + "，分别断言两个后端的实际产物",
+    ],
+    [
+      "[CLI](CLI.json)",
+      cli.passed +
+        " 项回归，另有 " +
+        inputs.cli.length +
+        " 项运行器及退出码测试",
+    ],
+    [
+      "[随机对拍](FUZZER.json)",
+      f.byte_equal_inputs +
+        "/" +
+        f.seeds +
+        " 个固定种子，" +
+        f.api_comparisons +
+        " 次 API 比较，" +
+        f.corpus_cases_used +
+        "/" +
+        parity.cases +
+        " 条语料，" +
+        f.panics +
+        " panic，" +
+        f.timeouts +
+        " 超时",
+    ],
+    [
+      "[生产依赖审计](NPM-AUDIT.json)",
+      "npm audit --omit=dev 记录 " +
+        audit.metadata.vulnerabilities.total +
+        " 项",
+    ],
+    [
+      "[公开文件](PUBLIC-HYGIENE.json)",
+      hygiene?.passed && run.public_hygiene_included
+        ? hygiene.files_checked +
+          " 个文件，" +
+          hygiene.leak_matches +
+          " 命中，" +
+          hygiene.regression_controls +
+          " 项回归对照"
+        : "等待本轮检查",
+    ],
+  ],
+)}
+
+[工具链](TOOLCHAIN.txt) · [源码统计](SOURCE-STATS.json) · 核心 MoonBit ${stats.core_mbt_lines} 行，测试 ${stats.test_mbt_lines} 行，${stats.test_blocks} 个测试块。手写产品源码按字节计算 MoonBit 占 ${stats.authored_product_moonbit_byte_percent.toFixed(2)}%，含 Web 和 CLI，排除测试、文档及生成物。
+
+源码指纹 \`${stats.source_sha256}\`。
+
+## PostgreSQL 与迁移器
+
+${
+  replay
+    ? `${pg.server}，golang-migrate ${pg.runner}。共 ${pg.runs.length} 次实际迁移，含 ${pg.runs.filter((x) => x.exit !== 0).length} 次预期失败。每行的原句和预览都在独立库执行，拒绝应用的预览只用于反向验证。CLI 列显示状态和退出码，实跑列显示迁移器退出码、实际采集的 SQLSTATE、版本状态和对象核验。
+
+${pgTable()}
+
+[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 ${pg.probes.length} 组直接命令和 ${pg.observations.length} 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。临时实例已停止并核验清理。`
+    : "本轮无与产物匹配的实库回执。使用文档中的 PG_LOCKCHECK_POSTGRES=1 选项复跑。"
+}
+
+## 逐句自动提交下的预设
+
+${tbl(
+  ["预设", "原始 Critical", "预览 Critical", "整体判断", "允许替换"],
+  presets.map((p) => [
+    p.id,
+    p.before,
+    p.active_sql_critical_after,
+    p.status,
+    p.can_apply ? "是" : "否",
+  ]),
+)}
+
+Critical 保留兼容计数，包含 PG005。锁风险和发送兼容性在 JSON 中另列。未改变 SQL、存在冲突、拆分事务、缺失覆盖或有人工步骤时均不能一键替换。
+
+## 离线工作台
+
+Chrome / Chromium ${browser.browser}。实际载入单文件 ${(fs.statSync("dist/pg-lockcheck-workbench-offline.html").size / 1000).toFixed(1)} KB，${browser.external_requests} 次外部请求，${browser.console_errors} 次控制台错误，${browser.pageerrors} 次页面异常。另测 1280、768、320 宽度，含中英文、深浅主题、触屏模拟、行定位、编辑失效、文件导入、应用和撤销。平板 ${browser.tablet.checks.length} 个布局状态，${browser.tablet.checks.reduce((sum, c) => sum + c.overlap_pairs.length, 0)} 处检测到的重叠。
+
+${tbl(["同一离线文件", "桌面", "手机视口"], links)}
+
+[浏览器回执](BROWSER.json) · ${visualCurrent ? "[匹配本轮截图的视觉自审](VISUAL_REVIEW.md)" : "本轮截图尚未匹配逐图审阅记录"}。浏览器执行检查对拍 SHA-256 为 \`${browser.parity.results[0].hash}\`，两端相同。单端计时取 100 组，每组 20 次的均值。
+
+## 构建体积与实测耗时
+
+[完整基准](BENCHMARK.md) 记录 15 次预热、100 次采样的分析和序列化耗时。单位为十进制 KB 和毫秒。未计入数据库执行时间。
+
+${tbl(
+  ["后端", "原始 KB", "gzip KB"],
+  Object.entries(b.sizes).map(([k, v]) => [
+    k,
+    (v.raw_bytes / 1000).toFixed(2),
+    (v.gzip_bytes / 1000).toFixed(2),
+  ]),
+)}
+
+${tbl(
+  ["后端", "DDL 行数", "P50", "P95", "P99"],
+  b.rows.map((r) => [
+    r.engine,
+    r.lines,
+    r.p50_ms.toFixed(3),
+    r.p95_ms.toFixed(3),
+    r.p99_ms.toFixed(3),
+  ]),
+)}
+
+## 边界
+
+仅覆盖受支持的 DDL 和列出的测试条件。未在 PG 11–17 上集成执行，未验证其他驱动、真实负载、Safari、Firefox、物理手机或独立人类可用性。自动测试和静态判断无法证明生产迁移成功。详见 [依据与限制](../docs/SOURCES_AND_LIMITS.md)。
+`;
 fs.writeFileSync("verification/REPORT.md", report);
 console.log(
   "Report generated:",
-  testBlocks,
-  "tests;",
-  stats.core_mbt_lines,
-  "core MoonBit lines",
+  tested.map((t) => t[2]),
+  "postgres:",
+  !!replay,
+  "visual receipt:",
+  visualCurrent,
 );

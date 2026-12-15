@@ -66,6 +66,23 @@ for (let seed = 1; seed <= 1000; seed++) {
       ["analyze_migration_json", [sql, pg, seed % 31]],
       ["rewrite_migration_json", [sql, pg]],
       ["lock_matrix_json", []],
+      [
+        "execution_check_json",
+        [
+          sql,
+          pg,
+          seed % 31,
+          [
+            "unknown",
+            "migrate",
+            "migrate-multi",
+            "statement",
+            "batch",
+            "transaction",
+          ][seed % 6],
+        ],
+      ],
+      ["analyze_runner_json", [sql, pg, seed % 31, "batch"]],
     ]) {
       const a = js[fn](...args),
         b = wasm[fn](...args);

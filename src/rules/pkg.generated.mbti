@@ -10,17 +10,24 @@ import {
 // Values
 pub fn analyze(String, Int32, Int32) -> Analysis
 
+pub fn analyze_in(String, Int32, Int32, String) -> Analysis
+
 pub fn fast_default(@parser.Expr?, Int32) -> Bool
+
+pub fn profile(String) -> Profile
 
 pub fn safe_default(@parser.Expr?, Int32) -> Bool
 
 pub fn safe_type(@parser.ColumnType?, @parser.ColumnType, Bool) -> Bool
+
+pub fn unsafe_delimiter(String) -> @lexer.Span?
 
 // Errors
 
 // Types and methods
 #derive(@debug.Debug)
 pub(all) struct Analysis {
+  execution : Execution
   diagnostics : Array[Diagnostic]
   snapshots : Array[String]
   parse_errors : Array[@parser.ParseDiagnostic]
@@ -50,6 +57,36 @@ pub(all) struct Diagnostic {
   statement_index : Int32
 }
 pub fn Diagnostic::json(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Execution {
+  runner : Profile
+  issues : Array[Issue]
+  units : Array[String]
+  compatibility : String
+  review_required : Bool
+}
+pub fn Execution::json(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Issue {
+  code : String
+  kind : String
+  span : @lexer.Span
+  zh : String
+  en : String
+  next_zh : String
+  next_en : String
+}
+pub fn Issue::json(Self) -> String
+
+#derive(@debug.Debug)
+pub(all) struct Profile {
+  mode : String
+  splitter : String
+  send : String
+  outer : Bool
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Severity {

@@ -65,6 +65,7 @@ pub(all) struct State {
   // private fields
 }
 pub fn State::apply(Self, @parser.Statement, Int32) -> Array[String]
+pub fn State::clear_tx(Self) -> Unit
 pub fn State::column_type(Self, @parser.Name, String) -> @parser.ColumnType?
 pub fn State::held_mode(Self) -> Int32
 pub fn State::index_covers(Self, @parser.Name, Array[String]) -> Bool
@@ -75,6 +76,7 @@ pub fn State::lock_timeout(Self) -> Int32?
 pub fn State::proved_not_null(Self, @parser.Name, String) -> Bool
 pub fn State::same_tx_constraint(Self, @parser.Name, String) -> Bool
 pub fn State::schema(Self) -> String
+pub fn State::start_tx(Self) -> Unit
 pub fn State::statement_timeout(Self) -> Int32?
 pub fn State::table(Self, @parser.Name) -> Table?
 

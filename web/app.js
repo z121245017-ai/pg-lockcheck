@@ -3,10 +3,11 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   lang: "zh",
   theme: "light",
-  pg: 17,
+  pg: 18,
+  runner: "migrate",
   engine: "js",
-  preset: "cascade",
-  tab: "queue",
+  preset: "index",
+  tab: "execution",
   selected: 7,
   activeLine: 0,
   analysis: null,
@@ -14,27 +15,18 @@ const ui = {
 };
 const messages = {
   zh: {
-    heading: "在上线之前，看见锁的代价。",
-    local: "本地分析 · 无数据库连接 · 双后端同源",
     engine: "运行时",
-    reset: "重置示例",
-    presets: "真实迁移场景",
-    live: "输入后自动重算",
     critical: "阻断风险",
     warning: "待留意",
     statements: "条语句",
     transactions: "个事务",
     queueTab: "锁与队列",
-    diagnosticsTab: "诊断 / Catalog",
-    rewriteTab: "安全改写",
-    evidenceTab: "双后端实证",
     cascadeLabel: "LOCK QUEUE CASCADE",
     cascadeTitle: "一条 DDL，怎样堵住整张表？",
     longQuery: "线上慢查询",
     forceTimeout: "模拟强制 2s 超时",
     modelLabel: "确定性示意 · 非流量预测",
     matrixTitle: "8 × 8 锁冲突矩阵",
-    conflict: "冲突",
     compatible: "兼容",
     findingsTitle: "每条结论，都有事务证据。",
     catalogHint: "点击语句查看完整前后状态",
@@ -45,13 +37,6 @@ const messages = {
     catalogLocks: "累计持锁 / 豁免",
     findingCount: (n) => `${n} 条发现`,
     sourceLines: (n) => `${n} 行`,
-    rewriteTitle: "把风险拆成可审查的阶段。",
-    before: "原始迁移",
-    after: "分阶段计划",
-    applyRewrite: "应用安全改写并立即重验",
-    copyPlan: "复制计划",
-    rewriteScope:
-      "验证数据和应用兼容性后再执行。事务拆分会改变原子性；待审步骤不会被静默执行。",
     evidenceTitle: "让结果一致，而非仅仅相似。",
     evidenceIntro:
       "同一份 MoonBit 源码编译到 JS 与 Wasm-GC。现场比较完整 JSON 的字节与 SHA-256，分别测量 100 组 × 20 次分析（每组折算单次均值）。",
@@ -59,22 +44,12 @@ const messages = {
     benchTitle: "构建时实测基准",
     fuzzerLabel: "固定种子双后端对拍通过",
     baselineScope:
-      "40 条标注语料全通过。本机未运行 squawk；不宣称外部准确率或性能领先。静态分析不能证明生产迁移成功。",
-    offline: "OFFLINE READY",
-    footerScope: "规则发现风险，数据库与应用验证决定上线。",
+      "42 条标注语料全通过。本机未运行 squawk；不宣称外部准确率或性能领先。静态分析不能证明生产迁移成功。",
     noFindings: "未发现规则风险。静态结果仍需真实数据与应用验证。",
     readBlock: "阻塞读取",
     writeBlock: "阻塞写入",
     line: "行",
     exempt: "同事务新表豁免",
-    analyzed: "已分析",
-    pending: "待审步骤",
-    completePlan: "自动阶段重验通过",
-    atomic: "事务边界已拆分：执行前确认原子性变化。",
-    reviewPlan: "保留待审步骤；不能把部分计划称为完整安全迁移。",
-    applyBlocked: "存在待审步骤，完整应用已禁用",
-    copied: "已复制计划",
-    copyFailed: "剪贴板不可用，请选中右侧 SQL 复制",
     parityRunning: "正在实测 100 组…",
     parityMatch: "BYTE IDENTICAL · 哈希一致",
     hold: "持有",
@@ -87,31 +62,21 @@ const messages = {
     protected: "2s 限制等待窗口，仍存在短暂排队",
     unprotected: "等待中的重锁会继续阻塞新请求",
     notes: "覆盖与状态提示",
-    activeOnly: "可执行前置阶段",
     deferred: "待审 SQL（未执行）",
   },
   en: {
-    heading: "See the cost before the commit.",
-    local: "Local analysis · No database · One MoonBit core",
     engine: "Runtime",
-    reset: "Reset example",
-    presets: "PRODUCTION MIGRATION SCENARIOS",
-    live: "Recomputed as you type",
     critical: "Critical risks",
     warning: "Warnings",
     statements: "Statements",
     transactions: "Transactions",
     queueTab: "Locks & queue",
-    diagnosticsTab: "Findings / Catalog",
-    rewriteTab: "Safe rewrite",
-    evidenceTab: "Runtime evidence",
     cascadeLabel: "LOCK QUEUE CASCADE",
     cascadeTitle: "One DDL. A table full of waiting requests.",
     longQuery: "Long query",
     forceTimeout: "Simulate 2s timeout",
     modelLabel: "Illustrative · Not a traffic forecast",
     matrixTitle: "8 × 8 lock conflict matrix",
-    conflict: "Conflict",
     compatible: "Compatible",
     findingsTitle: "Every finding has a transaction trail.",
     catalogHint: "Select a statement to inspect its state",
@@ -122,13 +87,6 @@ const messages = {
     catalogLocks: "Held locks / exemption",
     findingCount: (n) => `${n} ${n === 1 ? "finding" : "findings"}`,
     sourceLines: (n) => `${n} ${n === 1 ? "line" : "lines"}`,
-    rewriteTitle: "Turn risks into reviewable phases.",
-    before: "Original migration",
-    after: "Phased plan",
-    applyRewrite: "Apply safe rewrite & recheck",
-    copyPlan: "Copy plan",
-    rewriteScope:
-      "Validate data and application compatibility before execution. Splitting transactions changes atomicity. Deferred steps are never silently executed.",
     evidenceTitle: "Identical results. Independent runtimes.",
     evidenceIntro:
       "The same MoonBit source targets JS and Wasm-GC. Compare full JSON bytes and SHA-256, then measure 100 batches of 20 calls, using per-call batch means.",
@@ -136,26 +94,13 @@ const messages = {
     benchTitle: "Measured build benchmark",
     fuzzerLabel: "fixed-seed backend matches",
     baselineScope:
-      "40 labeled fixtures pass. Squawk was not run locally; no external accuracy or performance advantage is claimed. Static analysis does not prove production migration success.",
-    offline: "OFFLINE READY",
-    footerScope:
-      "Rules expose risk. Database and application checks authorize rollout.",
+      "42 labeled fixtures pass. Squawk was not run locally; no external accuracy or performance advantage is claimed. Static analysis does not prove production migration success.",
     noFindings:
       "No rule findings. Validate against real data and application behavior.",
     readBlock: "Blocks reads",
     writeBlock: "Blocks writes",
     line: "Line",
     exempt: "New table in this transaction",
-    analyzed: "Analyzed",
-    pending: "Manual gates",
-    completePlan: "Automatic phases rechecked",
-    atomic:
-      "Transaction boundaries changed: review application atomicity before execution.",
-    reviewPlan:
-      "Manual steps remain. A partial plan is not a complete safe migration.",
-    applyBlocked: "Manual review required — apply disabled",
-    copied: "Plan copied",
-    copyFailed: "Clipboard unavailable; select and copy the SQL",
     parityRunning: "Measuring 100 batches…",
     parityMatch: "BYTE IDENTICAL · SHA-256 MATCH",
     hold: "held",
@@ -168,7 +113,6 @@ const messages = {
     protected: "2s caps the wait; short queueing still occurs",
     unprotected: "A waiting heavy lock can block new requests",
     notes: "Coverage & state notes",
-    activeOnly: "Executable preparatory phases",
     deferred: "Deferred SQL (not executed)",
   },
 };
@@ -192,69 +136,279 @@ function showError(error) {
 function toast(message) {
   $("toast").hidden = false;
   $("toast").textContent = message;
-  setTimeout(() => ($("toast").hidden = true), 2400);
+  clearTimeout(ui.toastTimer);
+  ui.toastTimer = setTimeout(() => ($("toast").hidden = true), 2000);
 }
 function translate() {
   document.documentElement.lang = ui.lang === "zh" ? "zh-CN" : "en";
   for (const node of document.querySelectorAll("[data-i18n]"))
     node.textContent = t(node.dataset.i18n);
-  $("language").textContent = ui.lang === "zh" ? "EN" : "中";
+  $("language").textContent = ui.lang === "zh" ? "中文" : "EN";
+  setupRunner();
   renderPresets();
   renderParity();
   if (ui.analysis) {
     renderAnalysis();
     renderBenchmark();
-    if (ui.tab === "rewrite") renderRewrite();
   }
 }
+const labels = {
+  source: ["原始 SQL", "Original SQL"],
+  preview: ["改写预览", "Rewrite preview"],
+  openFile: ["打开 SQL", "Open SQL"],
+  nextStep: ["下一步", "Next step"],
+  undo: ["撤销替换", "Undo replacement"],
+  back: ["回到结论 ↑", "Result ↑"],
+  added: ["新增语句", "Added"],
+  conflictKey: ["执行冲突", "Conflict"],
+  same: ["保留原句", "Unchanged"],
+  execution: ["执行检查", "Execution"],
+  runner: ["执行方式", "Runner"],
+  copySource: ["复制原始 SQL", "Copy original SQL"],
+  applyRewrite: ["应用改写", "Apply rewrite"],
+  compare: ["查看预览 ↓", "Preview ↓"],
+  jumpTo: ["编辑 SQL ↓", "Edit SQL ↓"],
+  diagnosticsTab: ["结构诊断", "Findings"],
+  evidenceTab: ["后端对照", "Engines"],
+  offline: [
+    "本地静态分析　·　未连接数据库",
+    "Local analysis · No database connection",
+  ],
+  original: ["原始", "Original"],
+  rewrite: ["改写后", "Rewrite"],
+  outline: ["每个边框代表一次发送", "Each outline is one send"],
+  outer: [
+    "逐句发送，共用一个外层事务",
+    "Separate sends in one outer transaction",
+  ],
+  noExecutionConflict: ["无执行冲突", "Compatible"],
+  conflict: ["冲突", "Conflict"],
+  conditional: ["待确认", "Conditional"],
+  review: ["需复核", "Review"],
+  lock: ["持锁", "Lock risk"],
+  uncertain: ["尚不能确定发送边界", "Send boundaries unknown"],
+  fragment: ["原文片段", "Fragment"],
+  unknown: ["尚未确认", "Unknown runner"],
+  statement: [
+    "逐句发送 · 同连接自动提交",
+    "Separate · same session, autocommit",
+  ],
+  batch: ["整批发送 · 单次请求", "Batch · one simple query"],
+  transaction: ["外层事务 · 逐句发送", "Outer transaction · separate sends"],
+  migrate: ["golang-migrate · 默认整批发送", "golang-migrate · default batch"],
+  "migrate-multi": [
+    "golang-migrate · 按分号切分",
+    "golang-migrate · split at semicolons",
+  ],
+  switchBatch: ["对比整批发送", "Compare batch"],
+  switchSingle: ["对比逐句发送", "Compare separate sends"],
+  pick: ["选择执行方式", "Choose a runner"],
+  sample: ["示例", "Example"],
+  custom: ["自定义 SQL", "Custom SQL"],
+  waiting: ["重新分析中…", "Checking…"],
+  noInput: ["粘贴 SQL 或打开本地文件", "Paste SQL or open a local file"],
+  copyDone: ["已复制原始 SQL", "Original SQL copied"],
+  copyFailed: [
+    "无法访问剪贴板，已选中原句，请手动复制。",
+    "Clipboard unavailable. Copy the selected SQL manually.",
+  ],
+  applied: [
+    "已更新编辑器并重验，未执行 SQL。",
+    "Rechecked locally. No SQL executed.",
+  ],
+  invalidFile: [
+    "请打开 UTF-8 编码的 SQL 文件，最多 500,000 个字符。",
+    "Open a UTF-8 SQL file with at most 500,000 characters.",
+  ],
+  manual: ["人工复核", "Manual review"],
+  more: ["其他诊断", "Other findings"],
+  check: ["已检查", "Checked"],
+  fixed: ["已处理", "Addressed"],
+  planHint: ["只更新编辑器并重新检查", "Edit and recheck locally"],
+  boundHint: ["原句仍需检查锁风险", "Check the original lock risks"],
+  lineReview: ["需复核", "Review"],
+  noRunner: [
+    "确认执行方式后显示发送边界。",
+    "Choose a runner to see the send boundaries.",
+  ],
+  compareTip: ["切换视图不会执行 SQL", "Changing the mode never executes SQL"],
+  risk: ["阻断风险", "critical"],
+  warn: ["提醒", "warnings"],
+  localFile: ["本地文件", "Local file"],
+};
+for (const [key, [zh, en]] of Object.entries(labels)) {
+  messages.zh[key] = zh;
+  messages.en[key] = en;
+}
+const tr = (zh, en) => (ui.lang === "zh" ? zh : en);
+const modes = [
+  "unknown",
+  "statement",
+  "batch",
+  "transaction",
+  "migrate",
+  "migrate-multi",
+];
+function setupRunner() {
+  $("runner").innerHTML = modes
+    .map((m) => '<option value="' + m + '">' + t(m) + "</option>")
+    .join("");
+  $("runner").value = ui.runner;
+  $("runner").title = ui.runner.startsWith("migrate")
+    ? "golang-migrate v4.19.0 · x-multi-statement=" +
+      (ui.runner === "migrate-multi")
+    : t(ui.runner);
+  $("apply-rewrite").title = t("planHint");
+  $("sql").placeholder = t("noInput");
+}
 function renderPresets() {
+  $("example-name").textContent =
+    ui.file ||
+    (ui.preset
+      ? boot.presets.find((p) => p.id === ui.preset)?.[ui.lang]
+      : "") ||
+    t("custom");
+  $("example-name").title = tr("切换示例迁移", "Choose a migration example");
   $("presets").innerHTML = boot.presets
     .map(
       (p) =>
-        `<button data-preset="${p.id}" class="${ui.preset === p.id ? "active" : ""}" title="${esc(p[ui.lang])}">${esc(p[ui.lang])}</button>`,
+        '<button data-preset="' +
+        p.id +
+        '" class="' +
+        (p.id === ui.preset ? "active" : "") +
+        '">' +
+        esc(p[ui.lang]) +
+        "</button>",
     )
     .join("");
 }
-function selectPreset(id) {
-  ui.preset = id;
-  const p = boot.presets.find((p) => p.id === id);
-  $("sql").value = p.sql;
-  ui.activeLine = 0;
-  ui.plan = null;
-  ui.selected = id === "newtable" ? 4 : 7;
+function sourceText() {
+  const text = $("sql").value;
+  return ui.verbatim != null && ui.normalized === text ? ui.verbatim : text;
+}
+function displayOffset(n) {
+  const sql = sourceText();
+  return sql.includes("\r")
+    ? sql.slice(0, n).replaceAll("\r\n", "\n").length
+    : n;
+}
+function replaceSource(sql, preset = null, file = null) {
+  if (ui.plan || $("sql").value) {
+    ui.undo = {
+      sql: sourceText(),
+      preset: ui.preset,
+      file: ui.file,
+      runner: ui.runner,
+    };
+    $("undo").hidden = false;
+  }
+  ui.preset = preset;
+  ui.file = file;
+  $("sql").value = sql;
+  ui.verbatim = sql;
+  ui.normalized = $("sql").value;
+  $("sql").scrollTop = $("sql").scrollLeft = 0;
+  $("examples").open = false;
   renderPresets();
   analyze();
 }
+function selectPreset(id) {
+  ui.selected = id === "newtable" ? 4 : 7;
+  replaceSource(boot.presets.find((p) => p.id === id).sql, id);
+}
+function invalidate() {
+  clearTimeout(timer);
+  if (
+    ui.plan &&
+    matchMedia("(max-width:900px)").matches &&
+    document.activeElement === $("sql")
+  ) {
+    const panel = document.querySelector(".analysis-panel");
+    panel.style.minHeight = panel.offsetHeight + "px";
+  }
+  $("preview-code").scrollTop = $("preview-code").scrollLeft = 0;
+  $("view-execution").scrollTop = 0;
+  ui.findings = [];
+  ui.snapshot = null;
+  ui.activeLine = 0;
+  ui.previewLine = 0;
+  ui.plan = ui.analysis = null;
+  window.pgLockcheck.last =
+    window.pgLockcheck.queue =
+    window.pgLockcheck.parity =
+      null;
+  for (const id of [
+    "preview-code",
+    "next",
+    "boundaries",
+    "manual-steps",
+    "other-findings",
+    "status",
+    "catalog",
+    "findings",
+    "parity-output",
+    "source-count",
+    "preview-count",
+    "timeline",
+    "queue-summary",
+    "catalog-detail",
+    "critical-count",
+    "warning-count",
+    "statement-count",
+    "tx-count",
+    "finding-total",
+    "queue-badge",
+    "source-meta",
+    "latency",
+  ])
+    $(id).replaceChildren();
+  $("apply-rewrite").disabled = true;
+  $("apply-rewrite").className = "";
+  $("copy-source").disabled = !$("sql").value;
+  $("verdict").textContent = t("waiting");
+  $("boot-error").hidden = true;
+  $("view-execution").dataset.state = "pending";
+  $("mirror").textContent = "";
+  $("source-count").classList.remove("wide");
+  $("preview-count").classList.remove("wide");
+  for (const id of ["conflict-key", "same", "added-key"]) $(id).hidden = true;
+  $("copy-source").className = "";
+  document.body.classList.add("pending");
+}
 function analyze() {
+  if (!runtimes) return;
+  invalidate();
   try {
-    if (!runtimes) return;
-    const sql = $("sql").value;
-    if (sql.length > 500000)
-      throw Error("Maximum input: 500,000 UTF-16 code units");
+    const sql = sourceText();
+    if (sql.length > 500000) throw Error(t("invalidFile"));
     const start = performance.now();
-    const raw = runtimes[ui.engine].analyze_migration_json(
+    const raw = runtimes[ui.engine].execution_check_json(
       sql,
       ui.pg,
       Number($("long-query").value),
+      ui.runner,
     );
     const elapsed = performance.now() - start;
-    ui.analysis = JSON.parse(raw);
-    ui.plan = null;
-    $("catalog-detail").hidden = true;
-    $("catalog-detail").textContent = "";
+    ui.plan = JSON.parse(raw);
+    ui.analysis = ui.plan.original;
+    ui.snapshot = { sql, pg: ui.pg, runner: ui.runner };
     $("latency").textContent = elapsed < 0.05 ? "< 0.05" : elapsed.toFixed(2);
     $("size").textContent = (
       boot.benchmark.sizes[ui.engine].raw_bytes / 1000
     ).toFixed(1);
-    $("boot-error").hidden = true;
+    $("catalog-detail").hidden = true;
     renderAnalysis();
-    if (ui.tab === "rewrite") renderRewrite();
+    document.body.classList.remove("pending");
+    document.querySelector(".analysis-panel").style.minHeight = "";
     window.pgLockcheck.last = { raw, elapsed_ms: elapsed, engine: ui.engine };
     document.body.dataset.ready = "true";
   } catch (error) {
+    invalidate();
+    $("verdict").textContent = t("lineReview");
     showError(error);
   }
 }
+
 function renderAnalysis() {
   const a = ui.analysis;
   $("status").textContent = a.status;
@@ -281,42 +435,375 @@ function renderAnalysis() {
   renderMatrix();
   renderFindings();
   renderCatalog();
+  renderExecution();
 }
-function renderGutter() {
-  const a = ui.analysis;
-  const lines = $("sql").value.split("\n");
-  $("line-numbers").innerHTML = lines
-    .map((_, i) => {
-      const d = a.diagnostics.find((d) => d.span.start_line === i + 1);
-      const snap = a.snapshots.find((s) => s.span.start_line === i + 1);
-      return `<div class="${ui.activeLine === i + 1 ? "active-line" : ""}">${d ? `<i class="line-mark ${d.severity === "Info" ? "info" : ""}"></i>` : ""}${snap && d ? `<span class="line-lock">${abbr[snap.lock_index]}</span>` : ""}${i + 1}</div>`;
+// Syntax paint only. Semantic ranges, diagnostics and send units come from MoonBit.
+function paint(text, span, offset) {
+  const re =
+    /--[^\n]*|\/\*.*?\*\/|"(?:[^"]|"")*"|'(?:[^']|'')*'|\b(?:CREATE|ADD|COLUMN|INDEX|ON|CONCURRENTLY|SET|LOCAL|UNIQUE|TABLE|ALTER|BEGIN|COMMIT|NOT|VALID|VALIDATE|CONSTRAINT|DEFAULT|DROP|CHECK|FOREIGN|KEY|REFERENCES|UPDATE|WHERE|USING|AS|IN|FROM|NULL|AND|OR|IS|IF|EXISTS|TYPE|SELECT|ROLLBACK|TO|WITH)\b/gi;
+  let last = 0,
+    html = "";
+  for (const m of text.matchAll(re)) {
+    const v = m[0];
+    const kind =
+      v.startsWith("--") || v.startsWith("/*")
+        ? "comment"
+        : v[0] === "'"
+          ? "literal"
+          : v[0] === '"'
+            ? "identifier"
+            : "kw";
+    const mark = span && offset + m.index === span.start_offset;
+    html +=
+      esc(text.slice(last, m.index)) +
+      '<span class="' +
+      kind +
+      (mark ? " mark" : "") +
+      '">' +
+      esc(v) +
+      "</span>";
+    last = m.index + v.length;
+  }
+  return html + esc(text.slice(last));
+}
+function lines(sql, report, preview) {
+  const byLine = new Map();
+  for (const i of report.execution.issues) {
+    const line = i.span.start_line;
+    if (i.kind === "conflict" || !byLine.has(line)) byLine.set(line, i);
+  }
+  const lead = ui.plan.decision;
+  if (
+    !preview &&
+    lead.kind === "review" &&
+    lead.span &&
+    !byLine.has(lead.span.start_line)
+  )
+    byLine.set(lead.span.start_line, lead);
+  const original = new Set(ui.analysis.snapshots.map((s) => s.raw));
+  const adds = new Set();
+  if (preview && ui.plan.changed)
+    for (const s of report.snapshots)
+      if (!original.has(s.raw)) adds.add(s.span.start_line);
+  let offset = 0;
+  const result = sql
+    .split(/\r\n?|\n/)
+    .map((line, i) => {
+      const n = i + 1,
+        issue = byLine.get(n);
+      const focus = (preview ? ui.previewLine : ui.activeLine) === n;
+      const cls =
+        (issue
+          ? issue.kind === "conflict"
+            ? "break-line"
+            : "review-line"
+          : adds.has(n)
+            ? "new-line"
+            : "") + (focus ? " active-line" : "");
+      const html =
+        '<div class="row ' +
+        cls +
+        '" data-line="' +
+        n +
+        '"><span class="num" aria-hidden="true">' +
+        n +
+        "</span><span>" +
+        paint(line, issue?.span, offset) +
+        "</span></div>";
+      offset +=
+        line.length + (sql.startsWith("\r\n", offset + line.length) ? 2 : 1);
+      return html;
     })
     .join("");
+  if (preview) $("added-key").hidden = !adds.size;
+  return result;
+}
+function renderGutter() {
+  if (!ui.analysis) return;
+  $("mirror").innerHTML = lines(sourceText(), ui.analysis, false);
   syncScroll();
 }
 function syncScroll() {
-  $("line-numbers").style.transform = `translateY(-${$("sql").scrollTop}px)`;
+  $("mirror").scrollTop = $("sql").scrollTop;
+  $("mirror").scrollLeft = $("sql").scrollLeft;
 }
 function selectSpan(span, lock) {
+  if (!span || !ui.analysis) return;
   ui.activeLine = span.start_line;
-  if (lock !== undefined) ui.selected = lock;
-  const editor = $("sql");
-  editor.focus({ preventScroll: true });
-  editor.setSelectionRange(span.start_offset, span.end_offset);
-  editor.scrollTop = Math.max(0, (span.start_line - 4) * 24);
+  if (lock !== undefined && lock >= 0) ui.selected = lock;
+  const el = $("sql");
+  el.focus({ preventScroll: true });
+  el.setSelectionRange(
+    displayOffset(span.start_offset),
+    displayOffset(span.end_offset),
+  );
+  el.scrollTop = Math.max(
+    0,
+    (span.start_line - 2) * parseFloat(getComputedStyle(el).lineHeight),
+  );
+  el.scrollLeft = Math.max(
+    0,
+    (span.start_col - 1) * parseFloat(getComputedStyle(el).fontSize) * 0.6 -
+      el.clientWidth * 0.45,
+  );
   renderGutter();
   renderMatrix();
+  if (matchMedia("(max-width:900px)").matches)
+    $("source-sheet").scrollIntoView({ block: "start" });
 }
+function locate(target, span) {
+  if (!ui.plan) return;
+  if (target === "original") {
+    if (span) selectSpan(span);
+    else {
+      $("source-sheet").scrollIntoView({ block: "start" });
+      $("sql").focus({ preventScroll: true });
+    }
+  } else {
+    const el = $("preview-code");
+    ui.previewLine = span?.start_line || 1;
+    el.querySelector(".active-line")?.classList.remove("active-line");
+    const row = el.querySelector('[data-line="' + ui.previewLine + '"]');
+    row?.classList.add("active-line");
+    el.focus({ preventScroll: true });
+    el.scrollTop = Math.max(0, (row?.offsetTop || 0) - el.clientHeight * 0.32);
+    el.scrollLeft = Math.max(
+      0,
+      ((span?.start_col || 1) - 1) *
+        parseFloat(getComputedStyle(el).fontSize) *
+        0.6 -
+        el.clientWidth * 0.45,
+    );
+    if (matchMedia("(max-width:900px)").matches)
+      $("preview-sheet").scrollIntoView({ block: "start" });
+  }
+}
+function locationLabel(d) {
+  const n = d.span?.start_line;
+  const target =
+    d.target === "original" ? tr("原句", "Original") : t("rewrite");
+  return n ? target + tr("第 " + n + " 行", " · line " + n) : t("check");
+}
+function sendRow(report, target) {
+  const e = report.execution;
+  const label = target === "original" ? t("original") : t("rewrite");
+  const state = e.compatibility;
+  const groups = e.units
+    .map((u) => {
+      const broken = !u.commands.length;
+      const hot = e.issues.some(
+        (i) =>
+          i.kind === "conflict" &&
+          i.span.start_offset >= u.start_offset &&
+          i.span.start_offset < u.end_offset,
+      );
+      return (
+        '<span class="send ' +
+        (hot ? "bad" : "") +
+        '">' +
+        (broken
+          ? "<span>" + t("fragment") + "</span>"
+          : u.commands
+              .map(
+                (c) =>
+                  '<button data-command="' +
+                  c.index +
+                  '" data-target="' +
+                  target +
+                  '" title="' +
+                  esc(c.tag + " · " + c.tx) +
+                  '">' +
+                  esc(c.tag) +
+                  "</button>",
+              )
+              .join("")) +
+        "</span>"
+      );
+    })
+    .join("");
+  return (
+    '<div class="send-row"><strong>' +
+    label +
+    '</strong><div class="groups">' +
+    groups +
+    '</div><span class="compat ' +
+    state +
+    '">' +
+    t(state === "compatible" ? "noExecutionConflict" : state) +
+    "</span></div>"
+  );
+}
+function renderExecution() {
+  const p = ui.plan,
+    d = p.decision;
+  const view = $("view-execution");
+  view.dataset.state = d.kind;
+  const count = (a) =>
+    a.statement_count +
+    tr(" 条语句", a.statement_count === 1 ? " statement" : " statements");
+  $("source-count").textContent = count(p.original);
+  $("preview-count").textContent = count(p.analysis);
+  requestAnimationFrame(() => {
+    for (const [el, id] of [
+      [$("sql"), "source-count"],
+      [$("preview-code"), "preview-count"],
+    ]) {
+      $(id).classList.toggle("wide", el.scrollWidth > el.clientWidth + 1);
+      $(id).title =
+        el.scrollWidth > el.clientWidth + 1
+          ? tr("左右滚动查看整行", "Scroll horizontally to read long lines")
+          : "";
+    }
+  });
+  $("preview-code").innerHTML = lines(p.sql, p.analysis, true);
+  $("same").hidden = p.changed;
+  $("conflict-key").hidden = d.kind !== "conflict";
+  $("conflict-key").textContent = t("conflictKey");
+  $("conflict-key").classList.toggle("review", d.kind !== "conflict");
+  if (["conditional", "lock", "review"].includes(d.kind)) {
+    $("conflict-key").hidden = false;
+    $("conflict-key").textContent = t("lineReview");
+  }
+  const empty =
+    !p.original.statement_count && !p.original.parse_diagnostics.length;
+  if (empty)
+    for (const id of ["conflict-key", "same", "added-key"]) $(id).hidden = true;
+  const lead = empty ? t("noInput") : d["title_" + ui.lang];
+  const loc =
+    d.span && !empty
+      ? '<button id="lead-location" data-lead><i>' +
+        (d.kind === "ok" ? "✓" : "!") +
+        "</i><code>" +
+        esc(d.code) +
+        "</code>" +
+        esc(locationLabel(d)) +
+        (d.kind === "ok" ? " · " + t("fixed") : "") +
+        "</button>"
+      : "";
+  $("verdict").innerHTML =
+    loc +
+    "<h1>" +
+    esc(lead) +
+    "</h1><p>" +
+    esc(
+      empty
+        ? tr(
+            "在本地比较原句和改写后的执行方式。",
+            "Compare execution before and after rewriting locally.",
+          )
+        : d[ui.lang],
+    ) +
+    "</p>";
+  const alt = ["statement", "migrate-multi"].includes(ui.runner)
+    ? "batch"
+    : "statement";
+  const compare =
+    '<button class="compare" data-compare="' +
+    alt +
+    '">' +
+    t(alt === "batch" ? "switchBatch" : "switchSingle") +
+    " <span>→</span></button>";
+  $("boundaries").innerHTML = empty
+    ? ""
+    : ui.runner === "unknown"
+      ? "<p>" + t("noRunner") + "</p>" + compare
+      : '<div class="send-caption">' +
+        (p.original.execution.outer_transaction ? t("outer") : t("outline")) +
+        "</div>" +
+        sendRow(p.original, "original") +
+        sendRow(p.analysis, "preview") +
+        compare;
+  $("next").textContent = empty
+    ? tr(
+        "从顶部示例菜单选择一份迁移，或编辑下方 SQL。",
+        "Choose an example or edit the SQL.",
+      )
+    : d["next_" + ui.lang];
+  $("apply-rewrite").disabled = !p.can_apply;
+  $("apply-rewrite").className = p.can_apply ? "primary-action" : "";
+  $("copy-source").className = p.can_apply ? "" : "primary-action";
+  $("manual-steps").innerHTML =
+    (!empty && p.manual_steps.length
+      ? "<h3>" +
+        t("manual") +
+        "</h3>" +
+        (ui.lang === "zh" ? p.manual_steps_zh : p.manual_steps)
+          .map((s) => '<div class="manual-note">' + esc(s) + "</div>")
+          .join("")
+      : "") +
+    (p.deferred_sql.length
+      ? '<details class="manual-note"><summary>' +
+        t("deferred") +
+        " · " +
+        p.deferred_sql.length +
+        "</summary>" +
+        p.deferred_sql.map((s) => "<pre>" + esc(s) + "</pre>").join("") +
+        "</details>"
+      : "");
+  const findings = [];
+  for (const [a, target] of [
+    [p.original, "original"],
+    [p.analysis, "preview"],
+  ]) {
+    if (target === "preview" && !p.changed) continue;
+    for (const issue of a.execution.issues)
+      if (!(
+        target === d.target &&
+        d.code === issue.code &&
+        issue.span.start_offset === d.span?.start_offset
+      ))
+        findings.push({ ...issue, target });
+    for (const f of a.diagnostics)
+      if (!a.execution.issues.some((i) => i.code === f.rule_id))
+        findings.push({
+          target,
+          span: f.span,
+          code: f.rule_id,
+          zh: f.message_zh,
+          en: f.message_en,
+        });
+  }
+  ui.findings = findings;
+  $("other-findings").innerHTML =
+    findings.length && !empty
+      ? "<details><summary>" +
+        t("more") +
+        " · " +
+        findings.length +
+        "　" +
+        tr("静态阻断 ", "Static blockers ") +
+        p.original.lock_risk.critical +
+        " → " +
+        p.analysis.lock_risk.critical +
+        "</summary>" +
+        findings
+          .map(
+            (f, i) =>
+              '<button class="extra" data-extra="' +
+              i +
+              '"><b>' +
+              esc(f.code + " · " + locationLabel(f)) +
+              "</b> " +
+              esc(f[ui.lang]) +
+              "</button>",
+          )
+          .join("") +
+        "</details>"
+      : "";
+}
+
 function renderQueue() {
+  if (!ui.analysis) return;
   const force = $("force-timeout").checked;
   const sec = Number($("long-query").value);
   $("long-value").textContent = sec + " s";
   const q = JSON.parse(
-    runtimes[ui.engine].queue_projection_json(
+    runtimes[ui.engine].queue_runner_json(
       $("sql").value,
       ui.pg,
       sec,
       force ? 2000 : 0,
+      ui.runner,
     ),
   );
   window.pgLockcheck.queue = q;
@@ -445,7 +932,7 @@ function renderFindings() {
           `<article class="finding ${d.severity.toLowerCase()}" data-finding="${i}" tabindex="0"><div class="finding-top"><span class="rule-id">${d.rule_id}</span><span>${t("line")} ${d.span.start_line}</span>${d.blocks_reads ? `<span class="critical">${t("readBlock")}</span>` : ""}${d.blocks_writes ? `<span class="warning">${t("writeBlock")}</span>` : ""}<span class="small-lock">${d.lock_mode}</span></div><h3>${esc(ui.lang === "zh" ? d.message_zh : d.message_en)}</h3><p>${esc(d.fix_hint)}</p><div class="version-note">${esc(d.pg_version_note)}</div></article>`,
       )
       .join("") +
-    (a.diagnostics.length
+    (a.diagnostics.length || !a.complete
       ? ""
       : `<div class="empty-state">${t("noFindings")}</div>`) +
     (a.parse_diagnostics.length
@@ -457,29 +944,7 @@ function renderCatalog() {
   $("catalog").innerHTML =
     `<table class="catalog-table"><thead><tr><th>${t("catalogLine")}</th><th>${t("catalogStatement")}</th><th>${t("catalogTx")}</th><th>${t("catalogTimeout")}</th><th>${t("catalogLocks")}</th></tr></thead><tbody>${snaps.map((s) => `<tr data-snapshot="${s.statement_index}" tabindex="0"><td class="mono">${s.span.start_line}</td><td class="mono">${s.kind}</td><td class="mono catalog-tx">#${s.after.tx_index} · ${s.after.in_tx ? "IN" : "OUT"}</td><td class="mono catalog-timeout">${s.after.lock_timeout_ms == null ? "—" : `${s.after.lock_timeout_ms} ms`}</td><td>${s.after.held_locks_in_tx.map((h) => `<span class="mono" title="${esc(h.table)}">${esc(h.modes.join(" + "))}</span>`).join("<br>") || "—"}${s.exempted_reason ? `<div class="exempt">${t("exempt")}</div>` : ""}</td></tr>`).join("")}</tbody></table>`;
 }
-function renderRewrite() {
-  ui.plan = JSON.parse(
-    runtimes[ui.engine].rewrite_migration_json($("sql").value, ui.pg),
-  );
-  const p = ui.plan;
-  $("before-code").textContent = $("sql").value;
-  $("after-code").textContent = p.sql;
-  $("rewrite-status").className =
-    "rewrite-status " + (p.complete ? "" : "review");
-  $("rewrite-status").textContent =
-    `${p.complete ? t("completePlan") : t("reviewPlan")} · ${p.critical_after} Critical${p.atomicity_changed ? " · " + t("atomic") : ""}`;
-  $("manual-steps").innerHTML =
-    p.manual_steps
-      .map((s) => `<div class="manual-note">${esc(s)}</div>`)
-      .join("") +
-    (p.deferred_sql.length
-      ? `<div class="manual-note"><details><summary>${t("deferred")} · ${p.deferred_sql.length}</summary>${p.deferred_sql.map((sql) => `<pre>${esc(sql)}</pre>`).join("")}</details></div>`
-      : "");
-  $("apply-rewrite").disabled = !p.complete || p.critical_after > 0;
-  $("apply-rewrite").textContent = p.complete
-    ? t("applyRewrite")
-    : t("applyBlocked");
-}
+
 function tab(name) {
   ui.tab = name;
   document.querySelectorAll("[data-tab]").forEach((b) => {
@@ -489,7 +954,7 @@ function tab(name) {
   document
     .querySelectorAll(".view")
     .forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
-  if (name === "rewrite") renderRewrite();
+  if (name === "queue" && ui.analysis) renderQueue();
   if (name === "evidence") renderBenchmark();
 }
 function renderBenchmark() {
@@ -515,12 +980,14 @@ function renderParity() {
     `<div class="hash-result ${result.equal ? "safe" : "critical"}">${result.equal ? t("parityMatch") : "MISMATCH"}</div>${result.results.map((r) => `<div class="hash-card"><strong>${r.name}</strong><span class="mono muted"> · P50 ${r.p50_ms.toFixed(3)} ms / P95 ${r.p95_ms.toFixed(3)} ms</span><code>SHA-256 ${r.hash}</code></div>`).join("")}`;
 }
 async function parity() {
+  if (!ui.plan) return;
   const button = $("run-parity");
   button.disabled = true;
   button.textContent = t("parityRunning");
   await new Promise((r) => requestAnimationFrame(r));
   try {
-    const sql = $("sql").value,
+    const snapshot = ui.snapshot;
+    const sql = sourceText(),
       pg = ui.pg,
       sec = Number($("long-query").value);
     const digest = async (s) =>
@@ -534,13 +1001,14 @@ async function parity() {
     const results = await Promise.all(
       ["js", "wasm-gc"].map(async (name) => {
         const core = runtimes[name],
-          raw = core.analyze_migration_json(sql, pg, sec);
-        for (let i = 0; i < 10; i++) core.analyze_migration_json(sql, pg, sec);
+          raw = core.execution_check_json(sql, pg, sec, ui.runner);
+        for (let i = 0; i < 10; i++)
+          core.execution_check_json(sql, pg, sec, ui.runner);
         const values = [];
         for (let i = 0; i < 100; i++) {
           const start = performance.now();
           for (let k = 0; k < 20; k++)
-            core.analyze_migration_json(sql, pg, sec);
+            core.execution_check_json(sql, pg, sec, ui.runner);
           values.push((performance.now() - start) / 20);
         }
         values.sort((a, b) => a - b);
@@ -556,6 +1024,7 @@ async function parity() {
         };
       }),
     );
+    if (!ui.plan || ui.snapshot !== snapshot) return;
     const equal = results[0].raw === results[1].raw;
     window.pgLockcheck.parity = {
       equal,
@@ -569,21 +1038,56 @@ async function parity() {
     button.textContent = t("runParity");
   }
 }
-$("presets").addEventListener("click", (e) => {
+$("presets").onclick = (e) => {
   const b = e.target.closest("[data-preset]");
   if (b) selectPreset(b.dataset.preset);
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#examples")) $("examples").open = false;
 });
-$("reset").onclick = () => selectPreset(ui.preset);
-$("sql").addEventListener("input", () => {
-  clearTimeout(timer);
-  ui.activeLine = 0;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("examples").open = false;
+});
+$("open-file").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("file").value = "";
+  try {
+    if (file.size > 2000000) throw Error();
+    const sql = new TextDecoder("utf-8", { fatal: true }).decode(
+      await file.arrayBuffer(),
+    );
+    if (sql.length > 500000 || sql.includes("\0")) throw Error();
+    replaceSource(sql, null, file.name);
+    setRunner("unknown");
+    tab("execution");
+  } catch {
+    toast(t("invalidFile"));
+  }
+};
+$("undo").onclick = () => {
+  const { sql, preset, file, runner } = ui.undo;
+  ui.runner = runner;
+  setupRunner();
+  replaceSource(sql, preset, file);
+  ui.undo = null;
+  $("undo").hidden = true;
+};
+$("sql").oninput = () => {
+  ui.preset = null;
+  ui.file = ui.verbatim = ui.normalized = null;
+  renderPresets();
+  invalidate();
   timer = setTimeout(analyze, 180);
-});
+};
 $("sql").addEventListener("scroll", syncScroll);
-$("sql").addEventListener("click", () => {
+$("sql").onclick = () => {
   const pos = $("sql").selectionStart;
   const snap = ui.analysis?.snapshots.find(
-    (s) => pos >= s.span.start_offset && pos <= s.span.end_offset,
+    (s) =>
+      pos >= displayOffset(s.span.start_offset) &&
+      pos <= displayOffset(s.span.end_offset),
   );
   if (snap) {
     ui.selected = snap.lock_index;
@@ -591,21 +1095,54 @@ $("sql").addEventListener("click", () => {
     renderMatrix();
     renderGutter();
   }
-});
+};
 $("engine").onchange = () => {
   ui.engine = $("engine").value;
   analyze();
 };
-$("pg-select").onclick = (e) => {
-  const b = e.target.closest("[data-pg]");
-  if (b) {
-    ui.pg = Number(b.dataset.pg);
-    $("pg-select")
-      .querySelectorAll("button")
-      .forEach((n) => n.classList.toggle("active", n === b));
-    analyze();
+$("pg-select").onchange = () => {
+  ui.pg = Number($("pg-select").value);
+  analyze();
+};
+function setRunner(value) {
+  ui.runner = value;
+  setupRunner();
+  analyze();
+  $("view-execution").scrollTop = 0;
+}
+$("runner").onchange = () => setRunner($("runner").value);
+$("view-execution").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || !ui.plan) return;
+  const data = b.dataset;
+  if (data.compare) {
+    setRunner(data.compare);
+    if (matchMedia("(max-width:900px)").matches)
+      $("view-execution").scrollIntoView({ block: "start" });
+  } else if (b.hasAttribute("data-lead"))
+    locate(ui.plan.decision.target, ui.plan.decision.span);
+  else if (data.jump) locate(data.jump, null);
+  else if (data.command)
+    locate(
+      data.target,
+      (data.target === "preview" ? ui.plan.analysis : ui.analysis).snapshots[
+        +data.command
+      ].span,
+    );
+  else if (data.extra) {
+    const f = ui.findings[+data.extra];
+    locate(f.target, f.span);
   }
 };
+for (const b of document.querySelectorAll(".back"))
+  b.onclick = () => {
+    tab("execution");
+    document
+      .querySelector(".analysis-panel")
+      .scrollIntoView({ block: "start" });
+    $("runner").focus({ preventScroll: true });
+  };
+
 $("long-query").oninput = () => renderQueue();
 $("force-timeout").onchange = () => renderQueue();
 $("theme").onclick = () => {
@@ -619,7 +1156,11 @@ $("language").onclick = () => {
 };
 document.querySelector(".tabs").onclick = (e) => {
   const b = e.target.closest("[data-tab]");
-  if (b) tab(b.dataset.tab);
+  if (b) {
+    tab(b.dataset.tab);
+    if (matchMedia("(max-width:900px)").matches && scrollY > 120)
+      document.querySelector(".tabs").scrollIntoView({ block: "start" });
+  }
 };
 $("matrix").onclick = (e) => {
   const b = e.target.closest("[data-lock]");
@@ -657,33 +1198,29 @@ for (const id of ["findings", "catalog"])
     if (e.key === "Enter") e.target.click();
   });
 $("apply-rewrite").onclick = () => {
-  if (!ui.plan?.complete) return;
-  $("sql").value = ui.plan.sql;
-  ui.activeLine = 0;
-  analyze();
-  tab("queue");
-  toast(
-    ui.lang === "zh"
-      ? "已应用并重新分析：" + ui.analysis.status
-      : "Applied and rechecked: " + ui.analysis.status,
-  );
+  const s = ui.snapshot;
+  if (
+    !ui.plan?.can_apply ||
+    s.sql !== sourceText() ||
+    s.pg !== ui.pg ||
+    s.runner !== ui.runner
+  )
+    return;
+  replaceSource(ui.plan.sql);
+  tab("execution");
+  toast(t("applied"));
 };
-$("copy-rewrite").onclick = async () => {
+$("copy-source").onclick = async () => {
   try {
-    await navigator.clipboard.writeText(
-      ui.plan.sql +
-        (ui.plan.deferred_sql.length
-          ? "\n\n-- DEFERRED / REVIEW REQUIRED\n" +
-            ui.plan.deferred_sql
-              .map((s) => "-- " + s.replaceAll("\n", "\n-- "))
-              .join("\n")
-          : ""),
-    );
-    toast(t("copied"));
+    await navigator.clipboard.writeText(sourceText());
+    toast(t("copyDone"));
   } catch {
+    $("sql").focus();
+    $("sql").select();
     toast(t("copyFailed"));
   }
 };
+
 $("run-parity").onclick = parity;
 window.pgLockcheck = { ui, boot, analyze, selectPreset, tab };
 try {
@@ -697,7 +1234,8 @@ try {
   runtimes = { js, "wasm-gc": instance.exports };
   matrix = JSON.parse(js.lock_matrix_json());
   translate();
-  selectPreset("cascade");
+  selectPreset("index");
+  tab("execution");
   renderBenchmark();
 } catch (error) {
   showError(error);

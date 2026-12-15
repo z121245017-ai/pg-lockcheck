@@ -1,106 +1,197 @@
 {
-  "reviewed_at": "2026-12-03T09:56:09.473379+08:00",
-  "reviewer": "Codex screenshot inspection; not independent human sign-off",
-  "browser_receipt_sha256": "67032bda0165e108eb5293900d75860996f5610ff7edb18507c96fc106d1bd1c",
-  "workbench_sha256": "bc34430d611fc2d54acd9c78991c166923c98bcd7308ab39048758ab3c56f4c0",
+  "reviewed_at": "2026-12-15T18:02:03.476Z",
+  "reviewer": "Codex screenshot self-review. No independent human sign-off.",
+  "browser_receipt_sha256": "226f08d1ced0cd70324a6bfd0b9e5a88a3d76419dd93942df9624c26e18f1ca8",
+  "workbench_sha256": "aa02822dc338711bcd3b0761ea994d926ec7b6bd5715bed34e044d4b28047346",
+  "reference_sha256": "00374a982d5ea5d34c42e3ceeab5ed9539da8ed97d7724e7c91eb6152c050117",
   "dimensions": [
-    "平面视觉",
     "信息层级",
-    "排版对齐",
-    "交互可读性"
+    "代码与诊断对应",
+    "操作反馈",
+    "窄屏可读性"
   ],
-  "p0": 0,
-  "p1": 0,
   "screenshots": [
     {
+      "file": "screenshots/1440-batch.png",
+      "sha256": "aaa1340532bdc338e4527709ef8b4b693eaf1de2c79ccb7237e40fcccf90a572",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "原句和预览上下对齐。红色 PG005 指向第 5 行，波浪线落在 CONCURRENTLY 上。改写只有一个发送边框，应用禁用。"
+    },
+    {
       "file": "screenshots/1440-light.png",
-      "sha256": "48146cecd12bb3516d2b69a7fff6008ef049997cedd23cdb36116b093ef91ba4",
-      "result": "pass",
-      "notes": "浅色语义色和细线清楚；双栏层级与对齐稳定；队列结束文字位于蓝线下方独立区域，矩阵完整显示。"
+      "sha256": "73bf2d82d457a25f1dcb2286892e25b4ab9d8f448c01368eb060fa4178c8ef29",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "浅色表头、竖分隔和行底色接近选定稿。发送框内第一个 SET 有独立交互反馈。"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "cdda1498de00e7c82ef8692386ae310a0be36110e9e53f003a0f8357647c9ad9",
-      "result": "pass",
-      "notes": "深色面板、文字和告警色可辨；队列标注与蓝线分离；与浅色保持相同信息层级和布局。"
+      "sha256": "bee22244ccd6298bd368ece3348ad3bc7c0be4600c87d634a19e735b26fbc8d0",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "深色主题的超时行、冲突行和禁用按钮仍能区分。行号、规则号和文字补足颜色提示。"
+    },
+    {
+      "file": "screenshots/1440-statement.png",
+      "sha256": "1dabe9341c1d80e1aa3bb3106bb6bc7b908c1ef1ddf932da16111d111fd8c363",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "相同输入下，改写显示三个独立框。标题、原句 PG003 和应用按钮同步变化，明确提示失败后的无效索引。"
+    },
+    {
+      "file": "screenshots/1440-conditional.png",
+      "sha256": "6202d6bb8dec3679852f77fdd51cdbcfa81f16be07ed5d7f8716f57c093c97d3",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "执行方式尚未确认，显示 EX001、必要条件和禁用应用，不绘制假定的发送框。"
+    },
+    {
+      "file": "screenshots/1440-retained.png",
+      "sha256": "c9b4691a57e0d3a3f17c3a41bf71fd210d5a88e43cc1acd4012070e1c4630217",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "导入的并发建索引原文与预览一致，各有一个发送框。PG002 提示缺少超时，复制和撤销替换仍可见。"
+    },
+    {
+      "file": "screenshots/1440-queue.png",
+      "sha256": "22ff721773b4582900f55ba01d56e06a794c65900de6dea5821e7a203e1668a0",
+      "size": "1440×900",
+      "result": "reviewed",
+      "notes": "切换到锁与队列后，慢查询、等待梯形和矩阵共用右栏，左栏继续展示改写差异。"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "29fbc6b5f6919b3be9e5cde1ec27b338dc5c5f4c713105765cdb4550a8634dbd",
-      "result": "pass",
-      "notes": "显式紧凑坐标保留 Long SELECT (AS) / Migration (AX)；等待结束标签不再被蓝线穿过；首屏矩阵与页脚无重叠。"
+      "sha256": "b4a7ba42315f3f86c389b1050dcb7a42c8fe80c6c1c506d10ed8e34e4b62e7c1",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "缩短的泳道标签保留锁模式，15 秒处的标签与长查询条分开。矩阵可见八列。"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "afacc80dfb811aa86bf1e4eab0bcb4dec84ee747c273affdd04ed8cbef3b21e7",
-      "result": "pass",
-      "notes": "3.0s 超时退出标签向右展开；未越过 0s 轴或撞击泳道名；短暂等待的文字说明可见。"
+      "sha256": "508431a4afdc2754b9476c3fd8313e118502e3c7e00f4417de98e0aca330c93f",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "启用超时后结束点前移至第 3 秒，横轴范围不变，仍能识别短暂排队。"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "eae29fc46ab87c92c376648ad3dfec6f964f687446428902e4275e3c46723f86",
-      "result": "pass",
-      "notes": "原始与改写 SQL 双栏对齐；自动阶段状态、应用按钮和执行边界可读；维持既有改写语义。"
+      "sha256": "da23e1ec9ec4c2fa6a9072f9bdb34912eb90b00b8e098e228bc81de3c0643ac5",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "新增的两行超时与 ALTER TABLE 分别发送。应用按钮突出，下一步说明仅替换编辑器。"
     },
     {
       "file": "screenshots/1280-catalog.png",
-      "sha256": "fbf25036349425ccdc0d7932cac9a6238da0f59a2bb9671e9df425498179df09",
-      "result": "pass",
-      "notes": "中文表头和 0 条发现完整；事务 #1 · IN/OUT 单行；无超时仅为 —；SAFE 两个零计数使用中性色。"
+      "sha256": "afc1b4087507e7ae315faa36bcc30b79a9d9ff9ab1174db098dc8f58e9691a22",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "五个语句的事务编号、状态、新表豁免与零发现同时可见。较长 SQL 在左侧分区滚动。"
     },
     {
       "file": "screenshots/1280-findings.png",
-      "sha256": "1e3a61dc88e602770fdd403a99531bdbd37319b049d77f9700e783aab1476c15",
-      "result": "pass",
-      "notes": "真实 PG001 / PG002 卡片显示规则、行号和读写阻塞；无上一预设的 Catalog 详情残留；顶栏真实低精度计时显示 < 0.05 ms。"
+      "sha256": "ad6737da6c9e0eeb644c16bafee86482e44a1e78f25bbc5306104e92f7458dfd",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "PG001 和 PG002 的行号、受阻操作与锁名可读。规则说明中仍有英文技术细节。"
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "69afbd1499fbb642b8bf17bac01ccd267bf041f8e0ca9750ffcc4957607f7ada",
-      "result": "pass",
-      "notes": "面板滚动至审核区域，人工步骤、待审 SQL 和禁用应用按钮同时可见；源 SQL 仍为 heavy 原始脚本，灰色按钮状态明确。"
+      "sha256": "44a0b50790321806f146d7ccac34a1ef53341b811ba5567507d0c9a790955c3b",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "原始约束行与提交边界警告对应，应用禁用。长索引行须横向滚动，人工步骤在右栏下方。"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "c210c8da753b2e37e14cd5206cf6138ad57f224666d978a4363b87a755fcf48d",
-      "result": "pass",
-      "notes": "SHA-256 一致与两后端统计分层清楚；基准区域保持内部纵向滚动；双语切换后结果文字同步刷新已由 E2E 断言。"
+      "sha256": "f7207c227c77ffb346a10ff2a8401e066b73c8b0cc3801ac7024990e9a9e3d7f",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "两端哈希和实测延迟各自对齐，构建基准另列。下方样本需在面板中滚动。"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "049abd0272100bdb37359362becbf2a35a03ac9990bedf3bdd52797eb770187d",
-      "result": "pass",
-      "notes": "5 lines 复数正确；英文控件和说明无重叠；紧凑泳道保留锁模式提示，首屏矩阵完整。"
+      "sha256": "1ef5775ed7d5db8388be3374e1239b9b87268c1992721243b9e62f3ea29d54f7",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "英文页签、原句和预览标题无覆盖，队列说明自然换行，矩阵仍在首屏。"
+    },
+    {
+      "file": "screenshots/1280-validate-rewrite.png",
+      "sha256": "165704f8f088db5333d0e4edb30b358f13dac9989ded49f194b6bdc1778c7082",
+      "size": "1280×800",
+      "result": "reviewed",
+      "notes": "PG012 强调验证阶段仍持重锁。两侧均无执行冲突，按钮仍禁用，文字解释分步提交。"
     },
     {
       "file": "screenshots/768-tablet.png",
-      "sha256": "b04a3620866491f7ec4765ae5a3d0777f4c92928a007b6112bff8d824f2ec1ba",
-      "result": "pass",
-      "notes": "768×1024 平板采用完整单列；编辑器和分析面板宽度充足且上下留距；顶栏、预设、页签、队列、矩阵和页脚无重叠；文字、锁标注与轴线分离，页面无水平溢出。"
+      "sha256": "7a213163c2b8b4f89e3873626a9393c96e94c9cfd17acdc6ac3cc1b1583f4af3",
+      "size": "768×1589",
+      "result": "reviewed",
+      "notes": "单列先出现队列和矩阵，原句与改写在其下方，编辑器标题保留返回入口。"
     },
     {
       "file": "screenshots/390-mobile.png",
-      "sha256": "500f72801288403ea715b546d286942729cc7507b1870329ae4dc398734d6d7e",
-      "result": "pass",
-      "notes": "移动 SVG 留足泳道/0s 轴间距；字幕可读；矩阵长行标签不溢出，页面无水平溢出。"
+      "sha256": "4f91c28e3585958099415e8ab7ee0176e308288c24d59bb33a9052903babb966",
+      "size": "390×1591",
+      "result": "reviewed",
+      "notes": "双行顶栏为图表让出整行宽度。八列矩阵、行名及图例完整。"
     },
     {
       "file": "screenshots/390-timeout.png",
-      "sha256": "67d00a9d4475ad67fa0b67ef682cbea7b3457236faf0e9c2b3bb0addf0091368",
-      "result": "pass",
-      "notes": "超时标注向右展开，和泳道标签、蓝线均分离；等待时长说明完整。"
+      "sha256": "d195f01de58d70a95d5c0d43c7dc6c60ffc23d14c57f3b6ff26a3e9f4fd649f8",
+      "size": "390×1591",
+      "result": "reviewed",
+      "notes": "超时标注位于短等待条右侧，与泳道和慢查询分离，文字仍提示短暂排队。"
     },
     {
       "file": "screenshots/320-mobile.png",
-      "sha256": "2a44444f49ee601eacc5bca31d0813afbb7fd0c6f11b174508702ef94d870364",
-      "result": "pass",
-      "notes": "运行时名称完整，窄屏控件分行；SVG 按容器宽度绘制，文字保持可读；矩阵标签、8 列格子及图例完整。"
+      "sha256": "9466ab91d97a116ca15c4bfadd848f37eb80196fd11e63eed7fe5f95de64139a",
+      "size": "320×1632",
+      "result": "reviewed",
+      "notes": "队列标题折行。矩阵八列仍在屏内，标签偏密。长代码行在编辑区内横向滚动。"
     },
     {
       "file": "screenshots/320-timeout.png",
-      "sha256": "05ec529ff0ac4d6e8fb5a0828a55cd56c2b2f7abb79467b2fd9ff659a20c5033",
-      "result": "pass",
-      "notes": "窄屏超时标注、坐标刻度与泳道分开；完整矩阵保持可见；无页面横向溢出。"
+      "sha256": "3a52b5bb1819aadddc62e7a529db905d07b4e8fed8ca56f551c325ebadf59784",
+      "size": "320×1609",
+      "result": "reviewed",
+      "notes": "时间刻度与退出标注仍可分辨，勾选框保留在控制行。矩阵行名占比较高。"
+    },
+    {
+      "file": "screenshots/390-batch.png",
+      "sha256": "46015f5500538352bb6c693d1e719e33bfb468323f4ebc8d7a071afbcae6137f",
+      "size": "390×1598",
+      "result": "reviewed",
+      "notes": "先展示执行方式、冲突、下一步和跳转，再展示发送框和 SQL。底部预览保留第 5 行标记。"
+    },
+    {
+      "file": "screenshots/390-statement.png",
+      "sha256": "7eef66a2e5ddff3def66f94d159bfbe218e12033ee9192b32d19cfef568f785e",
+      "size": "390×1573",
+      "result": "reviewed",
+      "notes": "输入未变。三个分开的发送框和高亮应用与逐句判断一致，两个代码区均能返回结论。"
+    },
+    {
+      "file": "screenshots/390-conditional.png",
+      "sha256": "a9581d8e6bacfd28b1a1459c553d4c683a82b137549308ab8f0707ee3edb00cf",
+      "size": "390×1457",
+      "result": "reviewed",
+      "notes": "缺少执行条件时，提示确认事务与自动提交。未显示虚构的发送组，应用保持禁用。"
+    },
+    {
+      "file": "screenshots/390-retained.png",
+      "sha256": "c12c622e13dbd7277aa4f0eebc5fa72f599fa5296e0b0d21add5050c62629c6a",
+      "size": "390×1570",
+      "result": "reviewed",
+      "notes": "单行导入的 SQL 在该宽度下可完整阅读，原句和预览一致。保留建议与超时提醒并列。"
+    },
+    {
+      "file": "screenshots/320-execution.png",
+      "sha256": "4f85b753bd76869c10c2977b700376c51c49384e9a5404b4274c162f8486a2c8",
+      "size": "320×568",
+      "result": "reviewed",
+      "notes": "首个视口完整显示 PG005、原因、下一步、两个操作及编辑和预览跳转。"
     }
   ]
 }

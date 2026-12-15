@@ -1,5 +1,23 @@
 [
   {
+    "id": "index",
+    "zh": "用户邮箱索引",
+    "en": "User email index",
+    "sql": "CREATE INDEX idx_u\n    ON users(email);"
+  },
+  {
+    "id": "standalone",
+    "zh": "单条并发索引",
+    "en": "Standalone index",
+    "sql": "CREATE INDEX CONCURRENTLY idx_u\n    ON users(email);"
+  },
+  {
+    "id": "foreign",
+    "zh": "为用户添加外键",
+    "en": "Add a foreign key",
+    "sql": "ALTER TABLE users ADD CONSTRAINT fk_team\n    FOREIGN KEY (team_id) REFERENCES teams(id);"
+  },
+  {
     "id": "defaults",
     "zh": "易失默认值重写",
     "en": "Volatile default",
@@ -9,7 +27,7 @@
     "id": "cascade",
     "zh": "锁队列雪崩",
     "en": "Lock queue cascade",
-    "sql": "-- Fast DDL can wait behind a long SELECT.\n-- No lock_timeout is set in this migration.\n\nALTER TABLE public.orders\n  ADD COLUMN processed_at timestamptz;"
+    "sql": "-- Fast DDL can wait behind a long SELECT.\n-- Original input lacks a lock_timeout.\n\nALTER TABLE public.orders\n  ADD COLUMN processed_at timestamptz;"
   },
   {
     "id": "concurrent",

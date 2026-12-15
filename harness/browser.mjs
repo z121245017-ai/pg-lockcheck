@@ -8,7 +8,10 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = path.resolve(".tools/browsers");
 process.env.TMPDIR = path.resolve(".tools/tmp");
 fs.mkdirSync(process.env.TMPDIR, { recursive: true });
 const { chromium } = await import("playwright");
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PG_LOCKCHECK_CHROMIUM || undefined,
+});
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 1,
@@ -16,7 +19,8 @@ const context = await browser.newContext({
   locale: "zh-CN",
   reducedMotion: "reduce",
 });
-const page = await context.newPage();
+let page = await context.newPage();
+page.setDefaultTimeout(5500);
 const errors = [],
   consoleErrors = [],
   external = [];
@@ -52,9 +56,19 @@ async function ready() {
 async function screenshot(name) {
   if (await page.locator("#toast").isVisible())
     await page.waitForFunction(() => document.getElementById("toast").hidden);
+  await page.evaluate(() =>
+    document.fonts.ready.then(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    ),
+  );
   await page.screenshot({
     path: `verification/screenshots/${name}.png`,
-    fullPage: true,
+    fullPage: name !== "320-execution",
   });
   screenshots.push({
     file: `screenshots/${name}.png`,
@@ -141,7 +155,10 @@ async function tabletLayout(label) {
     };
     const selectors = [
       ".topbar > *",
-      ".workspace-heading > *",
+      "#source-sheet .sheet-header > *",
+      "#preview-sheet .sheet-header > *",
+      ".actions > button",
+      ".runner-label > *",
       ".workspace > section",
       ".tabs > button",
       ".presets > button",
@@ -152,8 +169,8 @@ async function tabletLayout(label) {
       ".queue-caption > *",
       ".matrix-legend > span",
       ".catalog-heading > *",
-      ".rewrite-actions > button",
-      ".diff > pre",
+      ".jumps > button",
+      ".tools > *",
       "#parity-output > div",
       ".app-footer > span",
     ];
@@ -196,7 +213,7 @@ async function tabletLayout(label) {
       overlap_pairs: overlaps,
       layout_groups_checked: groups.length,
       element_pairs_checked: pairs,
-      panel_gap_px: analysis.top - editor.bottom,
+      panel_gap_px: editor.top - analysis.bottom,
       panel_left_difference_px: Math.abs(analysis.left - editor.left),
       editor_width_px: editor.width,
       analysis_width_px: analysis.width,
@@ -212,9 +229,210 @@ async function tabletLayout(label) {
   );
   tabletChecks.push({ label, ...measured });
 }
+async function example(id) {
+  await page.locator("#example-name").click();
+  await page.locator('[data-preset="' + id + '"]').click();
+}
+async function executionFlow(width) {
+  const runner = page.locator("#runner");
+  const text = page.locator("#sql");
+  const apply = page.locator("#apply-rewrite");
+  const sql = await text.inputValue();
+  const count = () => page.locator(".send-row").last().locator(".send").count();
+  await noOverflow();
+  assert.equal(
+    await page.locator(".view.active").getAttribute("id"),
+    "view-execution",
+  );
+  assert.equal(await runner.inputValue(), "migrate");
+  assert.equal(await page.locator("#pg-select").inputValue(), "18");
+  assert.equal(await count(), 1);
+  assert.equal(await page.locator(".send.bad button").count(), 3);
+  assert.equal(
+    await page.locator("#preview-code .break-line").getAttribute("data-line"),
+    "5",
+  );
+  assert.equal(
+    await page.locator(".break-line .mark").innerText(),
+    "CONCURRENTLY",
+  );
+  assert(await apply.isDisabled());
+  await apply.evaluate((el) => el.click());
+  assert.equal(await text.inputValue(), sql);
+  assert(
+    await apply.evaluate(
+      (el) => el.getBoundingClientRect().bottom <= innerHeight,
+    ),
+  );
+  await screenshot(width + "-batch");
+  assert.equal(
+    await page.locator("#lead-location code").textContent(),
+    "PG005",
+  );
+  await page.locator(".send.bad button").first().click();
+  assert.equal(
+    await page.locator("#preview-code .active-line").getAttribute("data-line"),
+    "3",
+  );
+  await runner.selectOption("migrate");
+  await page.evaluate(() => scrollTo(0, 0));
+  if (width === 1440) {
+    await screenshot("1440-light");
+    await page.locator("#copy-source").click();
+    await page.waitForFunction(
+      () => document.getElementById("toast").textContent === "已复制原始 SQL",
+      null,
+      { timeout: 3000 },
+    );
+    assert.equal(await text.inputValue(), sql);
+    assert(await apply.isDisabled());
+    checks.push("copy original via clipboard succeeds without applying");
+    await page.locator("#theme").click();
+    await screenshot("1440-dark");
+    await page.locator("#theme").click();
+  }
+  await page.locator("#lead-location").click();
+  assert.equal(
+    await page.locator("#preview-code .active-line").getAttribute("data-line"),
+    "5",
+  );
+  if (width < 901) {
+    assert(
+      await page
+        .locator("#preview-code .active-line")
+        .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+    );
+    await page.locator("#preview-sheet .back").click();
+    assert(await runner.evaluate((el) => el.getBoundingClientRect().top >= 0));
+  }
+  await page.locator(".compare").click();
+  assert.equal(await runner.inputValue(), "statement");
+  assert.equal(await count(), 3);
+  assert.equal(await page.locator(".break-line,.active-line").count(), 0);
+  assert.equal(await text.inputValue(), sql);
+  assert(await apply.isEnabled());
+  await page.evaluate(() => scrollTo(0, 0));
+  await screenshot(width + "-statement");
+  assert.equal(
+    await page.locator("#lead-location code").textContent(),
+    "PG003",
+  );
+  await runner.selectOption("unknown");
+  assert.equal(await text.inputValue(), sql);
+  assert.equal(await count(), 0);
+  assert(await apply.isDisabled());
+  assert.equal(
+    await page.locator("#view-execution").getAttribute("data-state"),
+    "conditional",
+  );
+  await page.evaluate(() => scrollTo(0, 0));
+  await screenshot(width + "-conditional");
+  await runner.selectOption("batch");
+  assert.equal(await count(), 1);
+  assert(await apply.isDisabled());
+  await runner.selectOption("migrate-multi");
+  assert(await apply.isEnabled());
+  const expected = await page.evaluate(() => window.pgLockcheck.ui.plan.sql);
+  await apply.click();
+  assert.equal(await text.inputValue(), expected);
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.plan.changed),
+    false,
+  );
+  await page.locator("#undo").click();
+  assert.equal(await text.inputValue(), sql);
+  assert(await apply.isEnabled());
+  const pending = await text.evaluate((el) => {
+    el.value = "BEGIN;\nCREATE INDEX\nCONCURRENTLY i ON t(x);\nCOMMIT;";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    return [
+      document.querySelector("#apply-rewrite").disabled,
+      window.pgLockcheck.ui.plan,
+      document.querySelector("#preview-code").textContent,
+      document.querySelectorAll(".send").length,
+    ];
+  });
+  assert.deepEqual(pending, [true, null, "", 0]);
+  await page.waitForFunction(
+    () => window.pgLockcheck.ui.plan?.decision.code === "PG005",
+  );
+  await page.locator("#lead-location").click();
+  assert.equal(
+    await text.evaluate((el) =>
+      el.value.slice(el.selectionStart, el.selectionEnd),
+    ),
+    "CONCURRENTLY",
+  );
+  assert.equal(
+    await page.locator("#mirror .active-line").getAttribute("data-line"),
+    "3",
+  );
+  if (width < 901) await page.locator("#source-sheet .back").click();
+  await text.fill("ALTER TABLE t DETACH PARTITION p CONCURRENTLY;");
+  await page.locator("#pg-select").selectOption("13");
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.analysis.complete),
+    false,
+  );
+  await page.locator("#pg-select").selectOption("18");
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.analysis.complete),
+    true,
+  );
+  await text.fill("");
+  await page.waitForFunction(
+    () => window.pgLockcheck.ui.plan?.original.statement_count === 0,
+  );
+  assert(await apply.isDisabled());
+  assert(await page.locator("#copy-source").isDisabled());
+  await page.locator("#file").setInputFiles({
+    name: "migration.sql",
+    mimeType: "text/plain",
+    buffer: Buffer.from("CREATE INDEX CONCURRENTLY idx_u ON users(email);"),
+  });
+  await page.waitForFunction(
+    () => window.pgLockcheck.ui.file === "migration.sql",
+  );
+  assert.equal(await runner.inputValue(), "unknown");
+  await runner.selectOption("migrate");
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.plan.changed),
+    false,
+  );
+  assert(await apply.isDisabled());
+  await page.evaluate(() => scrollTo(0, 0));
+  await screenshot(width + "-retained");
+  await text.fill('CREATE INDEX CONCURRENTLY "idx;u" ON users(email);');
+  await runner.selectOption("migrate-multi");
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.plan.decision.code),
+    "EX007",
+  );
+  assert(await apply.isDisabled());
+  await example("foreign");
+  assert(await apply.isDisabled());
+  assert(await page.locator(".manual-note").count());
+  await runner.selectOption("transaction");
+  assert.equal(
+    await page.evaluate(
+      () => window.pgLockcheck.ui.plan.analysis.execution.compatibility,
+    ),
+    "conflict",
+  );
+  await noOverflow();
+  checks.push(
+    width +
+      " execution: mode, boundaries, source and preview targets, apply + undo, stale edits, PG version, file import, preserved SQL, split risk and manual gates",
+  );
+}
+
 try {
   await page.goto(url);
   await ready();
+  await executionFlow(1440);
+  await page.locator("#runner").selectOption("statement");
+  await example("cascade");
+  await page.locator('[data-tab="queue"]').click();
   assert.equal(await page.locator("#status").textContent(), "OUTAGE RISK");
   await noOverflow();
   const defaultQueue = await page.evaluate(
@@ -230,10 +448,7 @@ try {
   assert.equal(await page.locator("#licenses-dialog").isVisible(), false);
   checks.push("embedded licenses open and close offline");
   await queueGeometry("1440 default");
-  await screenshot("1440-light");
-  await page.locator("#theme").click();
-  await screenshot("1440-dark");
-  await page.locator("#theme").click();
+  await screenshot("1440-queue");
   await page.locator("#engine").selectOption("wasm-gc");
   await page.waitForFunction(
     () => window.pgLockcheck.last.engine === "wasm-gc",
@@ -291,7 +506,7 @@ try {
     JSON.stringify(bounds),
   );
   checks.push("desktop matrix stays inside panel and viewport");
-  await page.locator('[data-tab="rewrite"]').click();
+  await page.locator('[data-tab="execution"]').click();
   await screenshot("1280-rewrite");
   await page.locator("#apply-rewrite").click();
   assert.equal(await page.locator("#status").textContent(), "SAFE");
@@ -300,7 +515,7 @@ try {
   const timeoutCells = await page.locator(".catalog-timeout").allTextContents();
   assert(timeoutCells.includes("2000 ms"));
   assert(timeoutCells.every((v) => v === "—" || /^\d+ ms$/.test(v)));
-  await page.locator('[data-preset="newtable"]').click();
+  await example("newtable");
   assert.equal(await page.locator("#status").textContent(), "SAFE");
   await page.locator('[data-tab="diagnostics"]').click();
   assert.equal(await page.locator("#finding-total").textContent(), "0 条发现");
@@ -342,7 +557,7 @@ try {
   checks.push(
     "catalog localization, single-line values, safe KPI colors and source selection",
   );
-  await page.locator('[data-preset="cascade"]').click();
+  await example("cascade");
   await page.locator('[data-tab="diagnostics"]').click();
   assert(
     (await page.locator(".finding .rule-id").allTextContents()).includes(
@@ -364,8 +579,8 @@ try {
   await screenshot("1280-findings");
   await page.locator(".finding").first().click();
   assert((await page.locator(".active-line").count()) > 0);
-  await page.locator('[data-preset="heavy"]').click();
-  await page.locator('[data-tab="rewrite"]').click();
+  await example("heavy");
+  await page.locator('[data-tab="execution"]').click();
   assert(await page.locator("#apply-rewrite").isDisabled());
   assert((await page.locator(".manual-note").count()) > 0);
   const beforeDisabledClick = await page.locator("#sql").inputValue();
@@ -374,7 +589,7 @@ try {
   await page.locator("#apply-rewrite").scrollIntoViewIfNeeded();
   await screenshot("1280-heavy-rewrite");
   checks.push("incomplete rewrite never applies as SAFE");
-  await page.locator('[data-preset="cascade"]').click();
+  await example("cascade");
   await page.locator('[data-tab="evidence"]').click();
   await page.locator("#run-parity").click();
   await page.waitForFunction(() => window.pgLockcheck.parity?.equal === true);
@@ -405,6 +620,11 @@ try {
     "Lock timeout",
     "Held locks / exemption",
   ]);
+  await page.locator("#language").click();
+  assert(
+    (await page.locator("#parity-output").textContent()).includes("哈希一致"),
+  );
+  await page.locator("#language").click();
   await page.evaluate(() => {
     document.getElementById("sql").value = "SELECT 1;";
     window.pgLockcheck.analyze();
@@ -412,14 +632,12 @@ try {
   assert(
     (await page.locator("#source-meta").textContent()).includes("1 line ·"),
   );
-  await page.locator('[data-preset="cascade"]').click();
+  await example("cascade");
   await page.locator('[data-tab="queue"]').click();
   await noOverflow();
   await screenshot("1280-english");
   await page.locator("#language").click();
-  assert(
-    (await page.locator("#parity-output").textContent()).includes("哈希一致"),
-  );
+  assert.equal(await page.locator("#parity-output").textContent(), "");
   await page.evaluate(() => {
     const original = performance.now;
     try {
@@ -436,6 +654,9 @@ try {
     "latency resolution floor, line plurals and existing parity localization",
   );
   for (const p of [
+    "index",
+    "standalone",
+    "foreign",
     "defaults",
     "cascade",
     "concurrent",
@@ -443,11 +664,15 @@ try {
     "newtable",
     "heavy",
   ]) {
-    await page.locator(`[data-preset="${p}"]`).click();
-    await page.locator('[data-tab="rewrite"]').click();
+    await example(p);
+    await page.locator('[data-tab="execution"]').click();
     const plan = await page.evaluate(() => window.pgLockcheck.ui.plan);
     assert.equal(plan.critical_after, 0, p);
-    assert.equal(plan.complete, !["defaults", "heavy"].includes(p), p);
+    assert.equal(
+      plan.complete,
+      ["cascade", "newtable", "index", "standalone"].includes(p),
+      p,
+    );
     if (p === "validate") {
       assert(plan.sql.includes("CHECK (total >= 0) NOT VALID"));
       assert(!plan.sql.includes("> ="));
@@ -455,8 +680,8 @@ try {
       await screenshot("1280-validate-rewrite");
     }
   }
-  checks.push("all six presets reanalyzed with honest completeness gates");
-  await page.locator('[data-preset="cascade"]').click();
+  checks.push("all nine presets reanalyzed with honest completeness gates");
+  await example("cascade");
   await page.locator('[data-tab="queue"]').click();
   for (const [width, height] of [
     [768, 1024],
@@ -500,13 +725,13 @@ try {
     if (width === 768) await tabletLayout("768 Chinese 2s timeout");
     else await screenshot(`${width}-timeout`);
     await page.locator("#force-timeout").uncheck();
-    for (const tab of ["diagnostics", "rewrite", "evidence"]) {
+    for (const tab of ["diagnostics", "execution", "evidence"]) {
       await page.locator(`[data-tab="${tab}"]`).click();
       await noOverflow();
       if (width === 768) await tabletLayout(`768 Chinese ${tab}`);
     }
     await page.locator("#language").click();
-    for (const tab of ["queue", "diagnostics", "rewrite", "evidence"]) {
+    for (const tab of ["queue", "diagnostics", "execution", "evidence"]) {
       await page.locator(`[data-tab="${tab}"]`).click();
       await noOverflow();
       if (tab === "queue") await queueGeometry(`${width} English`);
@@ -517,6 +742,108 @@ try {
       `${width} mobile all views in both languages: no horizontal overflow`,
     );
   }
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+    locale: "zh-CN",
+    offline: true,
+    reducedMotion: "reduce",
+  });
+  await touch.route("**/*", (route) => {
+    if (/^https?:/.test(route.request().url())) {
+      external.push(route.request().url());
+      return route.abort();
+    }
+    return route.continue();
+  });
+  page = await touch.newPage();
+  page.setDefaultTimeout(5500);
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") consoleErrors.push(m.text());
+  });
+  await page.goto(url);
+  await ready();
+  await executionFlow(390);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(url + "?narrow");
+  await ready();
+  await noOverflow();
+  await screenshot("320-execution");
+  assert(
+    await page
+      .locator("#apply-rewrite")
+      .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+  );
+  await page.locator("#lead-location").tap();
+  await page.locator("#preview-sheet .back").tap();
+  assert(
+    await page
+      .locator("#runner")
+      .evaluate((el) => el.getBoundingClientRect().top >= 0),
+  );
+  await page.locator("#language").tap();
+  await noOverflow();
+  checks.push("320 touch navigation and English execution");
+  const raw =
+    "SET lock_timeout='1s';\r\nCREATE INDEX\r\n CONCURRENTLY idx ON t(a);";
+  await page.locator("#file").setInputFiles({
+    name: "crlf.sql",
+    mimeType: "text/plain",
+    buffer: Buffer.from(raw),
+  });
+  await page.waitForFunction(() => window.pgLockcheck.ui.file === "crlf.sql");
+  await page.locator("#runner").selectOption("batch");
+  assert.equal(
+    await page.evaluate(() => window.pgLockcheck.ui.plan.source_sql),
+    raw,
+  );
+  await page.locator("#lead-location").tap();
+  assert.equal(
+    await page
+      .locator("#sql")
+      .evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)),
+    "CONCURRENTLY",
+  );
+  checks.push("CRLF preserved and textarea offsets mapped");
+  await page.locator("#sql").evaluate((el) => {
+    el.value = "x".repeat(500001);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.waitForFunction(
+    () => !document.querySelector("#boot-error").hidden,
+  );
+  assert(await page.locator("#apply-rewrite").isDisabled());
+  assert.equal(await page.locator(".send").count(), 0);
+  assert.equal(await page.locator("#preview-code").innerText(), "");
+  await page.locator("#sql").fill("ALTER TABLE t ADD a int;");
+  await page.waitForFunction(
+    () => window.pgLockcheck.ui.plan?.can_apply === true,
+  );
+  assert(!(await page.locator("#boot-error").isVisible()));
+  checks.push("oversized input invalidates the result and recovers");
+  await page
+    .locator("#sql")
+    .fill(
+      "-- <img src=x onerror=throw>\n" +
+        "-- long line\n".repeat(32) +
+        "SET lock_timeout='1s';\nCREATE INDEX CONCURRENTLY idx ON t(x);",
+    );
+  await page.waitForFunction(
+    () => window.pgLockcheck.ui.plan?.decision.span?.start_line === 35,
+  );
+  await page.locator("#lead-location").tap();
+  assert.equal(await page.locator("#mirror img,#preview-code img").count(), 0);
+  assert(
+    await page.locator("#mirror .active-line").evaluate((el) => {
+      const b = el.getBoundingClientRect(),
+        p = el.parentNode.getBoundingClientRect();
+      return b.top >= p.top && b.bottom <= p.bottom + 1;
+    }),
+  );
+  checks.push("long migration scroll and escaped comment");
   assert.deepEqual(errors, []);
   assert.deepEqual(consoleErrors, []);
   assert.deepEqual(external, []);
@@ -547,6 +874,16 @@ try {
   );
   console.log(JSON.stringify(result, null, 2));
 } catch (error) {
+  await page.evaluate(() =>
+    document.fonts.ready.then(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    ),
+  );
   await page.screenshot({
     path: "verification/screenshots/browser-failure.png",
     fullPage: true,

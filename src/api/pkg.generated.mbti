@@ -4,9 +4,15 @@ package "local/pg-lockcheck/src/api"
 // Values
 pub fn analyze_migration_json(String, Int32, Int32) -> String
 
+pub fn analyze_runner_json(String, Int32, Int32, String) -> String
+
+pub fn execution_check_json(String, Int32, Int32, String) -> String
+
 pub fn lock_matrix_json() -> String
 
 pub fn queue_projection_json(String, Int32, Int32, Int32) -> String
+
+pub fn queue_runner_json(String, Int32, Int32, Int32, String) -> String
 
 pub fn rewrite_migration_json(String, Int32) -> String
 

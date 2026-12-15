@@ -1,0 +1,1266 @@
+{
+  "cases": 109,
+  "passed": 109,
+  "rows": [
+    {
+      "name": "already concurrent",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "CONDITIONAL",
+      "decision": "EX001"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "CONDITIONAL",
+      "decision": "EX001"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "CONDITIONAL",
+      "decision": "EX001"
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX001"
+    },
+    {
+      "name": "already concurrent",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "already concurrent",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "SAFE",
+      "decision": ""
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG010"
+    },
+    {
+      "name": "already concurrent",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "already concurrent",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "already concurrent",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "ordinary becomes concurrent",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "guarded concurrent",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "SAFE",
+      "decision": ""
+    },
+    {
+      "name": "FK splits and preserves validation",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG010"
+    },
+    {
+      "name": "protected delimiter 24",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 25",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 26",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 27",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 28",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 29",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 30",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 31",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 32",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 33",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 34",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 35",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 36",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 37",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 38",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 39",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 40",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 41",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 42",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 43",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 44",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 45",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "protected delimiter 46",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "protected delimiter 47",
+      "mode": "unknown",
+      "pg": 18,
+      "original": "conditional",
+      "preview": "conditional",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
+    },
+    {
+      "name": "local scope",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "explicit scope",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "local scope",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX004"
+    },
+    {
+      "name": "explicit scope",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "local scope",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "explicit scope",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX002"
+    },
+    {
+      "name": "local scope",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "explicit scope",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "local scope",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX004"
+    },
+    {
+      "name": "explicit scope",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "implicit DROP INDEX CONCURRENTLY i;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit DROP INDEX CONCURRENTLY i;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit REINDEX INDEX CONCURRENTLY i;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit REINDEX INDEX CONCURRENTLY i;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit REINDEX (CONCURRENTLY TRUE) INDEX i;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit REINDEX (CONCURRENTLY TRUE) INDEX i;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit REINDEX SCHEMA public;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit REINDEX SCHEMA public;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit VACUUM users;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit VACUUM users;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit ALTER TABLE t DETACH PARTITION pt CONCURRENTLY;",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit ALTER TABLE t DETACH PARTITION pt CONCURRENTLY;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "implicit CREATE UNIQUE INDEX CONCURRENTLY ON users(email);",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "explicit CREATE UNIQUE INDEX CONCURRENTLY ON users(email);",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "not a concurrent command",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "not a concurrent command",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "not a concurrent command",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG018"
+    },
+    {
+      "name": "not a concurrent command",
+      "mode": "transaction",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG001"
+    },
+    {
+      "name": "user guards survive",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "system scope REINDEX SYSTEM postgres;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX009"
+    },
+    {
+      "name": "system scope REINDEX SYSTEM;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX009"
+    },
+    {
+      "name": "system scope REINDEX SYSTEM CONCURRENTLY postgres;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX009"
+    },
+    {
+      "name": "system scope REINDEX (CONCURRENTLY TRUE) SYSTEM postgres;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX009"
+    },
+    {
+      "name": "scope vs target name",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG018"
+    },
+    {
+      "name": "database optional target",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "direct REINDEX option wins",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "invalid index syntax CREATE INDEX IF NOT EXISTS ON users(email);",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "invalid index syntax CREATE INDEX public.ix ON users(email);",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "invalid index syntax REINDEX TABLE;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "invalid index syntax REINDEX INDEX x,y;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "quoted ON index",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "known partitioned true",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX010"
+    },
+    {
+      "name": "known partitioned false",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX010"
+    },
+    {
+      "name": "conditional index is not proof",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG003"
+    },
+    {
+      "name": "index belongs to qualified table schema",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG003"
+    },
+    {
+      "name": "empty terminators",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "deliberate NOT VALID",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "CAUTION",
+      "decision": "PG001"
+    },
+    {
+      "name": "lock review vs conflict",
+      "mode": "batch",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG012"
+    },
+    {
+      "name": "single nontransactional SET LOCAL",
+      "mode": "batch",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX004"
+    },
+    {
+      "name": "commit in batch",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "actual commit in separate sends",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "CAUTION",
+      "decision": "PG002"
+    },
+    {
+      "name": "multiline concurrent location",
+      "mode": "batch",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "legacy PG",
+      "mode": "statement",
+      "pg": 13,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "refuse ",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": ""
+    },
+    {
+      "name": "refuse /* incomplete",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "refuse CREATE INDEX",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "refuse ALTER SYSTEM SET work_mem=123;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "refuse DROP INDEX CONCURRENTLY i,j;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX005"
+    },
+    {
+      "name": "refuse DROP INDEX CONCURRENTLY i CASCADE;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX005"
+    },
+    {
+      "name": "refuse BEGIN;SET LOCAL lock_timeout='1s';CREATE INDEX idx_u ON users(email);COMMIT;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG003"
+    },
+    {
+      "name": "refuse BEGIN; DROP TABLE t; ROLLBACK;",
+      "mode": "statement",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG015"
+    }
+  ],
+  "cli": [
+    {
+      "mode": null,
+      "engine": "js",
+      "format": "json",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "json",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "transaction",
+      "engine": "js",
+      "format": "sarif",
+      "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": "batch",
+      "engine": "js",
+      "format": "text",
+      "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "json",
+      "rewrite": false,
+      "exit": 0
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "statement",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "statement",
+      "engine": "js",
+      "format": "json",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "json",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "oops",
+      "engine": "js",
+      "format": "json",
+      "rewrite": false,
+      "exit": 2
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "sarif",
+      "rewrite": true,
+      "exit": 2
+    },
+    {
+      "mode": null,
+      "engine": "js",
+      "format": "json",
+      "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": null,
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "transaction",
+      "engine": "wasm-gc",
+      "format": "sarif",
+      "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": "batch",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": false,
+      "exit": 0
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "statement",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "statement",
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "oops",
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": false,
+      "exit": 2
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "sarif",
+      "rewrite": true,
+      "exit": 2
+    },
+    {
+      "mode": null,
+      "engine": "wasm-gc",
+      "format": "json",
+      "rewrite": false,
+      "exit": 1
+    }
+  ]
+}
