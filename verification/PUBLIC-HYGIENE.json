@@ -1,6 +1,11 @@
 {
   "passed": true,
-  "files_checked": 140,
+  "files_checked": 152,
+  "identity_controls_passed": true,
+  "commit_identities": {
+    "status": "unverified",
+    "reason": "separate_range_required"
+  },
   "leak_matches": 0,
   "structural_rules": 3,
   "dynamic_environment_checks": true,

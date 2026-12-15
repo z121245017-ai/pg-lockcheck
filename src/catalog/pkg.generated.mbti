@@ -27,9 +27,11 @@ pub(all) struct Check {
 
 #derive(@debug.Debug)
 pub(all) struct Data {
+  mut partitions : Array[PartitionLink]
   mut tables : Array[Table]
   mut indexes : Array[Index]
   mut checks : Array[Check]
+  mut dropped_checks : Array[(String, String)]
   mut session_lock : Int32?
   mut local_lock : Int32?
   mut session_statement : Int32?
@@ -54,6 +56,13 @@ pub(all) struct Index {
 }
 
 #derive(@debug.Debug)
+pub(all) struct PartitionLink {
+  parent : String
+  child : String
+  is_default : Bool
+}
+
+#derive(@debug.Debug)
 pub(all) struct State {
   mut data : Data
   mut in_tx : Bool
@@ -67,12 +76,15 @@ pub(all) struct State {
 pub fn State::apply(Self, @parser.Statement, Int32) -> Array[String]
 pub fn State::clear_tx(Self) -> Unit
 pub fn State::column_type(Self, @parser.Name, String) -> @parser.ColumnType?
+pub fn State::has_default_partition(Self, @parser.Name) -> Bool
 pub fn State::held_mode(Self) -> Int32
 pub fn State::index_covers(Self, @parser.Name, Array[String]) -> Bool
 pub fn State::is_new(Self, @parser.Name) -> Bool
 pub fn State::json(Self) -> String
 pub fn State::key(Self, @parser.Name) -> String
 pub fn State::lock_timeout(Self) -> Int32?
+pub fn State::partitioned(Self, @parser.Name) -> Bool
+pub fn State::partitioned_index(Self, @parser.Name) -> Bool
 pub fn State::proved_not_null(Self, @parser.Name, String) -> Bool
 pub fn State::same_tx_constraint(Self, @parser.Name, String) -> Bool
 pub fn State::schema(Self) -> String

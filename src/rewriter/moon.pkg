@@ -3,6 +3,7 @@ import {
   "local/pg-lockcheck/src/catalog",
   "local/pg-lockcheck/src/rules",
   "local/pg-lockcheck/src/common",
+  "local/pg-lockcheck/src/lexer",
 }
 
 import {

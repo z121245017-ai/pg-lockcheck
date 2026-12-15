@@ -36,11 +36,24 @@ pub(all) struct Held {
 }
 
 ///|
+/// Evidence established by ATTACH exists only in the corresponding
+/// transaction snapshot. Absence of a link says nothing about a live DB.
+#derive(Debug)
+pub(all) struct PartitionLink {
+  parent : String
+  child : String
+  is_default : Bool
+}
+
+///|
 #derive(Debug)
 pub(all) struct Data {
+  mut partitions : Array[PartitionLink]
   mut tables : Array[Table]
   mut indexes : Array[Index]
   mut checks : Array[Check]
+  // Absence from checks alone means unknown. A DROP is positive evidence.
+  mut dropped_checks : Array[(String, String)]
   mut session_lock : Int32?
   mut local_lock : Int32?
   mut session_statement : Int32?
@@ -52,9 +65,11 @@ pub(all) struct Data {
 ///|
 fn Data::clone(d : Data) -> Data {
   {
+    partitions: d.partitions.copy(),
     tables: d.tables.copy(),
     indexes: d.indexes.copy(),
     checks: d.checks.copy(),
+    dropped_checks: d.dropped_checks.copy(),
     session_lock: d.session_lock,
     local_lock: d.local_lock,
     session_statement: d.session_statement,
@@ -93,9 +108,11 @@ pub(all) struct State {
 pub fn initial() -> State {
   {
     data: {
+      partitions: [],
       tables: [],
       indexes: [],
       checks: [],
+      dropped_checks: [],
       session_lock: None,
       local_lock: None,
       session_statement: None,
@@ -221,6 +238,28 @@ pub fn State::is_new(s : State, n : @parser.Name) -> Bool {
 }
 
 ///|
+fn State::partitioned_key(s : State, key : String) -> Bool {
+  s.data.tables.any(t => t.key == key && t.partitioned)
+}
+
+///|
+pub fn State::partitioned(s : State, n : @parser.Name) -> Bool {
+  s.partitioned_key(s.key(n))
+}
+
+///|
+pub fn State::partitioned_index(s : State, n : @parser.Name) -> Bool {
+  let key = s.key(n)
+  s.data.indexes.any(i => i.key == key && s.partitioned_key(i.table))
+}
+
+///|
+pub fn State::has_default_partition(s : State, n : @parser.Name) -> Bool {
+  let key = s.key(n)
+  s.data.partitions.any(link => link.parent == key && link.is_default)
+}
+
+///|
 pub fn State::table(s : State, n : @parser.Name) -> Table? {
   let k = s.key(n)
   s.data.tables.iter().find_first(t => t.key == k)
@@ -311,6 +350,11 @@ fn State::add_constraint(
   c : @parser.Constraint,
 ) -> Unit {
   let k = s.key(n)
+  if c.name != "" {
+    s.data.dropped_checks = s.data.dropped_checks.filter(item => {
+      item != (k, c.name)
+    })
+  }
   s.data.checks.push({
     table: k,
     name: c.name,
@@ -327,7 +371,17 @@ fn State::add_constraint(
   if c.kind == @parser.Unique || c.kind == @parser.PrimaryKey {
     if c.using_index == None {
       s.data.indexes.push({
-        key: k + "#" + c.name,
+        key: if c.name == "" {
+          k + "#"
+        } else {
+          // A named UNIQUE or PRIMARY KEY creates an index in the table schema.
+          let schema = if n.parts.length() >= 2 {
+            n.parts[n.parts.length() - 2]
+          } else {
+            s.schema()
+          }
+          @parser.Name::{ parts: [c.name], }.key(schema)
+        },
         table: k,
         columns: c.columns,
         usable: true,
@@ -509,15 +563,33 @@ pub fn State::apply(
     @parser.DropTable(ns) =>
       for n in ns {
         let k = s.key(n)
+        s.data.partitions = s.data.partitions.filter(link => {
+          link.parent != k && link.child != k
+        })
         s.data.tables = s.data.tables.filter(t => t.key != k)
         s.data.indexes = s.data.indexes.filter(i => i.table != k)
         s.data.checks = s.data.checks.filter(c => c.table != k)
+        s.data.dropped_checks = s.data.dropped_checks.filter(item => item.0 != k)
         s.created = s.created.filter(x => x != k)
       }
     @parser.AlterTable(n, actions) =>
       for a in actions {
         let k = s.key(n)
         match a.kind {
+          @parser.Partition(op, part) => {
+            // A successful attach or detach identifies the parent, even
+            // after removing its last child. Rollback restores both facts.
+            if s.table(n) is None {
+              s.data.tables.push({ key: k, columns: [], partitioned: true, })
+            }
+            let child = s.key(part)
+            s.data.partitions = s.data.partitions.filter(link => {
+              link.parent != k || link.child != child
+            })
+            if op is @parser.Attach(is_default) {
+              s.data.partitions.push({ parent: k, child, is_default, })
+            }
+          }
           @parser.AddConstraint(c) => s.add_constraint(n, c)
           @parser.ValidateConstraint(name) =>
             s.data.checks = s.data.checks.map(c => {
@@ -528,6 +600,7 @@ pub fn State::apply(
               }
             })
           @parser.DropConstraint(name) => {
+            s.data.dropped_checks.push((k, name))
             s.data.checks = s.data.checks.filter(c => {
               !(c.table == k && c.name == name)
             })
@@ -583,6 +656,26 @@ pub fn State::apply(
             let parts = n.parts.copy()
             parts[parts.length() - 1] = to
             let nk = s.key(@parser.Name::{ parts, })
+            s.data.dropped_checks = s.data.dropped_checks.map(item => {
+              if item.0 == k {
+                (nk, item.1)
+              } else {
+                item
+              }
+            })
+            s.data.partitions = s.data.partitions.map(link => {
+              ..link,
+              parent: if link.parent == k {
+                nk
+              } else {
+                link.parent
+              },
+              child: if link.child == k {
+                nk
+              } else {
+                link.child
+              },
+            })
             s.data.tables = s.data.tables.map(t => {
               if t.key == k {
                 { ..t, key: nk, }

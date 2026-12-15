@@ -11,9 +11,15 @@ test "rewrite ordinary index" {
 test "rewrite drop index" {
   let p = @rewriter.rewrite("DROP INDEX ix;", 17)
   let a = @rules.analyze(p.sql, 17, 15)
-  inspect(a.critical_count, content="0")
+  inspect(a.critical_count > 0, content="true")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.complete, content="false")
+  inspect(p.sql == p.original, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(
+    p.report(17, 15, "statement").contains("\"can_apply\":false"),
+    content="true",
+  )
 }
 
 ///|
@@ -125,9 +131,15 @@ test "rewrite quoted index expression" {
     17,
   )
   let a = @rules.analyze(p.sql, 17, 15)
-  inspect(a.critical_count, content="0")
+  inspect(a.critical_count > 0, content="true")
   inspect(a.complete, content="true")
-  inspect(p.complete, content="true")
+  inspect(p.complete, content="false")
+  inspect(p.sql == p.original, content="true")
+  inspect(p.manual_steps.length() > 0, content="true")
+  inspect(
+    p.report(17, 15, "statement").contains("\"can_apply\":false"),
+    content="true",
+  )
 }
 
 ///|
@@ -295,4 +307,84 @@ test "malformed split-operator SQL is never marked SAFE" {
   inspect(p.complete, content="false")
   inspect(j.contains("\"status\":\"REVIEW REQUIRED\""), content="true")
   inspect(j.contains("\"status\":\"SAFE\""), content="false")
+}
+
+///|
+test "recreated constraints and all explicit checks retain positions and spelling" {
+  let validate = "ALTER TABLE t VALIDATE CONSTRAINT ck;"
+  let sql = "/* audit */\r\nALTER TABLE t ADD CONSTRAINT ck CHECK (a>0) NOT VALID;" +
+    validate +
+    "ALTER TABLE t DROP CONSTRAINT ck;\nALTER TABLE t ADD CONSTRAINT ck CHECK (a>5) NOT VALID;" +
+    validate +
+    validate +
+    "\n-- before index\ncreate /* retained */ index ix on t(a); -- done"
+  let p = @rewriter.propose(sql, 18, "migrate-multi")
+  inspect(p.complete, content="true")
+  inspect(
+    p.sql.has_suffix(
+      sql.replace_all(old="index ix", new="index CONCURRENTLY ix"),
+    ),
+    content="true",
+  )
+  inspect(
+    p.report(18, 15, "migrate-multi").contains("\"can_apply\":true"),
+    content="true",
+  )
+}
+
+///|
+test "postcondition refuses mutations even if the final catalog would match" {
+  let sql = "ALTER TABLE t VALIDATE CONSTRAINT ck; CREATE INDEX ix ON t(a);"
+  let p = @rewriter.rewrite(sql, 18)
+  inspect(
+    p.report(18, 15, "statement").contains("\"can_apply\":true"),
+    content="true",
+  )
+  for
+    bad in [
+      p.sql.replace_all(old="ALTER TABLE t VALIDATE CONSTRAINT ck;", new=""),
+      p.sql.replace_all(old="CONSTRAINT ck", new="CONSTRAINT ck2"),
+      p.sql.replace_all(old="t(a)", new="t(b)"),
+      p.sql.replace_all(old="t(a)", new="t(a) WHERE a>0"),
+      p.sql.replace_all(old="2s", new="9s"),
+      p.sql + " ALTER TABLE t ADD COLUMN b int;",
+    ] {
+    let mutated = { ..p, sql: bad, }
+    inspect(
+      mutated.report(18, 15, "statement").contains("\"can_apply\":false"),
+      content="true",
+    )
+  }
+}
+
+///|
+test "only synthesized validation can be elided in a review preview" {
+  let add = "ALTER TABLE t ADD CONSTRAINT ck CHECK (a>0);"
+  let v = "ALTER TABLE t VALIDATE CONSTRAINT ck;"
+  let sql = add + v + "ALTER TABLE t DROP CONSTRAINT ck;" + add + v + v
+  let p = @rewriter.rewrite(sql, 18)
+  inspect(p.sql.split("VALIDATE CONSTRAINT").count(), content="4")
+  inspect(p.atomicity_changed, content="true")
+  let q = @rewriter.rewrite(add + "ALTER TABLE u VALIDATE CONSTRAINT ck;", 18)
+  inspect(q.sql.split("VALIDATE CONSTRAINT").count(), content="3")
+  let r = @rewriter.rewrite(
+    add + "ALTER TABLE u ADD CONSTRAINT ck CHECK (a>1) NOT VALID;",
+    18,
+  )
+  inspect(r.sql.split("VALIDATE CONSTRAINT").count(), content="2")
+}
+
+///|
+test "direct column builds only, with no speculative changes to index maintenance" {
+  for
+    sql in [
+      "CREATE UNIQUE INDEX i ON t(a);", "CREATE INDEX IF NOT EXISTS i ON t(a);",
+      "CREATE INDEX i ON ONLY t(a);", "CREATE INDEX i ON t(a) INCLUDE(b);", "CREATE INDEX i ON t USING hash(a);",
+      "CREATE INDEX i ON t(a) WHERE a>1;", "DROP INDEX IF EXISTS i CASCADE;", "DROP INDEX i,j;",
+      "REINDEX (CONCURRENTLY FALSE) TABLE t;",
+    ] {
+    let p = @rewriter.rewrite(sql, 18)
+    inspect(p.complete, content="false")
+    inspect(p.sql == sql, content="true")
+  }
 }

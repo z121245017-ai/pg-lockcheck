@@ -48,7 +48,7 @@ pub(all) enum AlterAction {
   DropConstraint(String)
   RenameTable(String)
   RenameColumn(String, String)
-  Partition(String, Name, Bool)
+  Partition(PartitionOp, Name)
   Trigger(String)
   OtherAction(String)
 }
@@ -140,6 +140,14 @@ pub(all) struct ParseDiagnostic {
 pub(all) struct Parsed {
   statements : Array[Statement]
   diagnostics : Array[ParseDiagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PartitionOp {
+  Attach(Bool)
+  Detach
+  DetachConcurrently
+  Finalize
 }
 
 #derive(Eq, @debug.Debug)

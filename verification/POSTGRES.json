@@ -11,8 +11,8 @@
     },
     "candidate": {
       "cli": "99308c63690c930967ff31917e512930ef2556f337d235e2c81d2064f39835a0",
-      "js": "2849660ccfc4c19f7bf76d329a6caff307c0ccb6fe927d089e466085b7cbbfc5",
-      "wasm": "50e24ecbc0257ae5ea691eeeb6af598ac2ebcbf5db1b1b479746ecac5da566ee"
+      "js": "67be76491f869c915f55a36a9794eb07888714d80bb1cfc24ec52162b678f0d5",
+      "wasm": "b322c4a5f5cbbf0c645476a1a144f44164bd7b7303956218a5abced136176e5a"
     }
   },
   "plans": [
@@ -162,7 +162,7 @@
       "source_compatibility": "compatible",
       "preview_compatibility": "compatible",
       "reason": "A regular index build blocks writes. Separate autocommit sends let the concurrent build run alone.",
-      "next": "Reuse one connection and tune timeouts to table size. Check for an invalid index after any failure.",
+      "next": "Rule out a partitioned parent. Set and restore timeouts on one connection. Check for an invalid index after failure.",
       "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE INDEX CONCURRENTLY idx_u ON users(email);",
       "sha256": "d5e2fe35f7b9e0815351c2428edd8b84c9b5385ec47e784085f8092fa1515f4c"
     },
@@ -278,7 +278,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.998708ms)",
+      "output": "1/u probe (1.508709ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -321,7 +321,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.606291ms)",
+      "output": "1/u probe (1.640959ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -364,7 +364,7 @@
       "negative_control": false,
       "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
       "exit": 0,
-      "output": "1/u probe (1.621542ms)",
+      "output": "1/u probe (1.567792ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -400,7 +400,7 @@
       "negative_control": false,
       "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
       "exit": 0,
-      "output": "1/u probe (1.830083ms)",
+      "output": "1/u probe (1.791166ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -436,7 +436,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.664209ms)",
+      "output": "1/u probe (1.773458ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -460,7 +460,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.66175ms)",
+      "output": "1/u probe (1.727459ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -484,7 +484,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.84375ms)",
+      "output": "1/u probe (1.634125ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -508,7 +508,7 @@
       "negative_control": false,
       "sha256": "61ed455abc869044c085a7e2a0eac45897e121ae3587288171b8ad137b38c4d5",
       "exit": 0,
-      "output": "1/u probe (1.694584ms)",
+      "output": "1/u probe (1.885625ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -532,7 +532,7 @@
       "negative_control": false,
       "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
       "exit": 0,
-      "output": "1/u probe (1.625167ms)",
+      "output": "1/u probe (2.294875ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -568,7 +568,7 @@
       "negative_control": false,
       "sha256": "e1b44f3539e321e7244d3f1e65edc0f2c4bd1b58bf837b821ac53cf48decc617",
       "exit": 0,
-      "output": "1/u probe (1.77325ms)",
+      "output": "1/u probe (2.238459ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -585,7 +585,7 @@
       "negative_control": false,
       "sha256": "22d34db3e2367967b6a8476c78ff109d5008d1f6621d0de757a0288e739e5a2b",
       "exit": 0,
-      "output": "1/u probe (2.621625ms)",
+      "output": "1/u probe (2.608375ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -609,7 +609,7 @@
       "negative_control": false,
       "sha256": "cbe1a004b54eea8b274adbff0af5852e12df495431983c313b7b7fa004f94da8",
       "exit": 0,
-      "output": "1/u probe (1.809458ms)",
+      "output": "1/u probe (2.206416ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -652,7 +652,7 @@
       "negative_control": false,
       "sha256": "cbe1a004b54eea8b274adbff0af5852e12df495431983c313b7b7fa004f94da8",
       "exit": 0,
-      "output": "1/u probe (1.726791ms)",
+      "output": "1/u probe (1.989166ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -676,7 +676,7 @@
       "negative_control": false,
       "sha256": "d5e2fe35f7b9e0815351c2428edd8b84c9b5385ec47e784085f8092fa1515f4c",
       "exit": 0,
-      "output": "1/u probe (1.637125ms)",
+      "output": "1/u probe (3.015791ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -738,7 +738,7 @@
       "negative_control": false,
       "sha256": "9f0fbd13783b9b1fa79f4d9ea8cbc79592004ee683b0e41dfb7706fc44cb9b6c",
       "exit": 0,
-      "output": "1/u probe (1.755292ms)",
+      "output": "1/u probe (3.714708ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -762,7 +762,7 @@
       "negative_control": false,
       "sha256": "9f0fbd13783b9b1fa79f4d9ea8cbc79592004ee683b0e41dfb7706fc44cb9b6c",
       "exit": 0,
-      "output": "1/u probe (2.040375ms)",
+      "output": "1/u probe (2.250916ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -786,7 +786,7 @@
       "negative_control": false,
       "sha256": "678757a73a2e3a4b420f523292a51f038266b1f7484bf5b53af6dc6556c7df3a",
       "exit": 0,
-      "output": "1/u probe (1.968917ms)",
+      "output": "1/u probe (2.425208ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -810,7 +810,7 @@
       "negative_control": false,
       "sha256": "678757a73a2e3a4b420f523292a51f038266b1f7484bf5b53af6dc6556c7df3a",
       "exit": 0,
-      "output": "1/u probe (1.859875ms)",
+      "output": "1/u probe (1.818791ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -872,7 +872,7 @@
       "negative_control": false,
       "sha256": "f0697543c70fea3084df76e2b8b4f71b876b18df434ecf469b73782fc6061af2",
       "exit": 0,
-      "output": "1/u probe (1.45775ms)",
+      "output": "1/u probe (4.388292ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -889,7 +889,7 @@
       "negative_control": false,
       "sha256": "d55df2298d4bb411d4d8c6f844eb06d914aa6cd6e876578a950d5786d4a9529e",
       "exit": 0,
-      "output": "1/u probe (2.598167ms)",
+      "output": "1/u probe (3.551083ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -906,7 +906,7 @@
       "negative_control": false,
       "sha256": "f0697543c70fea3084df76e2b8b4f71b876b18df434ecf469b73782fc6061af2",
       "exit": 0,
-      "output": "1/u probe (1.439208ms)",
+      "output": "1/u probe (3.067458ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -923,7 +923,7 @@
       "negative_control": false,
       "sha256": "d55df2298d4bb411d4d8c6f844eb06d914aa6cd6e876578a950d5786d4a9529e",
       "exit": 0,
-      "output": "1/u probe (1.658375ms)",
+      "output": "1/u probe (2.130917ms)",
       "sqlstates": [],
       "version": "1",
       "dirty": false,
@@ -1221,6 +1221,2194 @@
     }
   ],
   "version": "18.7 (Homebrew)",
+  "intent": {
+    "revision": "41cdd1173c249ff57714e6722bc99254480cf7c7",
+    "prior_js": "2849660ccfc4c19f7bf76d329a6caff307c0ccb6fe927d089e466085b7cbbfc5",
+    "candidate_js": "67be76491f869c915f55a36a9794eb07888714d80bb1cfc24ec52162b678f0d5",
+    "fixture": "CREATE TABLE teams(id int PRIMARY KEY);\nINSERT INTO teams VALUES (1);\nCREATE TABLE archived(id int PRIMARY KEY);\nCREATE TABLE users(id int PRIMARY KEY, email text, team_id int);\nINSERT INTO users VALUES(1,'abcd',1);\nCREATE TABLE orders(id int) PARTITION BY RANGE(id);\nCREATE TABLE p PARTITION OF orders FOR VALUES FROM(1) TO(100);\nINSERT INTO orders VALUES(1);\nCREATE TABLE other_orders(id int);",
+    "cases": [
+      {
+        "id": "reuse",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX by_email ON users (email);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT email_check;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" DROP CONSTRAINT email_check;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "candidate": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "58b0387f933b9276bcfb67359173feccac4806f385354f62716ed00fbdfeebec",
+            "exit": 0,
+            "output": "1/u probe (2.811208ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": true,
+                  "definition": "CHECK ((length(email) > 1))"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "cf3910b3e1f031037163a1eecdc5a974b2182e378d8bc2e1e11143e9bc65f17a",
+            "exit": 0,
+            "output": "1/u probe (5.183625ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": false,
+                  "definition": "CHECK ((length(email) > 1)) NOT VALID"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "013e04c191f803fdbf7fdcd03eba8593922b9d6f5c13b1a3a26c993c58ccf66d",
+            "exit": 0,
+            "output": "1/u probe (2.40325ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": true,
+                  "definition": "CHECK ((length(email) > 1))"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "reuse-short",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX by_email ON users (email);",
+        "setup": "UPDATE users SET email='a';",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT email_check;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" DROP CONSTRAINT email_check;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "candidate": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users ADD CONSTRAINT email_check CHECK (length(email) > 1) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "58b0387f933b9276bcfb67359173feccac4806f385354f62716ed00fbdfeebec",
+            "exit": 1,
+            "output": "error: migration failed: check constraint \"email_check\" of relation \"users\" is violated by some row in line 0: \nALTER TABLE users VALIDATE CONSTRAINT email_check; (details: pq: check constraint \"email_check\" of relation \"users\" is violated by some row)",
+            "sqlstates": [
+              "23514"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": false,
+                  "definition": "CHECK ((length(email) > 1)) NOT VALID"
+                }
+              ],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "a",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "cf3910b3e1f031037163a1eecdc5a974b2182e378d8bc2e1e11143e9bc65f17a",
+            "exit": 0,
+            "output": "1/u probe (2.706584ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": false,
+                  "definition": "CHECK ((length(email) > 1)) NOT VALID"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "a",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "013e04c191f803fdbf7fdcd03eba8593922b9d6f5c13b1a3a26c993c58ccf66d",
+            "exit": 1,
+            "output": "error: migration failed: check constraint \"email_check\" of relation \"users\" is violated by some row in line 0: \nALTER TABLE users VALIDATE CONSTRAINT email_check; (details: pq: check constraint \"email_check\" of relation \"users\" is violated by some row)",
+            "sqlstates": [
+              "23514"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "email_check",
+                  "validated": false,
+                  "definition": "CHECK ((length(email) > 1)) NOT VALID"
+                }
+              ],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "a",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "missing-check",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX by_email ON users (email);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT email_check;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" DROP CONSTRAINT email_check;\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX015",
+          "original": "review",
+          "sql": "ALTER TABLE users ADD CONSTRAINT email_check CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nALTER TABLE users DROP CONSTRAINT email_check;\nALTER TABLE users VALIDATE CONSTRAINT email_check;\nCREATE INDEX by_email ON users (email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "9fbf3b8a056770facc051f13475e876d48b5a9765ebdb3659ac3a1a4f085b3a1",
+            "exit": 1,
+            "output": "error: migration failed: constraint \"email_check\" of relation \"users\" does not exist in line 0: \nALTER TABLE users VALIDATE CONSTRAINT email_check; (details: pq: constraint \"email_check\" of relation \"users\" does not exist)",
+            "sqlstates": [
+              "42704"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "3e1f8f14948a04f45b17ebadb131104bd58abab125258872eca4c0fd20520c6e",
+            "exit": 0,
+            "output": "1/u probe (2.3095ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "9fbf3b8a056770facc051f13475e876d48b5a9765ebdb3659ac3a1a4f085b3a1",
+            "exit": 1,
+            "output": "error: migration failed: constraint \"email_check\" of relation \"users\" does not exist in line 0: \nALTER TABLE users VALIDATE CONSTRAINT email_check; (details: pq: constraint \"email_check\" of relation \"users\" does not exist)",
+            "sqlstates": [
+              "42704"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "reuse-fk",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE users ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES teams(id) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT rel;\nALTER TABLE users DROP CONSTRAINT rel;\nALTER TABLE users ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES archived(id) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT rel;\nCREATE INDEX by_email ON users (email);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "CAUTION",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES teams(id) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"users\" VALIDATE CONSTRAINT rel;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" DROP CONSTRAINT rel;\n\n-- Phase 1 (Expand)\nALTER TABLE \"users\" ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES archived(id) NOT VALID;\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "candidate": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "CAUTION",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nALTER TABLE users ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES teams(id) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT rel;\nALTER TABLE users DROP CONSTRAINT rel;\nALTER TABLE users ADD CONSTRAINT rel FOREIGN KEY(team_id) REFERENCES archived(id) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT rel;\nCREATE INDEX CONCURRENTLY by_email ON users (email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "7fefe420eb324327716dd3400906dd23550561067df40a48a1b50cb325aa15a0",
+            "exit": 1,
+            "output": "error: migration failed: insert or update on table \"users\" violates foreign key constraint \"rel\", Key (team_id)=(1) is not present in table \"archived\". in line 0: \nALTER TABLE users VALIDATE CONSTRAINT rel; (details: pq: insert or update on table \"users\" violates foreign key constraint \"rel\")",
+            "sqlstates": [
+              "23503"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "rel",
+                  "validated": false,
+                  "definition": "FOREIGN KEY (team_id) REFERENCES archived(id) NOT VALID"
+                }
+              ],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "d7fb72d283039e827db863afef9c65ddf2da26e799c5f6438f76fde5bf9dd308",
+            "exit": 0,
+            "output": "1/u probe (5.57925ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "rel",
+                  "validated": false,
+                  "definition": "FOREIGN KEY (team_id) REFERENCES archived(id) NOT VALID"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "by_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX by_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "5722c2798a02b6c8d97bcfe938b6c92c4d238935e2c8c9cd8293bd16262b9474",
+            "exit": 1,
+            "output": "error: migration failed: insert or update on table \"users\" violates foreign key constraint \"rel\", Key (team_id)=(1) is not present in table \"archived\". in line 0: \nALTER TABLE users VALIDATE CONSTRAINT rel; (details: pq: insert or update on table \"users\" violates foreign key constraint \"rel\")",
+            "sqlstates": [
+              "23503"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [
+                {
+                  "name": "rel",
+                  "validated": false,
+                  "definition": "FOREIGN KEY (team_id) REFERENCES archived(id) NOT VALID"
+                }
+              ],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "finalize",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE orders DETACH PARTITION p FINALIZE;",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG017",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX011",
+          "original": "review",
+          "sql": "ALTER TABLE orders DETACH PARTITION p FINALIZE;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "83a49b48dcc24c66bd28fb73e3c8410a774b68261bd9748e13cf054eced2fd64",
+            "exit": 1,
+            "output": "error: migration failed: cannot complete detaching partition \"p\", There's no pending concurrent detach. in line 0: ALTER TABLE orders DETACH PARTITION p FINALIZE; (details: pq: cannot complete detaching partition \"p\")",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "74fdff32d271ed9ed2fc0349f778cbaf4eb714e2f20ca548ae12f46457dd3b1e",
+            "exit": 0,
+            "output": "1/u probe (1.729417ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "83a49b48dcc24c66bd28fb73e3c8410a774b68261bd9748e13cf054eced2fd64",
+            "exit": 1,
+            "output": "error: migration failed: cannot complete detaching partition \"p\", There's no pending concurrent detach. in line 0: ALTER TABLE orders DETACH PARTITION p FINALIZE; (details: pq: cannot complete detaching partition \"p\")",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "pending-finalize",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE orders DETACH PARTITION p FINALIZE;",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG017",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX011",
+          "original": "review",
+          "sql": "ALTER TABLE orders DETACH PARTITION p FINALIZE;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "83a49b48dcc24c66bd28fb73e3c8410a774b68261bd9748e13cf054eced2fd64",
+            "exit": 0,
+            "output": "1/u probe (1.297125ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            },
+            "recovery": {
+              "interruption": "ERROR:  57014: canceling statement due to statement timeout\nLOCATION:  ProcessInterrupts, postgres.c:3450",
+              "pending_before": true,
+              "observation": [
+                "BEGIN",
+                "ALTER TABLE orders DETACH PARTITION p FINALIZE;",
+                "SELECT relation::regclass,mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation IN ('orders'::regclass,'p'::regclass) AND granted ORDER BY relation::regclass::text,mode",
+                "ROLLBACK",
+                "SELECT inhdetachpending FROM pg_inherits WHERE inhparent='orders'::regclass AND inhrelid='p'::regclass"
+              ],
+              "observed": [
+                "orders|ShareUpdateExclusiveLock",
+                "p|AccessExclusiveLock",
+                "t"
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "74fdff32d271ed9ed2fc0349f778cbaf4eb714e2f20ca548ae12f46457dd3b1e",
+            "exit": 1,
+            "output": "error: migration failed: partition \"p\" already pending detach in partitioned table \"public.orders\" in line 0: \n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY; (details: pq: partition \"p\" already pending detach in partitioned table \"public.orders\")",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": true,
+              "default_attached": false,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            },
+            "recovery": {
+              "interruption": "ERROR:  57014: canceling statement due to statement timeout\nLOCATION:  ProcessInterrupts, postgres.c:3450",
+              "pending_before": true,
+              "observation": [
+                "BEGIN",
+                "ALTER TABLE orders DETACH PARTITION p FINALIZE;",
+                "SELECT relation::regclass,mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation IN ('orders'::regclass,'p'::regclass) AND granted ORDER BY relation::regclass::text,mode",
+                "ROLLBACK",
+                "SELECT inhdetachpending FROM pg_inherits WHERE inhparent='orders'::regclass AND inhrelid='p'::regclass"
+              ],
+              "observed": [
+                "orders|ShareUpdateExclusiveLock",
+                "p|AccessExclusiveLock",
+                "t"
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "83a49b48dcc24c66bd28fb73e3c8410a774b68261bd9748e13cf054eced2fd64",
+            "exit": 0,
+            "output": "1/u probe (1.309959ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            },
+            "recovery": {
+              "interruption": "ERROR:  57014: canceling statement due to statement timeout\nLOCATION:  ProcessInterrupts, postgres.c:3450",
+              "pending_before": true,
+              "observation": [
+                "BEGIN",
+                "ALTER TABLE orders DETACH PARTITION p FINALIZE;",
+                "SELECT relation::regclass,mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation IN ('orders'::regclass,'p'::regclass) AND granted ORDER BY relation::regclass::text,mode",
+                "ROLLBACK",
+                "SELECT inhdetachpending FROM pg_inherits WHERE inhparent='orders'::regclass AND inhrelid='p'::regclass"
+              ],
+              "observed": [
+                "orders|ShareUpdateExclusiveLock",
+                "p|AccessExclusiveLock",
+                "t"
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "default",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\nALTER TABLE orders DETACH PARTITION p;",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG017",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 1 (Expand)\nALTER TABLE \"orders\" ATTACH PARTITION other_orders DEFAULT;\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX012",
+          "original": "compatible",
+          "sql": "ALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\nALTER TABLE orders DETACH PARTITION p;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "53437f99b30c08e35bc682be6900be7335e57b9a7ddd218c6f75ddd59d2709de",
+            "exit": 0,
+            "output": "1/u probe (2.517875ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "0ebdc8bc3b819b544291fd9223f0580920a66b209f9720d5dc7d8c76f9cabd3a",
+            "exit": 1,
+            "output": "error: migration failed: cannot detach partitions concurrently when a default partition exists in line 0: \n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY; (details: pq: cannot detach partitions concurrently when a default partition exists)",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "53437f99b30c08e35bc682be6900be7335e57b9a7ddd218c6f75ddd59d2709de",
+            "exit": 0,
+            "output": "1/u probe (3.25ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "default-concurrent",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\nALTER TABLE orders DETACH PARTITION p CONCURRENTLY;",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG001",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\nALTER TABLE orders DETACH PARTITION p CONCURRENTLY;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "EX012",
+          "original": "conflict",
+          "sql": "ALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\nALTER TABLE orders DETACH PARTITION p CONCURRENTLY;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "2c4aed0b0043a631818df80bff780ed2fc8eb35f9c6de27c01e75c5b2d0d1bf5",
+            "exit": 1,
+            "output": "error: migration failed: cannot detach partitions concurrently when a default partition exists in line 0: \nALTER TABLE orders DETACH PARTITION p CONCURRENTLY; (details: pq: cannot detach partitions concurrently when a default partition exists)",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "17335f21ff6c7217b92d83d2fbe3cbd0ff5800719f8f1c9b2c24468ae9c7f162",
+            "exit": 1,
+            "output": "error: migration failed: cannot detach partitions concurrently when a default partition exists in line 0: \nALTER TABLE orders DETACH PARTITION p CONCURRENTLY; (details: pq: cannot detach partitions concurrently when a default partition exists)",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "2c4aed0b0043a631818df80bff780ed2fc8eb35f9c6de27c01e75c5b2d0d1bf5",
+            "exit": 1,
+            "output": "error: migration failed: cannot detach partitions concurrently when a default partition exists in line 0: \nALTER TABLE orders DETACH PARTITION p CONCURRENTLY; (details: pq: cannot detach partitions concurrently when a default partition exists)",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": true,
+        "candidate_matches": true
+      },
+      {
+        "id": "existing-default",
+        "runner": "migrate-multi",
+        "source": "ALTER TABLE orders DETACH PARTITION p;",
+        "setup": "ALTER TABLE orders ATTACH PARTITION other_orders DEFAULT;\n",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG017",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX013",
+          "original": "compatible",
+          "sql": "ALTER TABLE orders DETACH PARTITION p;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "3c7ca661e503d54ae9cfd928836a6e229aed4a5caa79004fb26e4880e7a77a3a",
+            "exit": 0,
+            "output": "1/u probe (1.522334ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "74fdff32d271ed9ed2fc0349f778cbaf4eb714e2f20ca548ae12f46457dd3b1e",
+            "exit": 1,
+            "output": "error: migration failed: cannot detach partitions concurrently when a default partition exists in line 0: \n\n-- Phase 2 (Validate / Concurrent Index)\nALTER TABLE \"orders\" DETACH PARTITION \"p\" CONCURRENTLY; (details: pq: cannot detach partitions concurrently when a default partition exists)",
+            "sqlstates": [
+              "55000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "3c7ca661e503d54ae9cfd928836a6e229aed4a5caa79004fb26e4880e7a77a3a",
+            "exit": 0,
+            "output": "1/u probe (1.615958ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": false,
+              "pending": false,
+              "default_attached": true,
+              "parent_rows": 0,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "partitioned-reindex",
+        "runner": "migrate",
+        "source": "CREATE TABLE items(id int) PARTITION BY RANGE(id);\nREINDEX TABLE items;",
+        "prior": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "PG005",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX TABLE CONCURRENTLY items;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "PG005",
+          "original": "conflict",
+          "sql": "CREATE TABLE items(id int) PARTITION BY RANGE(id);\nREINDEX TABLE items;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "1ef699f59659cc26172d370e459a328a7eb1f7c7c3133bde03ee4503bf9e51ad",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX TABLE cannot run inside a transaction block in line 0: CREATE TABLE items(id int) PARTITION BY RANGE(id);\nREINDEX TABLE items; (details: pq: REINDEX TABLE cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "e7f5c00df4c2591960699b55178fbeea99f50f1790843918418196710c0f0fec",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX CONCURRENTLY cannot run inside a transaction block in line 0: -- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX TABLE CONCURRENTLY items; (details: pq: REINDEX CONCURRENTLY cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "1ef699f59659cc26172d370e459a328a7eb1f7c7c3133bde03ee4503bf9e51ad",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX TABLE cannot run inside a transaction block in line 0: CREATE TABLE items(id int) PARTITION BY RANGE(id);\nREINDEX TABLE items; (details: pq: REINDEX TABLE cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": true,
+        "candidate_matches": true
+      },
+      {
+        "id": "partitioned-index",
+        "runner": "migrate",
+        "source": "CREATE TABLE items(id int) PARTITION BY RANGE(id); CREATE INDEX item_ix ON items(id); REINDEX INDEX item_ix;",
+        "prior": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "EX010",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY item_ix ON items(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY item_ix;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "PG005",
+          "original": "conflict",
+          "sql": "CREATE TABLE items(id int) PARTITION BY RANGE(id); CREATE INDEX item_ix ON items(id); REINDEX INDEX item_ix;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "1fecbc8797fa67d54ea9f19a889477878576c145951b68aaa9dbbe3fdd74e334",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX INDEX cannot run inside a transaction block in line 0: CREATE TABLE items(id int) PARTITION BY RANGE(id); CREATE INDEX item_ix ON items(id); REINDEX INDEX item_ix; (details: pq: REINDEX INDEX cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "9a1e316731403559abee53ec40509a551cd219d89eca4e43c4b394ef79d6055b",
+            "exit": 1,
+            "output": "error: migration failed: CREATE INDEX CONCURRENTLY cannot run inside a transaction block in line 0: -- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nCREATE INDEX CONCURRENTLY item_ix ON items(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY item_ix; (details: pq: CREATE INDEX CONCURRENTLY cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "1fecbc8797fa67d54ea9f19a889477878576c145951b68aaa9dbbe3fdd74e334",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX INDEX cannot run inside a transaction block in line 0: CREATE TABLE items(id int) PARTITION BY RANGE(id); CREATE INDEX item_ix ON items(id); REINDEX INDEX item_ix; (details: pq: REINDEX INDEX cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": true,
+        "candidate_matches": true
+      },
+      {
+        "id": "partitioned-pk",
+        "runner": "migrate",
+        "source": "CREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id); REINDEX INDEX pk;",
+        "prior": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "PG005",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY pk;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "EXECUTION CONFLICT",
+          "diagnostic": "PG005",
+          "original": "conflict",
+          "sql": "CREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id); REINDEX INDEX pk;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "9c60baf3855672975714a7a7c0e8e66b0eb453f67e7abbe63f71249ca8506e20",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX INDEX cannot run inside a transaction block in line 0: CREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id); REINDEX INDEX pk; (details: pq: REINDEX INDEX cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "fcd62ece6b37d9bcc66c2f859a1f5a3d925b21bb36fea83a2257c9af62b80330",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX CONCURRENTLY cannot run inside a transaction block in line 0: -- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id);\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY pk; (details: pq: REINDEX CONCURRENTLY cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "9c60baf3855672975714a7a7c0e8e66b0eb453f67e7abbe63f71249ca8506e20",
+            "exit": 1,
+            "output": "error: migration failed: REINDEX INDEX cannot run inside a transaction block in line 0: CREATE TABLE items(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id); REINDEX INDEX pk; (details: pq: REINDEX INDEX cannot run inside a transaction block)",
+            "sqlstates": [
+              "25001"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": true,
+        "candidate_matches": true
+      },
+      {
+        "id": "drop-partitioned",
+        "runner": "migrate-multi",
+        "source": "DROP INDEX orders_i;",
+        "setup": "CREATE INDEX orders_i ON orders(id);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG004",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nDROP INDEX CONCURRENTLY \"orders_i\";"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "PG004",
+          "original": "compatible",
+          "sql": "DROP INDEX orders_i;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "9c02040ac815ceb3ae156d800703bc6ff451a06783786e88b7a4ae3a2a2fd3b6",
+            "exit": 0,
+            "output": "1/u probe (1.784709ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "f402010270052af2cf1cc657f5bcaf47938fef24b829e4e8b2cf10c811e71056",
+            "exit": 1,
+            "output": "error: migration failed: cannot drop partitioned index \"orders_i\" concurrently in line 0: \n\n-- Phase 2 (Validate / Concurrent Index)\nDROP INDEX CONCURRENTLY \"orders_i\"; (details: pq: cannot drop partitioned index \"orders_i\" concurrently)",
+            "sqlstates": [
+              "0A000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "orders_i",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX orders_i ON ONLY public.orders USING btree (id)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "9c02040ac815ceb3ae156d800703bc6ff451a06783786e88b7a4ae3a2a2fd3b6",
+            "exit": 0,
+            "output": "1/u probe (1.396208ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "drop-malformed",
+        "runner": "migrate-multi",
+        "source": "DROP INDEX ix_email trailing;",
+        "setup": "CREATE INDEX ix_email ON users(email);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG004",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nDROP INDEX CONCURRENTLY \"ix_email\";"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "COVERAGE",
+          "original": "review",
+          "sql": "DROP INDEX ix_email trailing;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "7d61cb4a241aaf8a4f848e9d5a13c32edaafb2a18782de5f30d305f850c42b08",
+            "exit": 1,
+            "output": "error: migration failed: syntax error at or near \"trailing\" (column 21) in line 1: DROP INDEX ix_email trailing; (details: pq: syntax error at or near \"trailing\")",
+            "sqlstates": [
+              "42601"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "ix_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX ix_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "c4eca99e614a8b6c9667d0aa80406623932de98a0caa32d8b57aa5253c9174d2",
+            "exit": 0,
+            "output": "1/u probe (1.915292ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "7d61cb4a241aaf8a4f848e9d5a13c32edaafb2a18782de5f30d305f850c42b08",
+            "exit": 1,
+            "output": "error: migration failed: syntax error at or near \"trailing\" (column 21) in line 1: DROP INDEX ix_email trailing; (details: pq: syntax error at or near \"trailing\")",
+            "sqlstates": [
+              "42601"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "ix_email",
+                  "valid": true,
+                  "ready": true,
+                  "definition": "CREATE INDEX ix_email ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "exclusion-index",
+        "runner": "migrate-multi",
+        "source": "REINDEX INDEX overlap;",
+        "setup": "CREATE TABLE rooms(slot int4range); ALTER TABLE rooms ADD CONSTRAINT overlap EXCLUDE USING gist (slot WITH &&);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG018",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY overlap;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "PG018",
+          "original": "compatible",
+          "sql": "REINDEX INDEX overlap;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "3918e63f5336fade84560356bcbe9945333226f4534465c782e4f080e95a21da",
+            "exit": 0,
+            "output": "1/u probe (1.559916ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": true
+            }
+          },
+          "prior": {
+            "sha256": "2c14d1beb237b75fbe5485536926acdaa4ac00115c9bd981b17430c7dd5873cc",
+            "exit": 1,
+            "output": "error: migration failed: concurrent index creation for exclusion constraints is not supported in line 0: \n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX INDEX CONCURRENTLY overlap; (details: pq: concurrent index creation for exclusion constraints is not supported)",
+            "sqlstates": [
+              "0A000"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": false
+            }
+          },
+          "candidate": {
+            "sha256": "3918e63f5336fade84560356bcbe9945333226f4534465c782e4f080e95a21da",
+            "exit": 0,
+            "output": "1/u probe (1.447125ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": true
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "exclusion-table",
+        "runner": "migrate-multi",
+        "source": "REINDEX TABLE rooms;",
+        "setup": "CREATE TABLE rooms(slot int4range); ALTER TABLE rooms ADD CONSTRAINT overlap EXCLUDE USING gist (slot WITH &&);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG018",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\n\n-- Phase 2 (Validate / Concurrent Index)\nREINDEX TABLE CONCURRENTLY rooms;"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "PG018",
+          "original": "compatible",
+          "sql": "REINDEX TABLE rooms;"
+        },
+        "runs": {
+          "source": {
+            "sha256": "7288e7c153d9a9dcc3df4e96e117203a6e071a3702a6b1f13dfc81ee73ee1382",
+            "exit": 0,
+            "output": "1/u probe (1.573541ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": true
+            }
+          },
+          "prior": {
+            "sha256": "e19876c290872b8198297ff5311052981d1f90f384bd3a825507d7e5efc47362",
+            "exit": 0,
+            "output": "1/u probe (1.790208ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": false
+            }
+          },
+          "candidate": {
+            "sha256": "7288e7c153d9a9dcc3df4e96e117203a6e071a3702a6b1f13dfc81ee73ee1382",
+            "exit": 0,
+            "output": "1/u probe (1.876084ms)",
+            "sqlstates": [],
+            "version": "1",
+            "dirty": false,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ],
+              "exclusion_rebuilt": true
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "duplicate-key",
+        "runner": "migrate-multi",
+        "source": "CREATE UNIQUE INDEX uq ON users(email);",
+        "setup": "INSERT INTO users VALUES(2,'abcd',1);",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE UNIQUE INDEX CONCURRENTLY uq ON users(email);"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "CREATE UNIQUE INDEX uq ON users(email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "23f22558cc88ee8897d528bea6173856a5de690d6a363d3e442c111ce5039584",
+            "exit": 1,
+            "output": "error: migration failed: could not create unique index \"uq\", Key (email)=(abcd) is duplicated. in line 0: CREATE UNIQUE INDEX uq ON users(email); (details: pq: could not create unique index \"uq\")",
+            "sqlstates": [
+              "23505"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                },
+                {
+                  "id": 2,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "cf25766abdcab7f6735aa0559a43f96d241c9f7179ae11f7b1c7aea0f8ccc3f9",
+            "exit": 1,
+            "output": "error: migration failed: could not create unique index \"uq\", Key (email)=(abcd) is duplicated. in line 0: \nCREATE UNIQUE INDEX CONCURRENTLY uq ON users(email); (details: pq: could not create unique index \"uq\")",
+            "sqlstates": [
+              "23505"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "uq",
+                  "valid": false,
+                  "ready": false,
+                  "definition": "CREATE UNIQUE INDEX uq ON public.users USING btree (email)"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                },
+                {
+                  "id": 2,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "23f22558cc88ee8897d528bea6173856a5de690d6a363d3e442c111ce5039584",
+            "exit": 1,
+            "output": "error: migration failed: could not create unique index \"uq\", Key (email)=(abcd) is duplicated. in line 0: CREATE UNIQUE INDEX uq ON users(email); (details: pq: could not create unique index \"uq\")",
+            "sqlstates": [
+              "23505"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                },
+                {
+                  "id": 2,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "expression-error",
+        "runner": "migrate-multi",
+        "source": "CREATE INDEX bad_cast ON users ((email::int));",
+        "prior": {
+          "cli_exit": 0,
+          "can_apply": true,
+          "status": "SAFE",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "-- Use one connection.\n-- Stop on the first error.\nSET lock_timeout = '2s';\nSET statement_timeout = '30s';\nCREATE INDEX CONCURRENTLY bad_cast ON users ((email::int));"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "PG003",
+          "original": "compatible",
+          "sql": "CREATE INDEX bad_cast ON users ((email::int));"
+        },
+        "runs": {
+          "source": {
+            "sha256": "d4830b0a547fd0218b4e9cf63e8ab68d2e859d4f269d2a6f7e132034d14266a0",
+            "exit": 1,
+            "output": "error: migration failed: invalid input syntax for type integer: \"abcd\" in line 0: CREATE INDEX bad_cast ON users ((email::int)); (details: pq: invalid input syntax for type integer: \"abcd\")",
+            "sqlstates": [
+              "22P02"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "375f30d9698ab5d27625caee0ac86c4bf6080585079cd1b111ca06cfddbd96fa",
+            "exit": 1,
+            "output": "error: migration failed: invalid input syntax for type integer: \"abcd\" in line 0: \nCREATE INDEX CONCURRENTLY bad_cast ON users ((email::int)); (details: pq: invalid input syntax for type integer: \"abcd\")",
+            "sqlstates": [
+              "22P02"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [
+                {
+                  "name": "bad_cast",
+                  "valid": false,
+                  "ready": false,
+                  "definition": "CREATE INDEX bad_cast ON public.users USING btree (((email)::integer))"
+                }
+              ],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "d4830b0a547fd0218b4e9cf63e8ab68d2e859d4f269d2a6f7e132034d14266a0",
+            "exit": 1,
+            "output": "error: migration failed: invalid input syntax for type integer: \"abcd\" in line 0: CREATE INDEX bad_cast ON users ((email::int)); (details: pq: invalid input syntax for type integer: \"abcd\")",
+            "sqlstates": [
+              "22P02"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": false,
+        "candidate_matches": true
+      },
+      {
+        "id": "quoted",
+        "runner": "migrate-multi",
+        "source": "CREATE INDEX \"idx;u\" ON users(email);",
+        "prior": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX007",
+          "original": "review",
+          "sql": "CREATE INDEX \"idx;u\" ON users(email);"
+        },
+        "candidate": {
+          "cli_exit": 1,
+          "can_apply": false,
+          "status": "REVIEW REQUIRED",
+          "diagnostic": "EX007",
+          "original": "review",
+          "sql": "CREATE INDEX \"idx;u\" ON users(email);"
+        },
+        "runs": {
+          "source": {
+            "sha256": "77d2f066386eb2738aa38adf969eab20bd30d870b3940b68ee7074705713f3b4",
+            "exit": 1,
+            "output": "error: migration failed: unterminated quoted identifier at or near \"\"idx;\" (column 14) in line 1: CREATE INDEX \"idx; (details: pq: unterminated quoted identifier at or near \"\"idx;\")",
+            "sqlstates": [
+              "42601"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "prior": {
+            "sha256": "77d2f066386eb2738aa38adf969eab20bd30d870b3940b68ee7074705713f3b4",
+            "exit": 1,
+            "output": "error: migration failed: unterminated quoted identifier at or near \"\"idx;\" (column 14) in line 1: CREATE INDEX \"idx; (details: pq: unterminated quoted identifier at or near \"\"idx;\")",
+            "sqlstates": [
+              "42601"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "sha256": "77d2f066386eb2738aa38adf969eab20bd30d870b3940b68ee7074705713f3b4",
+            "exit": 1,
+            "output": "error: migration failed: unterminated quoted identifier at or near \"\"idx;\" (column 14) in line 1: CREATE INDEX \"idx; (details: pq: unterminated quoted identifier at or near \"\"idx;\")",
+            "sqlstates": [
+              "42601"
+            ],
+            "version": "1",
+            "dirty": true,
+            "catalog": {
+              "constraints": [],
+              "indexes": [],
+              "items_exists": false,
+              "p_attached": true,
+              "pending": false,
+              "default_attached": false,
+              "parent_rows": 1,
+              "child_rows": 1,
+              "users": [
+                {
+                  "id": 1,
+                  "email": "abcd",
+                  "team_id": 1
+                }
+              ]
+            }
+          }
+        },
+        "prior_matches": true,
+        "candidate_matches": true
+      }
+    ],
+    "migrations": 57
+  },
   "stopped": true,
   "cleaned": true,
   "passed": true

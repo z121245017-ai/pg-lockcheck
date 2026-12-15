@@ -10,9 +10,9 @@ pg-lockcheck v0.2 在本地比较原句与改写，标明每次发送的边界�
 
 ## 立即体验
 
-直接双击 [`dist/pg-lockcheck-workbench-offline.html`](dist/pg-lockcheck-workbench-offline.html)。无需安装、登录、数据库、CDN 或网络；JS、Wasm、样式、预设、许可证与实测数据均内嵌。也可把 `web/dist/` 作为静态站点目录部署；本项目没有执行发布。
+直接双击 [`dist/pg-lockcheck-workbench-offline.html`](dist/pg-lockcheck-workbench-offline.html)。无需安装、登录、数据库、CDN 或网络；JS、Wasm、样式、预设、许可证与实测数据均内嵌。`web/dist/` 包含相同的静态页面。请用 [SHA-256 清单](dist/SHA256SUMS) 区分同版本的不同构建。
 
-打开“用户邮箱索引”，先看默认整批模式下为什么第 5 行失败，再点“对比逐句发送”。切换到“单条并发索引”可看到为什么保留原句更合适。选择本地文件后需确认实际执行方式。应用改写只更新编辑器，可以撤销。锁队列、结构诊断、虚拟 Catalog 和后端对照仍可从右侧标签进入。
+打开“用户邮箱索引”，先看默认整批模式下为什么第 5 行失败，再点“对比按分号切分”。这两项对应同一驱动的两种配置。引号中的分号也会被切开，SQL 感知的逐句发送需另行选择。切换到“单条并发索引”可看到为什么保留原句更合适。选择本地文件后需确认实际执行方式。应用改写只更新编辑器，可以撤销。锁队列、结构诊断、虚拟 Catalog 和后端对照仍可从右侧标签进入。
 
 [运行器选择、案例与实库复验](docs/EXECUTION.md) · [桌面逐句](verification/screenshots/1440-statement.png) · [手机整批](verification/screenshots/390-batch.png) · [双配置迁移实测](verification/POSTGRES.json)
 
@@ -61,6 +61,12 @@ flowchart LR
 
 新增 `execution_check_json(sql, pg, seconds, runner)`、`analyze_runner_json(sql, pg, seconds, runner)`、`queue_runner_json(sql, pg, seconds, override_ms, runner)`。保留 `analyze_migration_json(sql, pg_version, long_query_sec)`、`rewrite_migration_json(sql, pg_version)`、`lock_matrix_json()`。额外 `queue_projection_json(sql, pg, seconds, override_ms)` 为工作台的超时模拟提供同源计算。导出 JSON 不包含时钟、随机值或宿主路径；输出键序由 MoonBit 显式构造。
 
+## 如何判断能否采纳改写
+
+自动替换只允许补充超时前缀，以及在符合条件的普通列索引中插入 `CONCURRENTLY`。去掉这两类新增内容必须能还原完整输入。脚本中每次显式校验都会保留，哪怕同名约束刚被删除并重建。静态检查通过后，数据不符合约束仍应按原意失败。建议用真实结构和具有代表性的数据复验。
+
+分区分离、普通索引删除和重建、唯一或表达式索引等情况保留原文供复核。分步约束改造只提供待审预览。参见[改写边界](docs/EXECUTION.md#采纳改写之前)与[真实失败对照](verification/REPORT.md#操作意图和失败条件)。
+
 ## 规则概览
 
 | ID | 发现的风险 | 关键边界 |
@@ -108,6 +114,21 @@ npm run verify
 抓虫证据包括：PG18 原生非空语法、带引号的未知函数、NULL 强转、数组拓宽误判、同命令删除 CHECK 证明、非强制 CHECK、索引依赖失效、内联约束吞词、非法分隔符与 DROP INDEX 改写语义。最终对抗审查先留下 13 项真实失败，再修复并复跑；没有把未发现问题的随机 Fuzzer 宣称为抓到 1,000 个 Bug。
 
 隐私检查使用通用用户目录/私钥头规则及运行时路径校验。可选设置 `PG_LOCKCHECK_EXTRA_DENYLIST_FILE` 指向仓库外 UTF-8 词表（每行一项，支持 `#` 注释）；词表不会写入报告或构建产物。
+
+## 公开前核对
+
+`npm run test:public` 检查当前工作区的文件并运行合成身份回归。文件检查通过时，拟公开的提交身份仍标为 **未核**。可用 `node --test harness/public-commits.test.mjs` 单独重放虚构身份的正反例。
+
+发布者应在真正拟公开的仓库中，对每个目标分支分别固定两个完整提交 ID。BASE 是该分支已公开的基线，TIP 是本次候选。使用同一个可信检查脚本，当前目录决定被检查的仓库。若候选没有脚本，例如静态页面分支，可用脚本的绝对路径。
+
+```sh
+PG_LOCKCHECK_PUBLIC_IDENTITIES_FILE="$POLICY" node harness/public-commits.mjs --range "$BASE..$TIP"
+```
+
+- POLICY 是仓库外的 UTF-8 JSON 文件，只列经确认可公开的姓名和邮箱组合。格式示例为 `[{"name":"Example Maintainer","email":"demo@example.invalid"}]`。已有外部禁用词表同时生效。本机 .local 邮箱会被拦截。
+- 只读遍历从 TIP 可达、从 BASE 不可达的全部提交，包含合并引入的提交。逐笔核对原始 Author 和 Committer，忽略显示映射和本地替换对象。仅在确实首次公开该段完整历史时使用 `--initial "$TIP"`，它会检查 TIP 的全部祖先。不要拿本地开发分支或最后一笔提交代替实际范围。
+- 退出 0 表示指定范围通过。退出 1 表示身份不匹配，报告只列提交 ID 和问题字段。退出 2 表示未核，涵盖范围不明、空范围、非祖先基线、缺失对象、浅克隆、策略缺失或读取失败。两种非零状态都不能作为放行凭据。脚本不会抓取缺失对象、改写历史或保存身份信息。
+- 该检查只覆盖两种 Git 身份。仍需核对实际交付文件、历史差异、提交说明及签名等其他公开内容。每次更换候选或基线都要重查。在含完整构建的候选目录用 `shasum -a 256 -c dist/SHA256SUMS` 校验产物，静态页面单独比对 index.html 的哈希。
 
 ## CI 接入
 

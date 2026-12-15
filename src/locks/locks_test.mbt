@@ -102,3 +102,12 @@ test "matrix symmetry" {
     }
   }
 }
+
+///|
+test "PG18 pending detach finalization takes different parent and child locks" {
+  let st = @parser.parse("ALTER TABLE orders DETACH PARTITION p FINALIZE;").statements[0]
+  let locks = @locks.requests(st, 18)
+  inspect(locks.length(), content="2")
+  inspect(locks[0].1, content="3")
+  inspect(locks[1].1, content="7")
+}

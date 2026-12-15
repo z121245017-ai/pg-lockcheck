@@ -1498,6 +1498,29 @@ summary::-webkit-details-marker {
   color: var(--subtle);
   font-weight: 600;
 }
+/* Keep both validations and the actions in view on longer migrations. */
+@media (min-width: 901px) {
+  #source-sheet:has(#mirror .row:nth-child(6)),
+  #preview-sheet:has(.row:nth-child(10)) {
+    --lh: clamp(25px, 3.3vh, 34px);
+    --top: 10px;
+  }
+  #view-execution:has(.groups .send:nth-child(6)) {
+    --space: 15px;
+    padding-top: 18px;
+    font-size: 15px;
+  }
+  #view-execution:has(.groups .send:nth-child(6)) #verdict {
+    padding-top: 16px;
+  }
+  #view-execution:has(.groups .send:nth-child(6)) .send button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  #boundaries:has(.groups .send:nth-child(6)) .compare {
+    margin-top: 6px;
+  }
+}
 @media (min-width: 901px) and (max-height: 820px) {
   #view-execution {
     --space: 19px;

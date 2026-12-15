@@ -1,6 +1,6 @@
 {
-  "cases": 109,
-  "passed": 109,
+  "cases": 128,
+  "passed": 128,
   "rows": [
     {
       "name": "already concurrent",
@@ -657,7 +657,7 @@
       "mode": "statement",
       "pg": 18,
       "original": "conflict",
-      "preview": "compatible",
+      "preview": "conflict",
       "can_apply": false,
       "status": "EXECUTION CONFLICT",
       "decision": "PG005"
@@ -697,7 +697,7 @@
       "mode": "statement",
       "pg": 18,
       "original": "conflict",
-      "preview": "compatible",
+      "preview": "conflict",
       "can_apply": false,
       "status": "EXECUTION CONFLICT",
       "decision": "PG005"
@@ -818,8 +818,8 @@
       "pg": 18,
       "original": "compatible",
       "preview": "compatible",
-      "can_apply": true,
-      "status": "SAFE",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
       "decision": "PG018"
     },
     {
@@ -888,8 +888,8 @@
       "pg": 18,
       "original": "compatible",
       "preview": "compatible",
-      "can_apply": true,
-      "status": "SAFE",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
       "decision": "PG003"
     },
     {
@@ -1010,7 +1010,7 @@
       "preview": "review",
       "can_apply": false,
       "status": "REVIEW REQUIRED",
-      "decision": "COVERAGE"
+      "decision": "EX013"
     },
     {
       "name": "refuse ",
@@ -1091,6 +1091,196 @@
       "can_apply": false,
       "status": "REVIEW REQUIRED",
       "decision": "PG015"
+    },
+    {
+      "name": "intent reuse",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "intent reuse-short",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "SAFE",
+      "decision": "PG003"
+    },
+    {
+      "name": "intent missing-check",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX015"
+    },
+    {
+      "name": "intent reuse-fk",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": true,
+      "status": "CAUTION",
+      "decision": "PG003"
+    },
+    {
+      "name": "intent finalize",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX011"
+    },
+    {
+      "name": "intent pending-finalize",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX011"
+    },
+    {
+      "name": "intent default",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX012"
+    },
+    {
+      "name": "intent default-concurrent",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "EX012"
+    },
+    {
+      "name": "intent existing-default",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX013"
+    },
+    {
+      "name": "intent partitioned-reindex",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "intent partitioned-index",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "intent partitioned-pk",
+      "mode": "migrate",
+      "pg": 18,
+      "original": "conflict",
+      "preview": "conflict",
+      "can_apply": false,
+      "status": "EXECUTION CONFLICT",
+      "decision": "PG005"
+    },
+    {
+      "name": "intent drop-partitioned",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG004"
+    },
+    {
+      "name": "intent drop-malformed",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "COVERAGE"
+    },
+    {
+      "name": "intent exclusion-index",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG018"
+    },
+    {
+      "name": "intent exclusion-table",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG018"
+    },
+    {
+      "name": "intent duplicate-key",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG003"
+    },
+    {
+      "name": "intent expression-error",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "compatible",
+      "preview": "compatible",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "PG003"
+    },
+    {
+      "name": "intent quoted",
+      "mode": "migrate-multi",
+      "pg": 18,
+      "original": "review",
+      "preview": "review",
+      "can_apply": false,
+      "status": "REVIEW REQUIRED",
+      "decision": "EX007"
     }
   ],
   "cli": [
@@ -1179,6 +1369,125 @@
       "exit": 1
     },
     {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "js",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
       "mode": null,
       "engine": "wasm-gc",
       "format": "json",
@@ -1260,6 +1569,125 @@
       "engine": "wasm-gc",
       "format": "json",
       "rewrite": false,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 0
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
+      "exit": 1
+    },
+    {
+      "mode": "migrate-multi",
+      "engine": "wasm-gc",
+      "format": "text",
+      "rewrite": true,
       "exit": 1
     }
   ]

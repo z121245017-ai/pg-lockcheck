@@ -110,3 +110,139 @@ test "IF NOT EXISTS is not evidence that an FK has a supporting index" {
   inspect(guarded.diagnostics.any(d => d.rule_id == "PG013"), content="true")
   inspect(plain.diagnostics.any(d => d.rule_id == "PG013"), content="false")
 }
+
+///|
+test "default evidence is per parent and honors rollback, rename and removal" {
+  let attach = "ALTER TABLE public.o ATTACH PARTITION d DEFAULT;"
+  let detach = "ALTER TABLE o DETACH PARTITION p CONCURRENTLY;"
+  for
+    (sql, known) in [
+      (attach + detach, true),
+      (
+        "BEGIN; SAVEPOINT s;" + attach + "ROLLBACK TO s; COMMIT;" + detach,
+        false,
+      ),
+      (
+        attach +
+        "ALTER TABLE o RENAME TO fresh; ALTER TABLE fresh DETACH PARTITION p CONCURRENTLY;",
+        true,
+      ),
+      (attach + "ALTER TABLE o DETACH PARTITION d;" + detach, false),
+      (attach + "ALTER TABLE o RENAME TO new_o;" + detach, false),
+      (attach + "DROP TABLE d;" + detach, false),
+      (attach + "ALTER TABLE other.o DETACH PARTITION p CONCURRENTLY;", false),
+    ] {
+    let a = @rules.analyze_in(sql, 18, 15, "statement")
+    inspect(
+      a.execution.issues.any(i => i.code == "EX012" && i.kind == "conflict") ==
+      known,
+      content="true",
+    )
+    inspect(
+      a.execution.issues.any(i => i.code == "EX013") == !known,
+      content="true",
+    )
+    inspect((a.execution.compatibility == "conflict") == known, content="true")
+  }
+}
+
+///|
+test "finalize cannot become a new detach or a standalone-only command" {
+  let sql = "BEGIN; ALTER TABLE o DETACH PARTITION p FINALIZE; COMMIT;"
+  let a = @rules.analyze_in(sql, 18, 15, "migrate")
+  inspect(a.execution.issues.any(i => i.code == "EX011"), content="true")
+  inspect(
+    a.diagnostics.any(d => d.rule_id == "PG017" || d.rule_id == "PG005"),
+    content="false",
+  )
+  for
+    bad in [
+      "ALTER TABLE o DETACH PARTITION p FINALIZE CONCURRENTLY;", "ALTER TABLE o DETACH PARTITION p unexpected;",
+      "DROP INDEX i trailing;", "ALTER TABLE o VALIDATE CONSTRAINT ck trailing;",
+    ] {
+    inspect(
+      @rules.analyze_in(bad, 18, 15, "statement").complete,
+      content="false",
+    )
+  }
+}
+
+///|
+test "partitioned REINDEX follows the target including named constraint indexes" {
+  let inferred = "ALTER TABLE t ATTACH PARTITION d DEFAULT; ALTER TABLE t DETACH PARTITION d; REINDEX TABLE t;"
+  inspect(
+    @rules.analyze_in(inferred, 18, 15, "batch").execution.issues.any(i => {
+      i.code == "PG005"
+    }),
+    content="true",
+  )
+  let table = "CREATE TABLE s.t(id int, CONSTRAINT pk PRIMARY KEY(id)) PARTITION BY RANGE(id);"
+  for
+    end in [
+      "REINDEX TABLE s.t;", "REINDEX INDEX s.pk;", "CREATE INDEX ix ON s.t(id); REINDEX INDEX s.ix;",
+    ] {
+    for runner in ["migrate", "transaction"] {
+      let a = @rules.analyze_in(table + end, 18, 15, runner)
+      inspect(a.execution.issues.any(i => i.code == "PG005"), content="true")
+    }
+    inspect(
+      @rules.analyze_in(table + end, 18, 15, "statement").execution.compatibility,
+      content="compatible",
+    )
+  }
+  for
+    other in [
+      "REINDEX INDEX public.pk;", "REINDEX TABLE public.t;", "ALTER TABLE s.t DROP CONSTRAINT pk; REINDEX INDEX s.pk;",
+    ] {
+    inspect(
+      @rules.analyze_in(table + other, 18, 15, "migrate").execution.issues.any(i => {
+        i.code == "PG005"
+      }),
+      content="false",
+    )
+  }
+}
+
+///|
+test "a dropped constraint is distinct from unknown catalog state" {
+  let drop = "ALTER TABLE public.t DROP CONSTRAINT c;"
+  let validate = "ALTER TABLE t VALIDATE CONSTRAINT c;"
+  for
+    (sql, missing) in [
+      (validate, false),
+      (drop + validate, true),
+      (
+        drop +
+        "ALTER TABLE t ADD CONSTRAINT c CHECK (a>1) NOT VALID;" +
+        validate,
+        false,
+      ),
+      (
+        drop +
+        "ALTER TABLE s.t ADD CONSTRAINT c CHECK (a>1) NOT VALID;" +
+        validate,
+        true,
+      ),
+      (
+        drop + "ALTER TABLE t RENAME TO u; ALTER TABLE u VALIDATE CONSTRAINT c;",
+        true,
+      ),
+      (drop + "DROP TABLE t;" + validate, false),
+      (
+        "BEGIN; SAVEPOINT s;" + drop + "ROLLBACK TO s; COMMIT;" + validate,
+        false,
+      ),
+      (
+        drop +
+        "BEGIN; ALTER TABLE t ADD CONSTRAINT c CHECK(a>0); ROLLBACK;" +
+        validate,
+        true,
+      ),
+    ] {
+    let before = @rules.analyze_in(sql, 18, 15, "statement")
+    inspect(
+      before.execution.issues.any(i => i.code == "EX015") == missing,
+      content="true",
+    )
+  }
+}

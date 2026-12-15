@@ -130,7 +130,19 @@ pub fn unsafe_delimiter(sql : String) -> @lexer.Span? {
 }
 
 ///|
-fn standalone(st : @parser.Statement) -> Bool {
+fn partitioned_reindex(st : @parser.Statement, state : @catalog.State) -> Bool {
+  guard st.kind is @parser.Maintenance("reindex", [target], _, _) else {
+    return false
+  }
+  match @parser.reindex_scope(st.raw) {
+    "table" => state.partitioned(target)
+    "index" => state.partitioned_index(target)
+    _ => false
+  }
+}
+
+///|
+fn standalone(st : @parser.Statement, state : @catalog.State) -> Bool {
   match st.kind {
     @parser.CreateIndex(i) => i.concurrent
     @parser.DropIndex(_, cc) => cc
@@ -141,25 +153,38 @@ fn standalone(st : @parser.Statement) -> Bool {
         k == "reindex" &&
         (
           cc ||
+          partitioned_reindex(st, state) ||
           ["schema", "system", "database"].contains(
             @parser.reindex_scope(st.raw),
           )
         )
       )
     @parser.AlterTable(_, actions) =>
-      actions.any(a => a.kind is @parser.Partition("detach", _, true))
+      actions.any(a => {
+        a.kind is @parser.Partition(@parser.DetachConcurrently, _)
+      })
     _ => false
   }
 }
 
 ///|
-fn command(st : @parser.Statement) -> String {
-  if standalone(st) {
+fn command(st : @parser.Statement, state : @catalog.State) -> String {
+  if st.kind is @parser.AlterTable(_, [{ kind: @parser.Partition(op, _), .. }]) {
+    return match op {
+      @parser.DetachConcurrently => "DETACH PARTITION CONCURRENTLY"
+      @parser.Detach => "DETACH PARTITION"
+      @parser.Finalize => "DETACH PARTITION FINALIZE"
+      @parser.Attach(true) => "ATTACH PARTITION DEFAULT"
+      @parser.Attach(false) => "ATTACH PARTITION"
+    }
+  }
+  if standalone(st, state) {
     match st.kind {
-      @parser.AlterTable(_, _) => "DETACH PARTITION CONCURRENTLY"
       @parser.CreateIndex(_)
       | @parser.DropIndex(_, _)
       | @parser.Maintenance("reindex", _, true, _) => st.tag() + " CONCURRENTLY"
+      @parser.Maintenance("reindex", _, false, _) =>
+        "REINDEX " + @parser.reindex_scope(st.raw).to_upper()
       _ => st.tag()
     }
   } else if st.kind is @parser.Setting(_, _, true, _) {
@@ -173,9 +198,17 @@ fn command(st : @parser.Statement) -> String {
 /// Pin the diagnostic to the command keyword, even in multiline statements.
 fn pinpoint(st : @parser.Statement) -> @lexer.Span {
   let tokens = @lexer.lex(st.raw).tokens
-  let t = tokens
+  let t = if st.kind
+    is @parser.AlterTable(
+      _,
+      [{ kind: @parser.Partition(@parser.Finalize, _), .. }],
+    ) {
+    tokens.last()
+  } else {
+    tokens
     .iter()
     .find_first(t => t.kind == @lexer.Word && t.norm == "concurrently")
+  }
   guard t is Some(tok) else { return st.span }
   let s = tok.span
   let offset = st.span.start_offset
@@ -224,7 +257,7 @@ fn assess_statement(
         next_en: "Review blocking and the database scope. Schedule plain REINDEX SYSTEM alone outside a transaction.",
       })
     @parser.CreateIndex(i) if (i.concurrent || !state.is_new(i.table)) &&
-      state.table(i.table).map(t => t.partitioned).unwrap_or(false) =>
+      state.partitioned(i.table) =>
       issues.push({
         code: "EX010",
         kind: if i.concurrent {
@@ -242,10 +275,90 @@ fn assess_statement(
         next_zh: "核对所有分区及索引定义。分别并发创建子索引，再规划父索引与挂接步骤，或为普通索引安排维护窗口。",
         next_en: "Check each partition and index definition. Plan concurrent child builds and attachment to the parent, or schedule a regular build.",
       })
+    @parser.AlterTable(parent, actions) =>
+      for a in actions {
+        if a.kind is @parser.ValidateConstraint(name) &&
+          state.data.dropped_checks.contains((state.key(parent), name)) {
+          issues.push({
+            code: "EX015",
+            kind: "review",
+            span: a.span,
+            zh: "脚本已删除这个约束，后续没有看到同名约束的重建。继续校验可能报错，跳过校验又会掩盖失败。",
+            en: "The script dropped this constraint without a known replacement. Validation may fail. Omitting it would hide the failure.",
+            next_zh: "保留校验。确认目标表、约束定义和重建顺序，再执行后续语句。",
+            next_en: "Keep the validation. Verify the table, definition and recreation order before continuing.",
+          })
+        }
+        if a.kind is @parser.Partition(op, _) {
+          let known_default = state.has_default_partition(parent)
+          match op {
+            @parser.Finalize =>
+              issues.push({
+                code: "EX011",
+                kind: "review",
+                span: pinpoint(st),
+                zh: "FINALIZE 只完成已经中断的分离。改成 CONCURRENTLY 会发起新的分离，改变父表能查询到的数据。",
+                en: "FINALIZE finishes an interrupted detach. CONCURRENTLY starts a new one and can change the rows visible through the parent.",
+                next_zh: "保留原句。核对该父表与子分区在 pg_inherits 中的 inhdetachpending，确认确有待完成的分离。",
+                next_en: "Keep FINALIZE. Check pg_inherits.inhdetachpending for this parent and child before finishing the detach.",
+              })
+            @parser.Detach | @parser.DetachConcurrently => {
+              let cc = op == @parser.DetachConcurrently
+              issues.push({
+                code: if known_default {
+                  "EX012"
+                } else {
+                  "EX013"
+                },
+                kind: if cc && known_default {
+                  "conflict"
+                } else if cc {
+                  "review"
+                } else {
+                  "lock"
+                },
+                span: a.span,
+                zh: if known_default && !cc {
+                  "普通分离会在父表持有重锁。脚本已挂载 DEFAULT 分区，改成并发分离会失败，之前的挂载可能已经提交。"
+                } else if known_default {
+                  "脚本已为该父表挂载 DEFAULT 分区，不能并发分离。若分步执行，前面的挂载可能已经提交。"
+                } else {
+                  "普通分离会持有重锁。并发分离需要两个事务，且父表不能有 DEFAULT 分区。离线分析无法确认现有分区状态。"
+                },
+                en: if known_default && !cc {
+                  "Regular detach locks the parent. The DEFAULT partition prevents a concurrent detach, and its attachment may already have committed."
+                } else if known_default {
+                  "This script attaches a DEFAULT partition to the same parent. Concurrent detach is forbidden. Earlier sends may already have committed."
+                } else {
+                  "Regular detach takes a heavy lock. Concurrent detach uses two transactions and requires a parent without a DEFAULT partition. Verify existing partitions."
+                },
+                next_zh: "保留原文，核对分区归属、默认分区及待完成状态。普通分离请安排锁等待和回滚窗口。",
+                next_en: "Preserve the input. Check partition membership, defaults and pending detaches. Plan lock time and recovery for a regular detach.",
+              })
+            }
+            @parser.Attach(_) => ()
+          }
+        }
+      }
+    @parser.DropIndex(names, cc) if names.any(n => state.partitioned_index(n)) =>
+      issues.push({
+        code: "EX014",
+        kind: if cc {
+          "conflict"
+        } else {
+          "lock"
+        },
+        span,
+        zh: "脚本中的目标是分区索引。PostgreSQL 不支持并发删除这种索引。",
+        en: "This script identifies a partitioned index. PostgreSQL cannot drop it concurrently.",
+        next_zh: "核对父索引和子索引的依赖，安排普通删除的锁等待窗口。",
+        next_en: "Check dependencies on parent and child indexes and schedule a regular drop.",
+      })
     _ => ()
   }
-  if standalone(st) {
-    let name = command(st)
+  if standalone(st, state) {
+    let name = command(st, state)
+    let partitioned = partitioned_reindex(st, state)
     if tx != "autocommit" {
       let reason = match tx {
         "outer" =>
@@ -265,8 +378,14 @@ fn assess_statement(
         code: "PG005",
         kind: "conflict",
         span: pinpoint(st),
-        zh: reason.0 + name + " 不能在事务块内执行。",
-        en: reason.1 + name + " cannot run in a transaction block.",
+        zh: reason.0 +
+        (if partitioned { "脚本中的目标是分区对象。" } else { "" }) +
+        name +
+        " 不能在事务块内执行。",
+        en: reason.1 +
+        (if partitioned { "The target is partitioned. " } else { "" }) +
+        name +
+        " cannot run in a transaction block.",
         next_zh: "先确认允许分步提交。使用同一连接设置超时，在事务外单独发送该命令，完成后恢复设置。",
         next_en: "Send this command alone with autocommit and no wrapper. Confirm partial commits are acceptable and set timeouts on the same connection.",
       })

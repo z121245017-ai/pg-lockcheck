@@ -3,6 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { intentCases } from "./intent-cases.mjs";
 import { js, wasm } from "./runtime.mjs";
 
 const rows = [],
@@ -236,7 +237,10 @@ for (const [sql, compatibility] of [
 }
 check("scope vs target name", "REINDEX TABLE system;", "statement", (p) => {
   assert(!issue(p.original, "EX009"));
-  assert(p.can_apply && p.sql.includes("REINDEX TABLE CONCURRENTLY system"));
+  assert.equal(p.original.execution.compatibility, "compatible");
+  assert.equal(p.sql, "REINDEX TABLE system;");
+  assert(!p.can_apply && !p.complete && !p.changed);
+  assert.match(p.manual_steps.join(" "), /exclusion/);
 });
 check(
   "database optional target",
@@ -368,6 +372,34 @@ assert.equal(
   JSON.parse(js.analyze_migration_json(timed, 18, 15)).execution.compatibility,
   "conditional",
 );
+for (const sc of intentCases) {
+  check("intent " + sc.id, sc.sql, sc.runner ?? "migrate-multi", (p) => {
+    assert.equal(p.can_apply, !!sc.apply, sc.id);
+    assert.equal(p.decision.code, sc.lead, sc.id);
+    assert.equal(
+      p.original.execution.compatibility === "conflict",
+      !!sc.conflict,
+      sc.id,
+    );
+    assert.deepEqual(
+      p.analysis.final_catalog.unvalidated_constraints,
+      p.original.final_catalog.unvalidated_constraints,
+    );
+    if (sc.apply) {
+      const changed = sc.sql.replace(
+        "CREATE INDEX by_email",
+        "CREATE INDEX CONCURRENTLY by_email",
+      );
+      assert(p.sql.endsWith(changed));
+      assert.equal(p.sql.match(/VALIDATE CONSTRAINT/g)?.length, 2);
+      assert.match(p.decision.en, /explicit validation/);
+    } else {
+      assert.equal(p.sql, sc.sql);
+      assert(!p.changed && !p.complete);
+      assert.notEqual(p.status, "SAFE");
+    }
+  });
+}
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "pgcheck-"));
 try {
   const file = path.join(root, "input.sql");
@@ -385,6 +417,15 @@ try {
       [cc, "oops", false, "json", 2],
       [cc, "migrate", true, "sarif", 2],
       [timed, null, false, "json", 1],
+      ...intentCases
+        .filter((sc) => sc.id !== "pending-finalize" && sc.id !== "reuse-short")
+        .map((sc) => [
+          sc.sql,
+          sc.runner ?? "migrate-multi",
+          true,
+          "text",
+          sc.apply ? 0 : 1,
+        ]),
     ]) {
       fs.writeFileSync(file, sql);
       const r = spawnSync(

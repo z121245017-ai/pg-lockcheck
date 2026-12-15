@@ -86,6 +86,15 @@ pub(all) struct Column {
 
 ///|
 #derive(Debug, Eq)
+pub(all) enum PartitionOp {
+  Attach(Bool) // DEFAULT
+  Detach
+  DetachConcurrently
+  Finalize
+}
+
+///|
+#derive(Debug, Eq)
 pub(all) enum AlterAction {
   AddColumn(Column)
   DropColumn(String)
@@ -98,7 +107,7 @@ pub(all) enum AlterAction {
   DropConstraint(String)
   RenameTable(String)
   RenameColumn(String, String)
-  Partition(String, Name, Bool)
+  Partition(PartitionOp, Name)
   Trigger(String)
   OtherAction(String)
 }

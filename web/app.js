@@ -201,7 +201,9 @@ const labels = {
     "golang-migrate · split at semicolons",
   ],
   switchBatch: ["对比整批发送", "Compare batch"],
-  switchSingle: ["对比逐句发送", "Compare separate sends"],
+  switchSingle: ["对比 SQL 感知逐句发送", "Compare SQL-aware sends"],
+  switchMulti: ["对比按分号切分", "Compare semicolon splitting"],
+  switchDefault: ["对比默认整批发送", "Compare default batch"],
   pick: ["选择执行方式", "Choose a runner"],
   sample: ["示例", "Example"],
   custom: ["自定义 SQL", "Custom SQL"],
@@ -440,7 +442,7 @@ function renderAnalysis() {
 // Syntax paint only. Semantic ranges, diagnostics and send units come from MoonBit.
 function paint(text, span, offset) {
   const re =
-    /--[^\n]*|\/\*.*?\*\/|"(?:[^"]|"")*"|'(?:[^']|'')*'|\b(?:CREATE|ADD|COLUMN|INDEX|ON|CONCURRENTLY|SET|LOCAL|UNIQUE|TABLE|ALTER|BEGIN|COMMIT|NOT|VALID|VALIDATE|CONSTRAINT|DEFAULT|DROP|CHECK|FOREIGN|KEY|REFERENCES|UPDATE|WHERE|USING|AS|IN|FROM|NULL|AND|OR|IS|IF|EXISTS|TYPE|SELECT|ROLLBACK|TO|WITH)\b/gi;
+    /--[^\n]*|\/\*.*?\*\/|"(?:[^"]|"")*"|'(?:[^']|'')*'|\b(?:CREATE|ADD|COLUMN|INDEX|ON|CONCURRENTLY|DETACH|ATTACH|PARTITION|FINALIZE|REINDEX|SET|LOCAL|UNIQUE|TABLE|ALTER|BEGIN|COMMIT|NOT|VALID|VALIDATE|CONSTRAINT|DEFAULT|DROP|CHECK|FOREIGN|KEY|REFERENCES|UPDATE|WHERE|USING|AS|IN|FROM|NULL|AND|OR|IS|IF|EXISTS|TYPE|SELECT|ROLLBACK|TO|WITH)\b/gi;
   let last = 0,
     html = "";
   for (const m of text.matchAll(re)) {
@@ -694,14 +696,17 @@ function renderExecution() {
         : d[ui.lang],
     ) +
     "</p>";
-  const alt = ["statement", "migrate-multi"].includes(ui.runner)
-    ? "batch"
-    : "statement";
+  // Keep the same driver. Its delimiter is not a SQL-aware parser.
+  const [alt, switchLabel] = {
+    migrate: ["migrate-multi", "switchMulti"],
+    "migrate-multi": ["migrate", "switchDefault"],
+    statement: ["batch", "switchBatch"],
+  }[ui.runner] ?? ["statement", "switchSingle"];
   const compare =
     '<button class="compare" data-compare="' +
     alt +
     '">' +
-    t(alt === "batch" ? "switchBatch" : "switchSingle") +
+    t(switchLabel) +
     " <span>→</span></button>";
   $("boundaries").innerHTML = empty
     ? ""
@@ -722,12 +727,15 @@ function renderExecution() {
   $("apply-rewrite").disabled = !p.can_apply;
   $("apply-rewrite").className = p.can_apply ? "primary-action" : "";
   $("copy-source").className = p.can_apply ? "" : "primary-action";
+  const manual = (ui.lang === "zh" ? p.manual_steps_zh : p.manual_steps).filter(
+    (step) => step !== d[ui.lang] && step !== d["next_" + ui.lang],
+  );
   $("manual-steps").innerHTML =
-    (!empty && p.manual_steps.length
+    (!empty && manual.length
       ? "<h3>" +
         t("manual") +
         "</h3>" +
-        (ui.lang === "zh" ? p.manual_steps_zh : p.manual_steps)
+        manual
           .map((s) => '<div class="manual-note">' + esc(s) + "</div>")
           .join("")
       : "") +
@@ -1067,6 +1075,7 @@ $("file").onchange = async () => {
   }
 };
 $("undo").onclick = () => {
+  if (!ui.undo) return;
   const { sql, preset, file, runner } = ui.undo;
   ui.runner = runner;
   setupRunner();
@@ -1075,6 +1084,9 @@ $("undo").onclick = () => {
   $("undo").hidden = true;
 };
 $("sql").oninput = () => {
+  // Editing starts a new draft. Do not restore a stale replacement over it.
+  ui.undo = null;
+  $("undo").hidden = true;
   ui.preset = null;
   ui.file = ui.verbatim = ui.normalized = null;
   renderPresets();

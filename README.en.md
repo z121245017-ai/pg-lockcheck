@@ -8,9 +8,9 @@
 
 ## Run without installing anything
 
-Open `dist/pg-lockcheck-workbench-offline.html`. Both compiled runtimes, all UI assets, examples, measured benchmark receipts and licenses are embedded. No server, database, CDN or sign-in is needed. `web/dist/` contains the static-site artifact; no deployment has been performed.
+Open `dist/pg-lockcheck-workbench-offline.html`. Both compiled runtimes, all UI assets, examples, measured benchmark receipts and licenses are embedded. No server, database, CDN or sign-in is needed. `web/dist/` contains the static-site artifact; use the [SHA-256 manifest](dist/SHA256SUMS) to identify the build.
 
-Start with the user email index. Compare a single batch with per-statement autocommit. Click a finding to jump to its exact location. Applying a rewrite only edits and rechecks the local SQL. The standalone concurrent index example shows why the original can be preferable. See [execution profiles and reproduction](docs/EXECUTION.md) and [the measured matrix](verification/REPORT.md).
+Start with the user email index. Compare golang-migrate's default batch with its literal semicolon splitter. Select SQL-aware sends separately. Click a finding to jump to its exact location. Applying a rewrite only edits and rechecks the local SQL. The standalone concurrent index example shows why the original can be preferable. See [execution profiles and reproduction](docs/EXECUTION.md) and [the measured matrix](verification/REPORT.md).
 
 ```sh
 node bin/pg-lockcheck.mjs check migration.sql --pg 17 --format text
@@ -20,6 +20,8 @@ node bin/pg-lockcheck.mjs check migration.sql --runner migrate --rewrite --forma
 ```
 
 Choose `--runner statement` (same connection, autocommit), `batch` (one simple query), `transaction` (an outer transaction), `migrate` (golang-migrate v4.19.0 defaults) or `migrate-multi` (literal semicolon splitting). Without a runner the default is `unknown`. Exit 0 allows warnings, 1 covers conflicts, conditional outcomes and review gates, and 2 covers usage and IO errors. Warnings alone do not fail CI. The CLI never executes SQL.
+
+Before replacing the input, check `can_apply`. Automatic edits are limited to a timeout prefix and inserting `CONCURRENTLY` into eligible plain column index builds. Removing those additions must recover the full input, including every explicit validation. Incorrect data can still fail validation. Review partition detach, index drops and rebuilds, unique or expression indexes, and staged constraint changes manually. See the [paired success and failure cases](verification/REPORT.md#操作意图和失败条件).
 
 ## Architecture and language choices
 
@@ -90,10 +92,20 @@ This is a runnable candidate, not a complete PostgreSQL grammar or a database ex
 
 The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Plans that split a transaction or turn one constraint into multiple steps require explicit review. An already suitable concurrent command can be retained verbatim.
 
-The integration suite used a private PG 18.7 cluster and both postgres driver profiles of golang-migrate v4.19.0. To rerun, set `MIGRATE` to the executable, put PG 18 pg_config on PATH, retain the baseline Git object 813660ab, and run `PG_LOCKCHECK_POSTGRES=1 npm run verify`. Set `PG_LOCKCHECK_CHROMIUM` to a local Chrome executable to use it in place of Playwright’s bundled Chromium. See [the database receipt](verification/POSTGRES.json). Other server versions, live workloads, Safari, Firefox and real mobile hardware remain unverified.
+The integration suite used a private PG 18.7 cluster and both postgres driver profiles of golang-migrate v4.19.0. To rerun, set `MIGRATE` to the executable, put PG 18 pg_config on PATH, retain both Git revisions 813660ab and 41cdd1173c, and run `PG_LOCKCHECK_POSTGRES=1 npm run verify`. Set `PG_LOCKCHECK_CHROMIUM` to a local Chrome executable to use it in place of Playwright’s bundled Chromium. See [the database receipt](verification/POSTGRES.json). Other server versions, live workloads, Safari, Firefox and real mobile hardware remain unverified.
 
 Codex assisted code authoring, testing, official-source checks and screenshot inspection. Automated results and AI visual inspection do not replace independent human review. Review migration plans against the actual schema, data constraints and application rollout before execution.
 
 Verification logs replace repository/home paths with `<repo>` / `~`. Public-file checks use generic user-directory/private-key patterns and dynamic environment paths. Optionally set `PG_LOCKCHECK_EXTRA_DENYLIST_FILE` to an external UTF-8 file (one term per line, `#` comments); its contents are never copied into reports or artifacts.
 
 Apache-2.0; upstream notices are in `THIRD_PARTY_NOTICES.md` and inside the offline artifact.
+
+### Before sharing Git history
+
+The working-tree file check includes synthetic regression controls. Actual commit identities remain unverified until checked separately. Run the following read-only command from the actual candidate repository for **each** target branch. Use the full published base and candidate commit IDs. Use an absolute script path when checking a separate static-site repository.
+
+```sh
+PG_LOCKCHECK_PUBLIC_IDENTITIES_FILE="$POLICY" node harness/public-commits.mjs --range "$BASE..$TIP"
+```
+
+Use an external UTF-8 JSON list of approved pairs such as `[{"name":"Example Maintainer","email":"demo@example.invalid"}]`. The checker reads both raw identities on every introduced commit, including merged history. It applies the external denylist and rejects local machine mail. Exit 0 means passed, 1 means blocked and 2 means unverified. Missing policies, shallow or ambiguous history and empty ranges cannot pass. Use `--initial "$TIP"` only if sharing all history reachable from that tip for the first time. Review file history, messages and signatures separately. Run `node --test harness/public-commits.test.mjs` to reproduce the synthetic controls.

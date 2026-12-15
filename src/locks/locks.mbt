@@ -34,8 +34,9 @@ pub fn action_lock(a : @parser.AlterAction, pg : Int32) -> Int32 {
   match a {
     @parser.ValidateConstraint(_) => 3
     @parser.AddConstraint(c) if c.kind == @parser.ForeignKey => 5
-    @parser.Partition("detach", _, true) if pg >= 14 => 3
-    @parser.Partition("attach", _, _) if pg >= 12 => 3
+    @parser.Partition(DetachConcurrently, _) | @parser.Partition(Finalize, _) if pg >=
+      14 => 3
+    @parser.Partition(Attach(_), _) if pg >= 12 => 3
     @parser.Trigger(_) => 5
     _ => 7
   }
@@ -59,7 +60,7 @@ pub fn requests(
                 out.push((p, 5))
               }
             }
-          @parser.Partition(_, p, _) => out.push((p, 7))
+          @parser.Partition(_, p) => out.push((p, 7))
           _ => ()
         }
       }

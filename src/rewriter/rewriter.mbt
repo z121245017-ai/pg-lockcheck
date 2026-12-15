@@ -102,31 +102,23 @@ pub fn check_json(
 ///|
 fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
   let parsed = @parser.parse(sql)
+  generate(sql, pg, analysis, parsed).certify(parsed)
+}
+
+///|
+fn generate(
+  sql : String,
+  pg : Int32,
+  analysis : @rules.Analysis,
+  parsed : @parser.Parsed,
+) -> Plan {
   let manual : Array[String] = []
   let manual_zh : Array[String] = []
   let deferred : Array[String] = []
-  let has_session = fn(name) {
-    parsed.statements.any(st => {
-      match st.kind {
-        @parser.Setting(n, _, false, _) => n == name
-        _ => false
-      }
-    })
-  }
-  let out : Array[String] = []
-  if !has_session("lock_timeout") {
-    out.push("SET lock_timeout = '2s';")
-  }
-  if !has_session("statement_timeout") {
-    out.push("SET statement_timeout = '30s';")
-  }
+  let out = guard_lines(parsed)
   let adds_timeouts = !out.is_empty()
-  if adds_timeouts {
-    out.insert(0, "-- Use one connection.\n-- Stop on the first error.")
-  }
   let state = @catalog.initial()
   let mut split_transactions = false
-  let emitted_validations : Array[String] = []
   // Rollback/savepoint scripts are not flattened: changing their control flow loses intent.
   let control = parsed.statements.any(s => {
     match s.kind {
@@ -139,36 +131,23 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
   })
   if analysis.execution.issues
     .iter()
-    .find_first(i => i.code == "EX009" || i.code == "EX010")
+    .find_first(i => {
+      ["EX009", "EX010", "EX011", "EX012", "EX013", "EX014", "EX015"].contains(
+        i.code,
+      )
+    })
     is Some(issue) {
-    return {
-      original: sql,
-      sql,
-      manual_steps_zh: [issue.next_zh],
-      manual_steps: [issue.next_en],
-      deferred_sql: [],
-      atomicity_changed: false,
-      complete: false,
-    }
+    return hold(sql, issue.next_zh, issue.next_en)
   }
   if !analysis.complete ||
     control ||
     analysis.execution.issues.any(i => {
       i.code == "EX007" || i.code == "EX003" || i.code == "EX005"
     }) {
-    return {
-      original: sql,
-      sql,
-      manual_steps_zh: [
-        "保留原文。请先确认语法、分句和事务边界，再决定是否改写。",
-      ],
-      manual_steps: [
-        "Original SQL retained: resolve parse/coverage/transaction uncertainties before rewriting.",
-      ],
-      deferred_sql: [],
-      atomicity_changed: false,
-      complete: false,
-    }
+    return hold(
+      sql, "请先确认语法、分句和事务边界，再决定是否改写。",
+      "Resolve parse, coverage and transaction uncertainties before rewriting.",
+    )
   }
   // Preserve input byte for byte if the only effect would be adding a
   // wrapper to an already suitable standalone command, or masking an error.
@@ -199,11 +178,42 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
       complete: true,
     }
   }
-  // For index-only edits splice the keyword into the source. Preserve
-  // delimiters, directives, expression operators and leading/trailing comments.
-  if parsed.statements.all(st => {
+  // Preserve failure behaviour when changing the algorithm would depend on
+  // live data, object ownership or an index type we cannot establish offline.
+  for st in parsed.statements {
+    match st.kind {
+      @parser.CreateIndex(i) if !i.concurrent && !ordinary_index(st) =>
+        return hold(
+          sql, "并发创建失败可能留下无效索引。先核对唯一性、表达式、索引选项和同名对象，再决定如何创建及重试。",
+          "A failed concurrent build can leave an invalid index. Verify uniqueness, expressions, options and existing names before planning a retry.",
+        )
+      @parser.Maintenance("reindex", _, false, _) =>
+        return hold(
+          sql, "并发重建可能跳过排斥约束索引，或在指定该索引时失败。先核对重建范围与索引类型，保留原有并发选项。",
+          "Concurrent REINDEX may skip exclusion indexes or fail on a named one. Check the scope and index types. Keep the original concurrency options.",
+        )
+      @parser.DropIndex(_, false) =>
+        return hold(
+          sql, "并发删除受分区类型、约束依赖和 CASCADE 限制。核对实际索引及依赖，保留原删除条件。",
+          "Concurrent drops have partition, dependency and CASCADE restrictions. Check the index and preserve the original drop conditions.",
+        )
+      _ => ()
+    }
+  }
+  // A migration can contain validation, deletion and re-creation of the
+  // same named object. Edit the index in place and leave every other byte
+  // (including explicit checks and delimiters) at its original position.
+  if !explicit &&
+    analysis.diagnostics.all(d => {
+      d.severity != @rules.Critical ||
+      ["PG001", "PG003", "PG005", "PG012"].contains(d.rule_id)
+    }) &&
+    parsed.statements.all(st => {
       match st.kind {
-        @parser.CreateIndex(_) | @parser.Setting(_, _, false, _) => true
+        @parser.CreateIndex(_)
+        | @parser.Setting(_, _, false, _)
+        | @parser.AlterTable(_, _)
+        | @parser.CreateTable(_, _, _, _, _) => true
         _ => false
       }
     }) &&
@@ -264,33 +274,7 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
           }
         }
       }
-      @parser.DropIndex(ns, _) =>
-        if @parser.has_keyword(st.raw, "cascade") {
-          manual_zh.push(
-            "并发删除索引不能保留 CASCADE。先核对依赖关系。",
-          )
-          manual.push(
-            "DROP INDEX CONCURRENTLY cannot preserve CASCADE; inspect dependencies before choosing contract.",
-          )
-          deferred.push(st.raw + ";")
-        } else {
-          if ns.length() > 1 {
-            split_statement = true
-          }
-          for n in ns {
-            phase(
-              out,
-              "Phase 2 (Validate / Concurrent Index)",
-              "DROP INDEX CONCURRENTLY " +
-              (if @parser.has_keyword(st.raw, "if") {
-                "IF EXISTS "
-              } else {
-                ""
-              }) +
-              n.sql(),
-            )
-          }
-        }
+      @parser.DropIndex(_, _) => out.push(st.raw + ";")
       @parser.AlterTable(n, actions) => {
         if actions.length() > 1 {
           split_statement = true
@@ -362,24 +346,36 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
                 raw +
                 (if c.not_valid { "" } else { " NOT VALID" }),
               )
-              phase(
-                out,
-                "Phase 2 (Validate / Concurrent Index)",
-                table + " VALIDATE CONSTRAINT " + ident(cname),
-              )
-              emitted_validations.push(state.key(n) + "\u0000" + cname)
-            }
-            @parser.ValidateConstraint(vname) => {
-              let vkey = state.key(n) + "\u0000" + vname
-              if !emitted_validations.contains(vkey) {
+              // Never deduplicate an explicit VALIDATE. Omit only our own
+              // generated one when the immediately following statement
+              // already performs it on the same named object.
+              let adjacent = match parsed.statements.get(idx + 1) {
+                Some(
+                  {
+                    kind: @parser.AlterTable(
+                      t,
+                      [{ kind: @parser.ValidateConstraint(v), .. }],
+                    ),
+                    ..
+                  },
+                ) =>
+                  actions.length() == 1 && c.name != "" && t == n && v == cname
+                _ => false
+              }
+              if !adjacent {
                 phase(
                   out,
                   "Phase 2 (Validate / Concurrent Index)",
-                  table + " " + a.raw,
+                  table + " VALIDATE CONSTRAINT " + ident(cname),
                 )
-                emitted_validations.push(vkey)
               }
             }
+            @parser.ValidateConstraint(_) =>
+              phase(
+                out,
+                "Phase 2 (Validate / Concurrent Index)",
+                table + " " + a.raw,
+              )
             @parser.AddConstraint(c) if (
                 c.kind == @parser.Unique || c.kind == @parser.PrimaryKey
               ) &&
@@ -520,12 +516,6 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
               )
               deferred.push(table + " " + a.raw + ";")
             }
-            @parser.Partition("detach", part, _) if pg >= 14 =>
-              phase(
-                out,
-                "Phase 2 (Validate / Concurrent Index)",
-                table + " DETACH PARTITION " + part.sql() + " CONCURRENTLY",
-              )
             _ => phase(out, "Phase 1 (Expand)", table + " " + a.raw)
           }
         }
@@ -548,24 +538,7 @@ fn build_plan(sql : String, pg : Int32, analysis : @rules.Analysis) -> Plan {
         )
         deferred.push(st.raw + ";")
       }
-      @parser.Maintenance("reindex", _, false, _) if @parser.has_keyword(
-          st.raw,
-          "concurrently",
-        ) => {
-        manual_zh.push(
-          "已明确关闭并发重建，请安排维护窗口或先确认变更执行方式。",
-        )
-        manual.push(
-          "An explicit non-concurrent REINDEX option needs a maintenance window or a reviewed change of mode.",
-        )
-        deferred.push(st.raw + ";")
-      }
-      @parser.Maintenance("reindex", _, _, _) if pg >= 12 =>
-        phase(
-          out,
-          "Phase 2 (Validate / Concurrent Index)",
-          @parser.concurrent_reindex(st.raw),
-        )
+      @parser.Maintenance("reindex", _, true, _) => out.push(st.raw + ";")
       @parser.Maintenance(_, _, _, _) => {
         manual_zh.push("请单独安排重型维护操作。")
         manual.push(
@@ -620,7 +593,9 @@ pub fn Plan::report(
   seconds : Int32,
   mode : String,
 ) -> String {
-  p.report_with(
+  p
+  .certify(@parser.parse(p.original))
+  .report_with(
     pg,
     seconds,
     mode,

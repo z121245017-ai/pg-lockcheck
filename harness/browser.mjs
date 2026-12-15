@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
+import { intentCases } from "./intent-cases.mjs";
 import { redactPaths } from "../scripts/public-output.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -305,7 +306,19 @@ async function executionFlow(width) {
     await page.locator("#preview-sheet .back").click();
     assert(await runner.evaluate((el) => el.getBoundingClientRect().top >= 0));
   }
-  await page.locator(".compare").click();
+  const compare = page.locator(".compare");
+  assert.match(await compare.innerText(), /分号/);
+  await compare.click();
+  assert.equal(await runner.inputValue(), "migrate-multi");
+  assert.equal(await count(), 3);
+  assert(await apply.isEnabled());
+  assert.equal(await text.inputValue(), sql);
+  assert.match(await compare.innerText(), /整批/);
+  await compare.click();
+  assert.equal(await runner.inputValue(), "migrate");
+  assert.equal(await count(), 1);
+  assert(await apply.isDisabled());
+  await runner.selectOption("statement");
   assert.equal(await runner.inputValue(), "statement");
   assert.equal(await count(), 3);
   assert.equal(await page.locator(".break-line,.active-line").count(), 0);
@@ -409,6 +422,91 @@ async function executionFlow(width) {
     "EX007",
   );
   assert(await apply.isDisabled());
+  for (const id of [
+    "reuse",
+    "finalize",
+    "default",
+    "partitioned-reindex",
+    "missing-check",
+    "quoted",
+  ]) {
+    const sc = intentCases.find((c) => c.id === id);
+    await text.fill(sc.sql);
+    await runner.selectOption(
+      id === "quoted" ? "migrate" : (sc.runner ?? "migrate-multi"),
+    );
+    if (id === "quoted") {
+      assert(await apply.isDisabled());
+      await compare.click();
+      assert.equal(await runner.inputValue(), "migrate-multi");
+    }
+    assert.equal(await text.inputValue(), sc.sql);
+    assert.equal(
+      await page.locator("#lead-location code").textContent(),
+      sc.lead,
+    );
+    assert.equal(await apply.isEnabled(), !!sc.apply);
+    const plan = await page.evaluate(() => window.pgLockcheck.ui.plan);
+    assert.equal(
+      plan.original.execution.compatibility === "conflict",
+      !!sc.conflict,
+    );
+    await page.evaluate(() => scrollTo(0, 0));
+    await noOverflow();
+    assert(await page.locator("#undo").isHidden());
+    if (id === "finalize" || id === "partitioned-reindex") {
+      assert.equal(
+        await page.locator("#mirror .mark").textContent(),
+        id === "finalize" ? "FINALIZE" : "REINDEX",
+      );
+      await page.locator("#lead-location").click();
+      assert.equal(
+        await text.evaluate((el) =>
+          el.value.slice(el.selectionStart, el.selectionEnd),
+        ),
+        id === "finalize" ? "FINALIZE" : "REINDEX TABLE items",
+      );
+      if (width < 901) await page.locator("#source-sheet .back").click();
+      await runner.selectOption(sc.runner ?? "migrate-multi");
+      await page.evaluate(() => scrollTo(0, 0));
+    }
+    if (
+      (width === 1440 && id !== "missing-check") ||
+      ["reuse", "finalize", "quoted"].includes(id)
+    )
+      await screenshot(width + "-" + id);
+    if (sc.apply) {
+      assert.match(await page.locator("#verdict").textContent(), /仍会失败/);
+      assert(
+        await apply.evaluate(
+          (el) => el.getBoundingClientRect().bottom <= innerHeight,
+        ),
+      );
+      if (width === 1440)
+        assert(
+          await text.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+        );
+      await apply.click();
+      assert.equal(await text.inputValue(), plan.sql);
+      assert.equal(plan.sql.match(/VALIDATE CONSTRAINT/g).length, 2);
+      await page.locator("#undo").click();
+      assert.equal(await runner.inputValue(), "migrate-multi");
+    } else {
+      assert.equal(plan.sql, sc.sql);
+      await apply.evaluate((el) => el.click());
+    }
+    assert.equal(await text.inputValue(), sc.sql);
+    if (id === "quoted") {
+      await compare.click();
+      assert.equal(await runner.inputValue(), "migrate");
+      assert(await apply.isDisabled());
+    }
+  }
+  checks.push(
+    width +
+      " intent: exact validation + undo, absent constraint, FINALIZE, DEFAULT, partitioned REINDEX, quoted delimiter in both driver configurations",
+  );
+  await runner.selectOption("migrate-multi");
   await example("foreign");
   assert(await apply.isDisabled());
   assert(await page.locator(".manual-note").count());

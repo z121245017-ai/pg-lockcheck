@@ -1,3 +1,4 @@
+import { intentCases } from "../harness/intent-cases.mjs";
 import { redactPaths } from "./public-output.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -112,6 +113,17 @@ const replay =
   pg?.passed &&
   pg.stopped &&
   pg.cleaned &&
+  pg.intent?.candidate_js === digest("dist/core/pg-lockcheck.mjs") &&
+  pg.intent.migrations === intentCases.length * 3 &&
+  pg.intent.cases.length === intentCases.length &&
+  pg.intent.cases.every(
+    (c, i) =>
+      c.candidate_matches &&
+      c.id === intentCases[i].id &&
+      c.source === intentCases[i].sql &&
+      c.setup === intentCases[i].setup &&
+      c.candidate.can_apply === !!intentCases[i].apply,
+  ) &&
   pg.artifacts.candidate?.js === digest("dist/core/pg-lockcheck.mjs") &&
   pg.artifacts.candidate?.wasm === digest("dist/core/pg-lockcheck.wasm") &&
   pg.artifacts.candidate?.cli === digest("bin/pg-lockcheck.mjs");
@@ -134,14 +146,28 @@ const tbl = (titles, rows) =>
   [titles, titles.map(() => "---"), ...rows]
     .map((cells) => "| " + cells.join(" | ") + " |")
     .join("\n");
-const links = ["batch", "statement", "conditional", "retained"].map(
-  (name, i) => [
-    ["整批", "逐句", "待确认", "保留原句"][i],
-    ...[1440, 390].map(
-      (w) => "[" + w + "](screenshots/" + w + "-" + name + ".png)",
-    ),
-  ],
-);
+const links = [
+  "batch",
+  "statement",
+  "conditional",
+  "retained",
+  "reuse",
+  "finalize",
+  "quoted",
+].map((name, i) => [
+  [
+    "整批",
+    "逐句",
+    "待确认",
+    "保留原句",
+    "同名约束重建",
+    "分离收尾",
+    "引号内分号",
+  ][i],
+  ...[1440, 390].map(
+    (w) => "[" + w + "](screenshots/" + w + "-" + name + ".png)",
+  ),
+]);
 const pgTable = () =>
   tbl(
     ["版本", "用例", "运行器", "CLI 改写判断", "原句实跑", "预览实跑"],
@@ -171,6 +197,34 @@ const pgTable = () =>
         ),
       ];
     }),
+  );
+const intentTable = () =>
+  tbl(
+    [
+      "用例",
+      "原文",
+      "旧版",
+      "本轮",
+      "原文与旧版匹配",
+      "原文与本轮匹配",
+      "本轮诊断 / CLI 退出码",
+    ],
+    pg.intent.cases.map((c) => [
+      c.id,
+      ...["source", "prior", "candidate"].map((side) => {
+        const r = c.runs[side];
+        return [
+          r.sqlstates.join(",") || (r.exit === 0 ? "成功" : "失败"),
+          r.dirty ? "dirty" : "clean",
+        ].join(" ");
+      }),
+      c.prior_matches ? "是" : "否",
+      c.candidate_matches ? "是" : "否",
+      c.candidate.diagnostic +
+        " / " +
+        c.candidate.cli_exit +
+        (c.candidate.can_apply ? " · 可改写" : " · 原文"),
+    ]),
   );
 const report = `# pg-lockcheck v${json("package.json").version} 本地验收
 
@@ -240,6 +294,12 @@ ${tbl(
           " 项回归对照"
         : "等待本轮检查",
     ],
+    [
+      "[拟公开的 Git 提交身份](../README.md#公开前核对)",
+      (hygiene?.identity_controls_passed && run.public_hygiene_included
+        ? "合成身份回归通过。"
+        : "") + "实际范围未核。需按每个目标分支的公开基线与候选提交单独检查。",
+    ],
   ],
 )}
 
@@ -251,11 +311,19 @@ ${tbl(
 
 ${
   replay
-    ? `${pg.server}，golang-migrate ${pg.runner}。共 ${pg.runs.length} 次实际迁移，含 ${pg.runs.filter((x) => x.exit !== 0).length} 次预期失败。每行的原句和预览都在独立库执行，拒绝应用的预览只用于反向验证。CLI 列显示状态和退出码，实跑列显示迁移器退出码、实际采集的 SQLSTATE、版本状态和对象核验。
+    ? `${pg.server}，golang-migrate ${pg.runner}。基础组 ${pg.runs.length} 次实际迁移，含 ${pg.runs.filter((x) => x.exit !== 0).length} 次预期失败。每行的原句和预览都在独立库执行，拒绝应用的预览只用于反向验证。CLI 列显示状态和退出码，实跑列显示迁移器退出码、实际采集的 SQLSTATE、版本状态和对象核验。
 
 ${pgTable()}
 
-[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 ${pg.probes.length} 组直接命令和 ${pg.observations.length} 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。临时实例已停止并核验清理。`
+[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 ${pg.probes.length} 组直接命令和 ${pg.observations.length} 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。临时实例已停止并核验清理。
+
+### 操作意图和失败条件
+
+另有 ${pg.intent.cases.length} 组原文、旧版 ${pg.intent.revision.slice(0, 10)} 和本轮输出的实库对照，共 ${pg.intent.migrations} 次迁移。每次装入相同的前置数据。共 ${pg.intent.cases.filter((c) => c.candidate.can_apply).length} 组允许改写，其余逐字保留并拦截自动应用。表中“匹配”要求退出码、版本、dirty、SQLSTATE 和采集的对象、数据状态全部一致。原样保留也要在新库执行验证。旧版有 ${pg.intent.cases.filter((c) => !c.prior_matches).length} 组和原文不同。相同错误码下仍可能存在无效索引，两边都成功也可能漏掉验证或没有重建排斥索引。
+
+${intentTable()}
+
+[对照输入](../harness/intent-cases.mjs) · [实测断言](../harness/intent-postgres.mjs) · [详细结果](POSTGRES.json) 中的 intent.cases。可检查约束定义和验证位、索引有效与就绪位、父子表可见行、分区挂载和待分离状态。pending-finalize 实际超时中断并发分离，观测收尾锁后回滚并检查待处理标志，再交给迁移器。排斥索引以物理文件号是否改变核实重建。这里的匹配仅限指定版本、数据和观测项，未证明任意 SQL 等价。`
     : "本轮无与产物匹配的实库回执。使用文档中的 PG_LOCKCHECK_POSTGRES=1 选项复跑。"
 }
 

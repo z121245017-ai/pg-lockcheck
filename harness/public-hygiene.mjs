@@ -27,16 +27,19 @@ const parseDenylist = (text) =>
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
-function readExtraDenylist(repo) {
+export function readExternal(repo, configured) {
+  const file = fs.realpathSync(configured);
+  if (inside(fs.realpathSync(repo), file) || !fs.statSync(file).isFile())
+    throw Error("External file required");
+  return new TextDecoder("utf-8", { fatal: true }).decode(
+    fs.readFileSync(file),
+  );
+}
+export function readExtraDenylist(repo) {
   const configured = process.env.PG_LOCKCHECK_EXTRA_DENYLIST_FILE;
   if (!configured) return [];
   try {
-    const file = fs.realpathSync(configured);
-    if (inside(fs.realpathSync(repo), file))
-      throw Error("External file required");
-    return parseDenylist(
-      new TextDecoder("utf-8", { fatal: true }).decode(fs.readFileSync(file)),
-    );
+    return parseDenylist(readExternal(repo, configured));
   } catch {
     // Do not disclose the configured path, contents, or OS exception text.
     throw Error(
@@ -44,7 +47,7 @@ function readExtraDenylist(repo) {
     );
   }
 }
-function hasLeak(text, { home, repo, extra = [] }) {
+export function hasLeak(text, { home, repo, extra = [] }) {
   if (structuralRules.some((rule) => rule.test(text))) return true;
   for (const absolute of [home, repo]) {
     if (
@@ -121,6 +124,19 @@ function regressionControls(environment) {
 export function checkPublicFiles() {
   const environment = { home: os.homedir(), repo: process.cwd() };
   const controls = regressionControls(environment);
+  // Exercise only synthetic repositories. An actual publication check needs
+  // its own explicit base, tip and approved identities.
+  try {
+    execFileSync(
+      process.execPath,
+      ["--test", "harness/public-commits.test.mjs"],
+      { stdio: "pipe" },
+    );
+  } catch {
+    throw Error(
+      "Git identity controls failed. Run node --test harness/public-commits.test.mjs.",
+    );
+  }
   const extra = readExtraDenylist(environment.repo);
   const paths = [
     ...new Set(
@@ -150,6 +166,11 @@ export function checkPublicFiles() {
   const result = {
     passed: true,
     files_checked: paths.length,
+    identity_controls_passed: true,
+    commit_identities: {
+      status: "unverified",
+      reason: "separate_range_required",
+    },
     leak_matches: 0,
     structural_rules: structuralRules.length,
     dynamic_environment_checks: true,
@@ -161,9 +182,18 @@ export function checkPublicFiles() {
     JSON.stringify(result, null, 2) + "\n",
   );
   console.log(
-    `Public file privacy: ${paths.length} files checked, 0 matches; ${controls} regression controls passed.`,
+    `Public file privacy: ${paths.length} files checked, 0 matches; ${controls} regression controls passed. Git identities unverified (separate range required).`,
   );
   return result;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  checkPublicFiles();
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  if (process.argv.length !== 2) {
+    console.error(
+      "File check takes no arguments. Git identities unverified. Use node harness/public-commits.mjs --range BASE..TIP",
+    );
+    process.exitCode = 2;
+  } else checkPublicFiles();
+}

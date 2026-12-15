@@ -64,12 +64,12 @@ fn rule(id : Int32) -> (String, String, String, String) {
     3 =>
       (
         "require-concurrent-index-creation", "普通建索引持有 SHARE 锁，阻塞写入",
-        "Non-concurrent index build blocks writes", "CREATE INDEX CONCURRENTLY outside an explicit transaction.",
+        "Non-concurrent index build blocks writes", "Check partitions, keys and cleanup after failure before considering a concurrent build outside a transaction.",
       )
     4 =>
       (
         "require-concurrent-index-deletion", "普通删除索引需要 ACCESS EXCLUSIVE 锁",
-        "Non-concurrent index drop takes AccessExclusive", "DROP INDEX CONCURRENTLY outside a transaction; verify constraint dependencies.",
+        "Non-concurrent index drop takes AccessExclusive", "Check partitions, dependencies and CASCADE before considering a concurrent drop outside a transaction.",
       )
     5 =>
       (
@@ -134,13 +134,13 @@ fn rule(id : Int32) -> (String, String, String, String) {
       )
     17 =>
       (
-        "detach-partition-without-concurrently", "分区分离缺少可用的并发模式",
-        "Partition detach does not use the available concurrent mode", "PG14+: DETACH PARTITION ... CONCURRENTLY outside a transaction; check default partition restrictions.",
+        "detach-partition-without-concurrently", "普通分离分区会在父表持有重锁",
+        "Regular partition detach takes a heavy parent lock", "Verify default partitions and the recovery plan before considering two-transaction concurrent detach.",
       )
     18 =>
       (
         "ban-heavy-maintenance-lock", "维护操作持高冲突锁，可能阻断线上流量",
-        "Heavy maintenance can block live traffic", "Schedule separately; use concurrent reindex where available. TRUNCATE needs explicit operational approval.",
+        "Heavy maintenance can block live traffic", "Check exclusion indexes and transaction restrictions before scheduling REINDEX. TRUNCATE needs explicit operational approval.",
       )
     19 =>
       (
@@ -369,7 +369,7 @@ pub fn analyze_in(
     assess_statement(issues, runner, st, tx, parsed.statements.length(), state)
     commands.push(
       @common.obj([
-        ("tag", @common.quote(command(st))),
+        ("tag", @common.quote(command(st, state))),
         ("index", @common.num(idx)),
         (
           "tx",
@@ -411,7 +411,7 @@ pub fn analyze_in(
         online_lock = online_lock.max(pair.1)
       }
     }
-    if standalone(st) && state.in_tx {
+    if standalone(st, state) && state.in_tx {
       emit(
         out,
         5,
@@ -631,14 +631,15 @@ pub fn analyze_in(
                 pg,
                 "Requires application rollout coordination",
               )
-            @parser.Partition("detach", _, cc) => {
-              if cc && pg < 14 {
+            @parser.Partition(op, _) => {
+              if (op == @parser.DetachConcurrently || op == @parser.Finalize) &&
+                pg < 14 {
                 errors.push({
-                  message: "DETACH CONCURRENTLY requires PG14+",
+                  message: "DETACH CONCURRENTLY and FINALIZE require PG14+",
                   span: a.span,
                 })
               }
-              if !cc && pg >= 14 && !exempt {
+              if op == @parser.Detach && pg >= 14 && !exempt {
                 emit(
                   out,
                   17,
@@ -647,7 +648,7 @@ pub fn analyze_in(
                   a.span,
                   idx,
                   pg,
-                  "Concurrent detach available from PG14",
+                  "Regular detach preserves one transaction. Check default partitions before considering concurrent detach",
                 )
               }
             }

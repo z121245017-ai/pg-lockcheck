@@ -657,7 +657,11 @@ fn alter(sql : String, ts : Array[@lexer.Token]) -> Action raise ParseError {
     }
   } else if c.eat("validate") {
     c.expect("constraint")
-    ValidateConstraint(c.ident())
+    let name = c.ident()
+    if c.pos != ts.length() {
+      raise Invalid("Unexpected suffix after VALIDATE CONSTRAINT")
+    }
+    ValidateConstraint(name)
   } else if c.eat("rename") {
     if c.eat("to") {
       RenameTable(c.ident())
@@ -672,7 +676,31 @@ fn alter(sql : String, ts : Array[@lexer.Token]) -> Action raise ParseError {
     c.pos += 1
     c.expect("partition")
     let n = c.name()
-    Partition(op, n, has(c.rest(), "concurrently"))
+    let action = if op == "attach" {
+      if c.eat("default") {
+        PartitionOp::Attach(true)
+      } else {
+        c.expect("for")
+        c.expect("values")
+        if !["from", "in", "with"].contains(c.peek()) {
+          raise Invalid("Unsupported ATTACH PARTITION bound")
+        }
+        // Retain the full bound in Action.raw. Do not infer options from
+        // identifiers or literals in the bound expression.
+        c.pos = ts.length()
+        Attach(false)
+      }
+    } else if c.eat("finalize") {
+      Finalize
+    } else if c.eat("concurrently") {
+      DetachConcurrently
+    } else {
+      Detach
+    }
+    if c.pos != ts.length() {
+      raise Invalid("Unsupported partition operation suffix")
+    }
+    Partition(action, n)
   } else if c.peek() == "enable" || c.peek() == "disable" {
     Trigger(raw_all)
   } else {
@@ -818,7 +846,11 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
         if parts.is_empty() {
           raise Invalid("ALTER action missing")
         }
-        AlterTable(table, parts.map(p => alter(sql, p)))
+        let actions = parts.map(p => alter(sql, p))
+        if actions.length() > 1 && actions.any(a => a.kind is Partition(_, _)) {
+          raise Invalid("A partition operation must be a separate ALTER TABLE")
+        }
+        AlterTable(table, actions)
       }
     "drop" => {
       let index = c.eat("index")
@@ -834,6 +866,10 @@ fn parse_stmt(sql : String, ts : Array[@lexer.Token]) -> Stmt raise ParseError {
           tables.push(c.name())
         }
         if index {
+          ignore(c.eat("cascade") || c.eat("restrict"))
+          if c.pos != ts.length() {
+            raise Invalid("Unsupported DROP INDEX suffix")
+          }
           DropIndex(tables, concurrent)
         } else {
           DropTable(tables)

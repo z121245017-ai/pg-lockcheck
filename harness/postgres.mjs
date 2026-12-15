@@ -93,6 +93,45 @@ function verify(db) {
   );
   assert.equal(identity, [data, "", user, db, "18"].join("|"));
 }
+function migrateSql(db, sql, split) {
+  verify(db);
+  const dir = path.join(root, db);
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, "1_probe.up.sql"), sql);
+  const url =
+    "postgres://" +
+    user +
+    "@/" +
+    db +
+    "?host=" +
+    encodeURIComponent(root) +
+    "&port=" +
+    port +
+    "&sslmode=disable" +
+    (split ? "&x-multi-statement=true" : "");
+  const pos = fs.statSync(log).size;
+  const r = run(migrate, ["-path", dir, "-database", url, "up"], false);
+  const serverErrors = fs
+    .readFileSync(log)
+    .subarray(pos)
+    .toString("utf8")
+    .split("\n")
+    .filter((s) => /^[A-Z0-9]{5}:ERROR:/.test(s));
+  const [v, dirty] = query(
+    db,
+    "SELECT version,dirty FROM schema_migrations",
+  ).split("|");
+  assert.equal(v, "1");
+  assert.ok(["t", "f"].includes(dirty));
+  return {
+    sha256: sha(sql),
+    exit: r.status,
+    output: (r.stdout + r.stderr).trim().replaceAll(root, "<private>"),
+    sqlstates: serverErrors.map((s) => s.slice(0, 5)),
+    version: v,
+    dirty: dirty === "t",
+  };
+}
 async function artifact(label, dir) {
   const cli = path.join(dir, "bin/pg-lockcheck.mjs"),
     lib = path.join(dir, "dist/core/pg-lockcheck.mjs");
@@ -166,32 +205,7 @@ async function artifact(label, dir) {
         query("postgres", "CREATE DATABASE " + db);
         verify(db);
         query(db, setup);
-        const dir = path.join(root, db);
-        fs.mkdirSync(dir);
-        fs.writeFileSync(path.join(dir, "1_probe.up.sql"), sql);
-        const url =
-          "postgres://" +
-          user +
-          "@/" +
-          db +
-          "?host=" +
-          encodeURIComponent(root) +
-          "&port=" +
-          port +
-          "&sslmode=disable" +
-          (split ? "&x-multi-statement=true" : "");
-        const pos = fs.statSync(log).size;
-        const r = run(migrate, ["-path", dir, "-database", url, "up"], false);
-        const serverErrors = fs
-          .readFileSync(log)
-          .subarray(pos)
-          .toString("utf8")
-          .split("\n")
-          .filter((s) => /^[A-Z0-9]{5}:ERROR:/.test(s));
-        const [v, dirty] = query(
-          db,
-          "SELECT version,dirty FROM schema_migrations",
-        ).split("|");
+        const result = migrateSql(db, sql, split);
         const indexes = query(
           db,
           "SELECT coalesce(json_agg(json_build_object('name',relname,'valid',indisvalid,'ready',indisready,'definition',pg_get_indexdef(indexrelid)) ORDER BY relname),'[]') FROM pg_index JOIN pg_class ON oid=indexrelid WHERE indrelid='users'::regclass AND NOT indisprimary",
@@ -213,12 +227,7 @@ async function artifact(label, dir) {
             label === "candidate" &&
             (kind === "source" ? before.execution : plan.analysis.execution)
               .compatibility !== "compatible",
-          sha256: sha(sql),
-          exit: r.status,
-          output: (r.stdout + r.stderr).trim().replaceAll(root, "<private>"),
-          sqlstates: serverErrors.map((s) => s.slice(0, 5)),
-          version: v,
-          dirty: dirty === "t",
+          ...result,
           indexes: JSON.parse(indexes),
           fk_exists: !!fkState,
           fk_validated: fkState === "t",
@@ -230,20 +239,18 @@ async function artifact(label, dir) {
           scenario,
           mode,
           kind,
-          r.status,
+          row.exit,
           row.sqlstates,
-          dirty,
+          row.dirty,
           row.indexes.map((i) => i.name),
           fkState,
         );
-        assert.equal(v, "1");
-        assert.ok(["t", "f"].includes(dirty));
       }
     }
   }
 }
-try {
-  const old = path.join(root, "baseline");
+function materialize(revision, name) {
+  const old = path.join(root, name);
   for (const f of [
     "bin/pg-lockcheck.mjs",
     "dist/core/pg-lockcheck.mjs",
@@ -253,9 +260,14 @@ try {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(
       dest,
-      run("git", ["show", base + ":" + f], true, { encoding: "buffer" }).stdout,
+      run("git", ["show", revision + ":" + f], true, { encoding: "buffer" })
+        .stdout,
     );
   }
+  return old;
+}
+try {
+  const old = materialize(base, "baseline");
   pg("initdb", [
     "-D",
     data,
@@ -283,6 +295,23 @@ try {
   receipt.version = query("postgres", "SHOW server_version");
   await artifact("baseline", old);
   if (!baselineOnly) await artifact("candidate", process.cwd());
+  if (!baselineOnly) {
+    const { compareIntent } = await import("./intent-postgres.mjs");
+    receipt.intent = await compareIntent({
+      root,
+      run,
+      sha,
+      materialize,
+      verify,
+      query,
+      migrateSql,
+      bin,
+      port,
+      user,
+      env,
+      pg,
+    });
+  }
   query("postgres", setup);
   const probe = (name, sql) => {
     verify("postgres");

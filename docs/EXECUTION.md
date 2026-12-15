@@ -18,6 +18,9 @@ v0.2 对这条迁移保留原文，单独报告缺少执行超时的 PG002。若
 |---|---|---|
 | 原句和改写一起核对 | [整批冲突](../verification/screenshots/1440-batch.png) | [整批冲突](../verification/screenshots/390-batch.png) |
 | 同一 SQL，切换配置 | [逐句](../verification/screenshots/1440-statement.png) | [逐句](../verification/screenshots/390-statement.png) |
+| 同名约束重建 | [校验位置](../verification/screenshots/1440-reuse.png) | [保留两次校验](../verification/screenshots/390-reuse.png) |
+| 中断分离收尾 | [FINALIZE](../verification/screenshots/1440-finalize.png) | [保留收尾语义](../verification/screenshots/390-finalize.png) |
+| 驱动切开引号中的分号 | [EX007](../verification/screenshots/1440-quoted.png) | [EX007](../verification/screenshots/390-quoted.png) |
 | 未确认运行器 | [条件不足](../verification/screenshots/1440-conditional.png) | [条件不足](../verification/screenshots/390-conditional.png) |
 | 已是单条并发索引 | [保留原句](../verification/screenshots/1440-retained.png) | [保留原句](../verification/screenshots/390-retained.png) |
 
@@ -32,6 +35,8 @@ v0.2 对这条迁移保留原文，单独报告缺少执行超时的 PG002。若
 | `migrate` | golang-migrate v4.19.0 默认 postgres 驱动，整个文件一次发送 | 采用与 batch 相同的边界 |
 | `migrate-multi` | 同一驱动开启 `x-multi-statement=true`，按字面分号切片 | 同一连接。引号、字符串、美元引用或注释中的分号也会切开，EX007 要求人工复核 |
 
+从 `migrate` 点击“对比按分号切分”会切到 `migrate-multi`，再次点击会回到同一驱动的默认配置。`CREATE INDEX "idx;u" ON users(email);` 在按分号切分的实库样例中报 42601。若实际工具能识别引号和注释，可手动选择 `statement`。
+
 明确模式均假设该迁移复用同一连接。驱动会换连接、传入参数切换协议、预处理 SQL 或额外包事务时，请保留 unknown 并核对实际行为。遇到切分风险，建议使用识别 PostgreSQL 词法的逐句发送工具，或核对整批模式能否满足命令要求。不要自动删除原文中的分号。检查器展示计划中的发送，不预测失败后哪些片段仍会运行。
 
 ## 哪些索引需要单独判断
@@ -40,6 +45,17 @@ v0.2 对这条迁移保留原文，单独报告缺少执行超时的 PG002。若
 - EX010 使用脚本内建表证据识别分区父表，保留原文并提示规划分区索引。未提供建表信息时，需自行核对目标是否为分区父表。
 - 普通建索引可以省略名称。使用 `IF NOT EXISTS` 时必须指明名称，限定 schema 应写在表名上。遇到同名对象可能直接跳过创建。虚拟 Catalog 对这条语句不授予外键索引覆盖证明。
 - 这些限制均有 PG 18.7 实例对照。在 [POSTGRES.json](../verification/POSTGRES.json) 的 probes 中搜索 `reindex system concurrently`、`partitioned concurrent` 和 `conditional definition` 可查看服务器结果。
+
+## 采纳改写之前
+
+先对照每条操作的位置，再看执行后的对象状态。自动计划只补充缺少的会话超时前缀，或在普通直接列索引的 INDEX 后面插入 CONCURRENTLY。通过[独立检查](../src/rewriter/intent.mbt)移除允许的新增片段后，剩余输入必须逐字相同。顺序、校验、限定条件、分隔符、注释和换行都参与比较。运行器兼容性、覆盖度和锁风险还会单独复查。跨事务或多阶段预览需要人工审核。
+
+- 显式 `VALIDATE CONSTRAINT` 永不去重。只有分步预览自己打算新增的校验，才会在紧接着已有同表同名校验时省略。显式 `NOT VALID` 也不会被擅自提前验证。删除后未见重建又要求校验，EX015 会保留原文并提醒核对。未提供建表语句本身无法证明约束缺失。
+- [EX011](../verification/screenshots/1440-finalize.png) 保留 `DETACH PARTITION … FINALIZE`。应先核实父子关系的 `pg_inherits.inhdetachpending`。没有中断任务时应允许服务器报错。启动一次新的分离会改变父表可见行。[EX012](../verification/screenshots/1440-default.png) 利用同一脚本中挂载的 DEFAULT 分区证据，区分普通分离的锁风险与显式并发分离的执行冲突。EX013 提醒核实脚本之外的状态。三种情况均不替换。
+- 分区表或分区索引的 [REINDEX](../verification/screenshots/1440-partitioned-reindex.png) 即使未指定并发，在事务块内也可能报 25001。对已知目标，PG005 会在原句侧标记。EX014 提示已知的分区索引不能并发删除。即使无法确认分区属性，也不会把普通删除、重建或分离自动改成并发方式。
+- 唯一、表达式、部分、条件创建和附加选项的索引保留原文。普通列索引仍要人工确认目标不是分区父表。并发算法有额外的等待和失败清理成本。数据库资源不足、锁等待、索引键大小和并发写入等依然可能导致失败。核对迁移版本和 `pg_index.indisvalid`、`indisready` 后再决定如何处理，不要盲目重试。
+
+[原文、旧版与本轮对照](../verification/REPORT.md#操作意图和失败条件)涵盖实际成功和必要的失败。比如校验长度大于一的 CHECK 时，存量值 abcd 应成功并设为已验证，值 a 应报 23514 并停止后续索引。这里的 CLI 退出码反映静态计划检查，数据库结果由各次迁移单独记录。
 
 ## CLI 与 API
 
@@ -70,7 +86,7 @@ for (const report of [result.original, result.analysis]) {
 
 ## 复现实验
 
-先按 README 准备 MoonBit 和 Node 24 依赖。实库套件要求非 root 的 Unix 环境、PATH 中的 PG18 `pg_config` 和指定迁移器。完整复验需要保留基线 Git 对象 `813660ab`。仅运行 CLI 或离线 HTML 无需这些开发工具。
+先按 README 准备 MoonBit 和 Node 24 依赖。实库套件要求非 root 的 Unix 环境、PATH 中的 PG18 `pg_config` 和指定迁移器。完整复验需要保留两个 Git 对象 `813660ab` 和 `41cdd1173c`。仅运行 CLI 或离线 HTML 无需这些开发工具。
 
 ```bash
 # 仓库根目录，bash
@@ -85,14 +101,16 @@ if [ ! -x "$MIGRATE" ]; then
 fi
 go version -m "$MIGRATE"
 # 使用已安装的 Chrome 时，将 PG_LOCKCHECK_CHROMIUM 设为浏览器可执行文件的绝对路径
+# macOS 使用本机 Chrome 的示例
+export PG_LOCKCHECK_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PG_LOCKCHECK_POSTGRES=1 npm run verify
 shasum -a 256 -c dist/SHA256SUMS
 ```
 
 - 单独重放旧版用 `node harness/postgres.mjs --baseline`。比较旧版和当前产物用 `npm run test:postgres`。只跑新增离线用例用 `npm run test:execution`。普通 `npm run verify` 不启动数据库。完整门禁含 npm 生产依赖审计，需要可用的 registry。
-- 测试从 Git 读取旧版 CLI 和编译核心，从实际 API 与 CLI 取改写，并断言两者一致。每份原句与每份预览都使用单独的数据库，包含带 email 和 team_id 的 users 表及 teams 父表。被阻止的预览只作为隔离环境中的反例执行。
+- 测试从 Git 读取两个旧版的 CLI 和编译核心，从实际 API 与 CLI 取改写，并断言两者一致。每份原句与每份预览都使用单独的数据库，包含带 email 和 team_id 的 users 表及 teams 父表。被阻止的预览只作为隔离环境中的反例执行。
 - 集群位于新建私有目录，仅开放该目录的 Unix socket。测试清除环境连接参数，核对数据目录、监听地址、用户、数据库及主版本。结束后停库，确认 pg_ctl 状态、PID 文件及 socket 均已退出，再删除自己的临时目录。
-- [PG 实跑](../verification/POSTGRES.json) 记录原句、实际预览、CLI 判断、迁移器退出码、原始错误、服务器日志实际捕获的 SQLSTATE、dirty、索引定义及有效性、外键验证结果。observations 中每组多个 -c 共享同一 psql 连接。probes 另列不同事务与维护命令的实测。
+- [PG 实跑](../verification/POSTGRES.json) 记录原句、实际预览、CLI 判断、迁移器退出码、原始错误、服务器日志实际捕获的 SQLSTATE、dirty、索引定义及有效性、外键验证结果。`intent.cases` 保存每组的原文、两版输出、装载数据、错误和目标对象状态。其中 `pending-finalize` 用第二连接保持读锁，将并发分离实际中断。测试确认存在待处理标志，在事务中收尾、观测锁、回滚并再次核实该标志，最后用迁移器执行。observations 中每组多个 -c 共享同一 psql 连接。probes 另列不同事务与维护命令的实测。
 - [执行回归](../verification/EXECUTION.json)、[浏览器](../verification/BROWSER.json)、[总报告](../verification/REPORT.md) 与 [范围说明](SOURCES_AND_LIMITS.md) 可分别核对。重复构建会刷新时间和性能数据，新截图要重新审阅。
 
 驱动实现见 [v4.19.0 postgres.Run](https://github.com/golang-migrate/migrate/blob/v4.19.0/database/postgres/postgres.go) 和 [分号切片](https://github.com/golang-migrate/migrate/blob/v4.19.0/database/multistmt/parse.go)。本次行为结论来自指定版本的源码与本地回放。

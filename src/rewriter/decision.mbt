@@ -19,6 +19,22 @@ fn decision(
       if e.issues.iter().find_first(i => i.kind == kind) is Some(i) {
         let prefix = if target == "original" { "原句" } else { "改写后" }
         let title = match kind {
+          _ if i.code == "EX011" =>
+            ("仅完成待处理的分离", "Finish a pending detach only")
+          _ if i.code == "EX012" && kind == "lock" =>
+            ("保留普通分离", "Keep the regular detach")
+          _ if i.code == "EX012" =>
+            (
+              "DEFAULT 分区阻止并发分离", "A DEFAULT partition prevents concurrent detach",
+            )
+          _ if i.code == "EX013" =>
+            ("先确认分区状态", "Verify partition state")
+          _ if i.code == "EX015" =>
+            ("核对已删除的约束", "Check the dropped constraint")
+          _ if i.code == "EX014" =>
+            (
+              "分区索引不能并发删除", "Partitioned indexes cannot be dropped concurrently",
+            )
           _ if i.code == "EX009" =>
             (
               "系统目录不能并发重建", "System catalogs cannot be reindexed concurrently",
@@ -87,6 +103,15 @@ fn decision(
       "粘贴迁移 SQL 开始检查", "Paste SQL to begin", "尚未识别出可检查的语句。",
       "No commands detected.", "输入 SQL 或选择示例。", "Enter SQL or choose an example.",
     )
+  } else if !ready && !changed && p.manual_steps.length() > 0 {
+    (
+      "保留原句，需人工复核",
+      "Keep the original and review",
+      p.manual_steps_zh[0],
+      p.manual_steps[0],
+      "核对前置条件和失败后的对象状态，再安排执行。",
+      "Check preconditions and object state after failure before scheduling the migration.",
+    )
   } else if !ready && p.atomicity_changed {
     (
       "需要确认分步提交", "Confirm partial commits", "预览改变了事务或语句边界。后续失败时，已提交的更改不会自动回滚。",
@@ -100,12 +125,27 @@ fn decision(
       "The preview is incomplete or still has blocking findings.", "检查待审 SQL、结构诊断及回填要求。不要只执行前置步骤。",
       "Review deferred SQL, findings and backfill needs. Do not run the prefix alone.",
     )
+  } else if changed &&
+    before.diagnostics.any(d => d.rule_id == "PG003") &&
+    @parser.parse(p.original).statements.any(st => {
+      match st.kind {
+        @parser.AlterTable(_, actions) =>
+          actions.any(a => a.kind is @parser.ValidateConstraint(_))
+        _ => false
+      }
+    }) {
+    (
+      "保留校验，逐句建索引", "Keep validation and send separately", "改写保留每次显式校验及原有顺序。历史数据违反约束时，校验仍会失败，之前已提交的操作不会回滚。",
+      "Each explicit validation stays in order. Invalid existing data still fails the check. Earlier commits survive.",
+      "先核对存量数据和分区状态。使用同一连接，遇错停止，结束后恢复超时设置。并发建索引失败后检查无效索引。",
+      "Check existing rows and partitions. Stop on error, restore timeouts on the same connection and check for invalid indexes after a failed build.",
+    )
   } else if changed && before.diagnostics.any(d => d.rule_id == "PG003") {
     (
       "改写后可逐句执行", "Send the rewrite separately", "普通建索引会阻塞写入。逐句自动提交后，并发建索引可以单独执行。",
       "A regular index build blocks writes. Separate autocommit sends let the concurrent build run alone.",
-      "同一连接上按表大小设置超时，完成后恢复。若创建失败，先检查是否留下无效索引。",
-      "Reuse one connection and tune timeouts to table size. Check for an invalid index after any failure.",
+      "确认目标不是分区父表。同一连接设置超时，完成后恢复。失败后先检查是否留下无效索引。",
+      "Rule out a partitioned parent. Set and restore timeouts on one connection. Check for an invalid index after failure.",
     )
   } else if changed {
     (
