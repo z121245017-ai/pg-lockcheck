@@ -1,0 +1,182 @@
+[
+  {
+    "name": "column FK / existing parent",
+    "sql": "CREATE TABLE child(id int REFERENCES parent(id));",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "statement_index": 0
+  },
+  {
+    "name": "column FK / new parent",
+    "sql": "BEGIN;\nCREATE TABLE parent(id int PRIMARY KEY);\nCREATE TABLE child(id int REFERENCES parent(id));\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": false,
+    "statement_index": 2
+  },
+  {
+    "name": "table FK / existing parent",
+    "sql": "CREATE TABLE child(id int, FOREIGN KEY(id) REFERENCES parent(id));",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "statement_index": 0
+  },
+  {
+    "name": "table FK / new parent",
+    "sql": "BEGIN;\nCREATE TABLE parent(id int PRIMARY KEY);\nCREATE TABLE child(id int, FOREIGN KEY(id) REFERENCES parent(id));\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": false,
+    "statement_index": 2
+  },
+  {
+    "name": "named inline FK",
+    "sql": "CREATE TABLE child(id int CONSTRAINT fk REFERENCES parent(id));",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "statement_index": 0
+  },
+  {
+    "name": "add column on new child",
+    "sql": "BEGIN;\nCREATE TABLE child(x int);\nALTER TABLE child ADD id int REFERENCES parent(id);\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "statement_index": 2
+  },
+  {
+    "name": "index after COMMIT / batch",
+    "sql": "BEGIN;\nCOMMIT;\nCREATE INDEX CONCURRENTLY ix ON users(email);",
+    "pg": 18,
+    "runner": "batch",
+    "rule_id": "PG005",
+    "expect_risk": true,
+    "statement_index": 2
+  },
+  {
+    "name": "index after COMMIT / migrate",
+    "sql": "BEGIN;\nCOMMIT;\nCREATE INDEX CONCURRENTLY ix ON users(email);",
+    "pg": 18,
+    "runner": "migrate",
+    "rule_id": "PG005",
+    "expect_risk": true,
+    "statement_index": 2
+  },
+  {
+    "name": "index after COMMIT / migrate-multi",
+    "sql": "BEGIN;\nCOMMIT;\nCREATE INDEX CONCURRENTLY ix ON users(email);",
+    "pg": 18,
+    "runner": "migrate-multi",
+    "rule_id": "PG005",
+    "expect_risk": false,
+    "statement_index": 2
+  },
+  {
+    "name": "index after COMMIT / statement",
+    "sql": "BEGIN;\nCOMMIT;\nCREATE INDEX CONCURRENTLY ix ON users(email);",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG005",
+    "expect_risk": false,
+    "statement_index": 2
+  },
+  {
+    "name": "PG019 after ROLLBACK TO s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nUPDATE t SET a=1;\nALTER TABLE t ADD b int;\nROLLBACK TO s;\nALTER TABLE u ADD c int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG019",
+    "expect_risk": false,
+    "statement_index": 5
+  },
+  {
+    "name": "PG020 after ROLLBACK TO s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nUPDATE t SET a=1;\nALTER TABLE t ADD b int;\nROLLBACK TO s;\nALTER TABLE u ADD c int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG020",
+    "expect_risk": false,
+    "statement_index": 5
+  },
+  {
+    "name": "proof after ROLLBACK TO s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nALTER TABLE t ADD CONSTRAINT nn CHECK (a IS NOT NULL) NOT VALID;\nALTER TABLE t VALIDATE CONSTRAINT nn;\nROLLBACK TO s;\nALTER TABLE t ALTER COLUMN a SET NOT NULL;\nCOMMIT;",
+    "pg": 17,
+    "runner": "statement",
+    "rule_id": "PG008",
+    "expect_risk": true,
+    "statement_index": 5
+  },
+  {
+    "name": "PG019 after RELEASE s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nUPDATE t SET a=1;\nALTER TABLE t ADD b int;\nRELEASE s;\nALTER TABLE u ADD c int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG019",
+    "expect_risk": true,
+    "statement_index": 5
+  },
+  {
+    "name": "PG020 after RELEASE s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nUPDATE t SET a=1;\nALTER TABLE t ADD b int;\nRELEASE s;\nALTER TABLE u ADD c int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG020",
+    "expect_risk": true,
+    "statement_index": 5
+  },
+  {
+    "name": "proof after RELEASE s",
+    "sql": "BEGIN;\nSAVEPOINT s;\nALTER TABLE t ADD CONSTRAINT nn CHECK (a IS NOT NULL) NOT VALID;\nALTER TABLE t VALIDATE CONSTRAINT nn;\nRELEASE s;\nALTER TABLE t ALTER COLUMN a SET NOT NULL;\nCOMMIT;",
+    "pg": 17,
+    "runner": "statement",
+    "rule_id": "PG008",
+    "expect_risk": false,
+    "statement_index": 5
+  },
+  {
+    "name": "rollback to released savepoint",
+    "sql": "BEGIN;\nSAVEPOINT s;\nALTER TABLE t ADD b int;\nRELEASE s;\nROLLBACK TO s;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "UNKNOWN_SAVEPOINT",
+    "expect_risk": true,
+    "statement_index": 4
+  },
+  {
+    "name": "rewrite with savepoint",
+    "sql": "BEGIN;\nSAVEPOINT s;\nCREATE INDEX ix ON t(a);\nROLLBACK TO s;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "REWRITE_BLOCKED",
+    "expect_risk": true,
+    "statement_index": 2
+  },
+  {
+    "name": "drop clears exemption",
+    "sql": "BEGIN;\nCREATE TABLE t(a int);\nDROP TABLE t;\nALTER TABLE t ADD b int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": true,
+    "statement_index": 3
+  },
+  {
+    "name": "rename transfers exemption",
+    "sql": "BEGIN;\nCREATE TABLE t(a int);\nALTER TABLE t RENAME TO u;\nALTER TABLE u ADD b int;\nCOMMIT;",
+    "pg": 18,
+    "runner": "statement",
+    "rule_id": "PG001",
+    "expect_risk": false,
+    "statement_index": 3
+  }
+]

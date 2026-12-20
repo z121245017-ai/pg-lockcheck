@@ -71,7 +71,7 @@ flowchart LR
 
 | ID | 发现的风险 | 关键边界 |
 |---|---|---|
-| PG001 / PG002 | 缺少锁等待 / 执行超时 | 0 表示禁用；LOCAL 在事务结束失效 |
+| PG001 / PG002 | 缺少锁等待 / 执行超时 | 0 表示禁用。新表上的列内和表级外键仍需检查存量父表的等待风险 |
 | PG003 / PG004 / PG005 | 普通建删索引 / 事务内并发操作 | 新表豁免不能豁免非法并发事务语法 |
 | PG006 / PG007 | 易失默认值重写 / 新非空列 | `now()` 为 STABLE；未知函数保守处理；NULL 不是非空证明 |
 | PG008 / PG009 | 非空扫描 / 类型重写 | PG12 已验证证明；PG18 原生约束；已知标量拓宽降为 Info，锁仍存在 |
@@ -85,19 +85,19 @@ flowchart LR
 
 ## 与 Squawk 的关系
 
-| 维度 | pg-lockcheck | Squawk 公开文档口径 |
+| 维度 | pg-lockcheck | Squawk 2.75.0 |
 |---|---|---|
 | 主要实现 | 纯 MoonBit，JS/Wasm 双编译 | 成熟 PostgreSQL migration linter；以其官方规则说明为准 |
 | 规则范围 | 20 条，本项目明确的迁移子集 | 更广的规则集合，未声称本项目全面替代 |
 | 本项目增强 | 逐语句事务证据、同事务新表证明、保存点回滚、锁队列示意、可重验阶段计划 | 不推断其未测行为或声称功能独占 |
-| 对标结果 | 42 条带标签语料，双后端验证 | 未做二进制对跑 |
+| 对标结果 | 原始 42 条与单列的 20 条事务检查，双后端验证 | 逐条运行官方 CLI，保留目标规则和其他告警 |
 | 体积/性能 | 自动生成的实测报告 | 无本机数字，不制造相对速度或体积优势 |
 
-[官方规则来源](https://squawkhq.com/docs/rules)。准确率报告见 [`verification/PARITY.md`](verification/PARITY.md)，测量方法见 [`verification/BENCHMARK.md`](verification/BENCHMARK.md)。
+[官方规则来源](https://squawkhq.com/docs/rules)。逐项对照及终端复现命令见 [`verification/PARITY.md`](verification/PARITY.md)，测量方法见 [`verification/BENCHMARK.md`](verification/BENCHMARK.md)。
 
 ## 开发与验证
 
-验证环境为 macOS arm64、Node 24、MoonBit 1.0 RC1。所有开发工具可装在本项目 `.tools/`；不修改全局 shell、Keychain 或其他项目。
+验证环境为 macOS arm64、Node 24、MoonBit 1.0 RC2。所有开发工具可装在本项目 `.tools/`；不修改全局 shell、Keychain 或其他项目。
 
 ```bash
 # 新克隆时，按官方安装脚本安装到本项目（会先验证脚本结构）
@@ -110,6 +110,8 @@ npm run verify
 ```
 
 `npm run verify` 包括：零警告格式/编译检查、默认及 JS/Wasm 原生测试、发布构建、42 条原始标签、新增执行用例、CLI、九个预设重分析、1,000-seed 五 API 对拍、100 样本延迟基准、离线浏览器 E2E、生产依赖审计、报告与 SHA-256。测试与原始凭据存于 `verification/`。验证日志自动将仓库/主目录路径替换为 `<repo>` / `~`，并检查公开文件中的私有标记。首次安装/审计需要网络；离线工作台运行不需要网络。
+
+[项目工作流](.github/workflows/verify.yml) 使用单提交浅克隆。先对已提交产物运行 `npm run test:postgres`，再用 `PG_LOCKCHECK_POSTGRES=1 npm run verify` 从源码构建并复验。两条命令都只需当前文件和[实库工具链](docs/EXECUTION.md#复现实验)。仅在显式指定可信的本地 `PG_LOCKCHECK_BASELINE_REF` 时尝试历史对照。设置 `SQUAWK_BIN` 后还会重跑外部 CLI，未设置时报告会标明引用的记录。
 
 抓虫证据包括：PG18 原生非空语法、带引号的未知函数、NULL 强转、数组拓宽误判、同命令删除 CHECK 证明、非强制 CHECK、索引依赖失效、内联约束吞词、非法分隔符与 DROP INDEX 改写语义。最终对抗审查先留下 13 项真实失败，再修复并复跑；没有把未发现问题的随机 Fuzzer 宣称为抓到 1,000 个 Bug。
 
@@ -132,7 +134,7 @@ PG_LOCKCHECK_PUBLIC_IDENTITIES_FILE="$POLICY" node harness/public-commits.mjs --
 
 ## CI 接入
 
-构建产物已在 `dist/core/`，Node CLI 不需要 npm 运行时依赖。
+下方是将 CLI 用于其他项目迁移检查的示例。构建产物已在 `dist/core/`，Node CLI 不需要 npm 运行时依赖。
 
 GitHub Actions 的作业片段（版本参照 [checkout 官方用法](https://github.com/actions/checkout) 与 [setup-node 官方用法](https://github.com/actions/setup-node)，2026-12-03 核对）：
 
@@ -160,11 +162,11 @@ migration-check:
 
 根据项目的迁移路径调整上述 CI 片段；CLI 仅分析 SQL，不执行数据库操作。
 
-## 设计与 AI 协作
+## 设计与适用范围
 
 项目聚焦迁移锁风险：用 MoonBit 的 ADT、事务快照与同源双目标编译提供可追溯的分析结果，再通过 CLI 与离线工作台呈现证据。
 
-代码、测试、官方文档核对及截图检查使用了 Codex 辅助。自动化测试与 AI 截图检查不等同于独立人类验收；使用者应结合实际 schema、数据约束和应用部署流程审核迁移计划。
+自动化测试和截图检查仍需独立复核。执行前请核对实际 schema、数据约束和应用部署流程。
 
 解析器覆盖迁移 DDL 子集。已在临时 PG 18.7 与 golang-migrate v4.19.0 两种配置上做集成回放，包含预期失败。实库测试单独启用，按[复验文档](docs/EXECUTION.md)设置 MIGRATE 后运行 `PG_LOCKCHECK_POSTGRES=1 npm run verify`。其他 PostgreSQL 版本、实际业务数据和 Squawk 全量对标未验证。详细边界见 [SOURCES_AND_LIMITS](docs/SOURCES_AND_LIMITS.md)。
 

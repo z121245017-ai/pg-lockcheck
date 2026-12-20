@@ -43,22 +43,46 @@ pub fn action_lock(a : @parser.AlterAction, pg : Int32) -> Int32 {
 }
 
 ///|
+// PostgreSQL takes the parent lock for both column and table foreign keys.
+// Feed the same requests to timeout checks and the transaction lock history.
+fn request_parent(
+  out : Array[(@parser.Name, Int32)],
+  c : @parser.Constraint,
+) -> Unit {
+  if c.kind == @parser.ForeignKey {
+    if c.parent is Some(parent) {
+      out.push((parent, 5))
+    }
+  }
+}
+
+///|
 pub fn requests(
   s : @parser.Statement,
   pg : Int32,
 ) -> Array[(@parser.Name, Int32)] {
   match s.kind {
-    @parser.CreateTable(n, _, _, _, _) => [(n, 7)]
+    @parser.CreateTable(n, cols, cons, _, _) => {
+      let out = [(n, 7)]
+      for c in cons {
+        request_parent(out, c)
+      }
+      for col in cols {
+        for c in col.constraints {
+          request_parent(out, c)
+        }
+      }
+      out
+    }
     @parser.AlterTable(n, actions) => {
       let out : Array[(@parser.Name, Int32)] = []
       for a in actions {
         out.push((n, action_lock(a.kind, pg)))
         match a.kind {
-          @parser.AddConstraint(c) =>
-            if c.kind == @parser.ForeignKey {
-              if c.parent is Some(p) {
-                out.push((p, 5))
-              }
+          @parser.AddConstraint(c) => request_parent(out, c)
+          @parser.AddColumn(col) =>
+            for c in col.constraints {
+              request_parent(out, c)
             }
           @parser.Partition(_, p) => out.push((p, 7))
           _ => ()

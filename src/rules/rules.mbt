@@ -237,11 +237,10 @@ fn constraints(
   loc : @lexer.Span,
   idx : Int32,
   pg : Int32,
-  exempt : Bool,
 ) -> Unit {
   let lock = if c.kind == @parser.ForeignKey { 5 } else { 7 }
   if c.kind == @parser.ForeignKey {
-    if !exempt && !c.not_valid {
+    if !c.not_valid {
       emit(
         out,
         10,
@@ -253,7 +252,7 @@ fn constraints(
         "Immediate validation; parent and child locks",
       )
     }
-    if !exempt && !state.index_covers(n, c.columns) {
+    if !state.index_covers(n, c.columns) {
       emit(
         out,
         13,
@@ -265,7 +264,7 @@ fn constraints(
         "Unknown pre-existing indexes are not assumed absent",
       )
     }
-  } else if !exempt && c.kind == @parser.Check && !c.not_valid && c.enforced {
+  } else if c.kind == @parser.Check && !c.not_valid && c.enforced {
     emit(
       out,
       11,
@@ -276,7 +275,7 @@ fn constraints(
       pg,
       "Use separate transactions to reduce lock lifetime",
     )
-  } else if !exempt && c.kind == @parser.NotNull {
+  } else if c.kind == @parser.NotNull {
     if pg < 18 || !c.not_valid {
       emit(
         out,
@@ -289,8 +288,7 @@ fn constraints(
         "Native NOT NULL NOT VALID requires PG18",
       )
     }
-  } else if !exempt &&
-    (c.kind == @parser.Unique || c.kind == @parser.PrimaryKey) &&
+  } else if (c.kind == @parser.Unique || c.kind == @parser.PrimaryKey) &&
     c.using_index == None {
     emit(
       out,
@@ -389,12 +387,13 @@ pub fn analyze_in(
     let mut online_lock = 0
     let mut all_new = !requests.is_empty()
     let creating = match st.kind {
-      @parser.CreateTable(_, _, _, _, _) => true
-      _ => false
+      @parser.CreateTable(n, _, _, _, _) => Some(state.key(n))
+      _ => None
     }
     for pair in requests {
       max_lock = max_lock.max(pair.1)
-      let mut is_new = state.is_new(pair.0) || creating
+      let mut is_new = state.is_new(pair.0) ||
+        creating == Some(state.key(pair.0))
       match st.kind {
         @parser.DropIndex(_, _) => {
           let ix = state.data.indexes
@@ -447,7 +446,7 @@ pub fn analyze_in(
         out,
         2,
         Warning,
-        max_lock,
+        online_lock,
         st.span,
         idx,
         pg,
@@ -537,7 +536,7 @@ pub fn analyze_in(
                 )
               }
               for cst in c.constraints {
-                constraints(out, cst, n, state, a.span, idx, pg, false)
+                constraints(out, cst, n, state, a.span, idx, pg)
               }
             }
             @parser.SetNotNull(col) if !exempt => {
@@ -586,8 +585,8 @@ pub fn analyze_in(
                 },
               )
             }
-            @parser.AddConstraint(c) =>
-              constraints(out, c, n, state, a.span, idx, pg, exempt)
+            @parser.AddConstraint(c) if !exempt =>
+              constraints(out, c, n, state, a.span, idx, pg)
             @parser.ValidateConstraint(name) if !exempt =>
               if state.same_tx_constraint(n, name) ||
                 actions.any(prior => {
@@ -660,31 +659,6 @@ pub fn analyze_in(
               })
             }
             _ => ()
-          }
-        }
-      }
-      @parser.CreateTable(n, cols, cons, _, _) => {
-        for c in cons {
-          if c.kind == @parser.ForeignKey {
-            if c.parent is Some(parent) {
-              if !state.is_new(parent) && state.lock_timeout().unwrap_or(0) <= 0 {
-                emit(
-                  out,
-                  1,
-                  Critical,
-                  5,
-                  st.span,
-                  idx,
-                  pg,
-                  "New child does not exempt an existing referenced parent",
-                )
-              }
-            }
-          }
-        }
-        for col in cols {
-          for c in col.constraints {
-            constraints(out, c, n, state, st.span, idx, pg, true)
           }
         }
       }

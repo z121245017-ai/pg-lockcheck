@@ -1,8 +1,8 @@
 {
-  "reviewed_at": "2026-12-15T18:41:34.935Z",
-  "reviewer": "Codex screenshot self-review. No independent human sign-off.",
-  "browser_receipt_sha256": "af9d02ab45b37e705f409a74c9e5e4bab8a6c7229c09ac68110231149fe8a3d3",
-  "workbench_sha256": "5f4f64295b969fd3388ae3dc7d7c3184cb6d8c5148ec30dee33f023490da57a0",
+  "reviewed_at": "2026-12-20T16:59:25.197Z",
+  "reviewer": "Local screenshot review. No independent human sign-off.",
+  "browser_receipt_sha256": "382f680dbae4b0052613ffdee41f9529d00818515609aa1fca1d999f86c6fa46",
+  "workbench_sha256": "e23db9ef2c94e913b87a20c784f4918adcd66f2e7f8789f8ff15773be257b029",
   "reference_sha256": "00374a982d5ea5d34c42e3ceeab5ed9539da8ed97d7724e7c91eb6152c050117",
   "dimensions": [
     "信息层级",
@@ -13,241 +13,242 @@
   "screenshots": [
     {
       "file": "screenshots/1440-batch.png",
-      "sha256": "276344b71a600d97203289141d06713ec8bd261c4b7922ad4327c970a2c4df66",
+      "sha256": "d9908bb8c5f19bb09b56eea36b0f0906cb3f6f73fb5a0f31cfcd529b7d84fd93",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "原句和预览上下对齐。红色 PG005 指向第 5 行，波浪线落在 CONCURRENTLY 上。改写只有一个发送边框，应用禁用。"
     },
     {
       "file": "screenshots/1440-light.png",
-      "sha256": "77d7c3b2eed56a4e7cf08695cb80d4426867a60e2396ab8b67a942f86fd52c38",
+      "sha256": "560e6d1ca37f0f89ff0991b0719b945425918bc576e4ba34ba178112c964c3c2",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "浅色表头、竖分隔和行底色接近选定稿。发送框内第一个 SET 有独立交互反馈。"
     },
     {
       "file": "screenshots/1440-dark.png",
-      "sha256": "62071cf3a6d02b32ea6858cf24997013211859e2bfad5751dd91c420f5841db0",
+      "sha256": "07f77db215ee6406c6dc17db4d4fe6d22941a425dabf4a990d76564b8a89581b",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "深色主题的超时行、冲突行和禁用按钮仍能区分。行号、规则号和文字补足颜色提示。"
     },
     {
       "file": "screenshots/1440-statement.png",
-      "sha256": "c87b09591f1ea197c87ed6e7af52b1bbf3a4c0dda0aa12817f09982112dda218",
+      "sha256": "d9d5879c29bd2c6dd82739835a26a40d5067ac3525f2e94301ffacaa7ad8a525",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "相同输入下，改写显示三个独立框。标题、原句 PG003 和应用按钮同步变化，明确提示失败后的无效索引。"
     },
     {
       "file": "screenshots/1440-conditional.png",
-      "sha256": "4ecb5a84b6053c20a5055ad80f4083151fde6d31683621624f4cbe59954c8bf6",
+      "sha256": "32cc3c8502f528c747f621882563398e98a9eeb085f664461ed875624c4f0b16",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "执行方式尚未确认，显示 EX001、必要条件和禁用应用，不绘制假定的发送框。"
     },
     {
       "file": "screenshots/1440-retained.png",
-      "sha256": "477244a7554d6293f008eb688a7a1d73bca9dc72b7e9fcde5033959b3465c9b3",
+      "sha256": "6e0473910ab6fd8e27da93abb9c133b72c1c47362a6bedebf615b56b4dadef62",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "导入的并发建索引原文与预览一致，各有一个发送框。PG002 提示缺少超时，复制和撤销替换仍可见。"
     },
     {
       "file": "screenshots/1440-reuse.png",
-      "sha256": "99847094aed7c67117553599aa8bb8a1186433fbad7a82a3d514f38bcf86ad74",
+      "sha256": "4a760ea7e27ef62029a1bd1e507b26707c34266500219d712b4512d4ceac141b",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "原文第 2、5 行与预览第 6、9 行的校验都在屏内，解释存量数据仍可能导致失败。六句原文和应用按钮同时可见。"
     },
     {
       "file": "screenshots/1440-finalize.png",
-      "sha256": "be5a919709d06b54658033bb91f32ab77ccd9e1a516bfbb4695533b2e0684f7b",
+      "sha256": "b72fbabb606c7ff5b4c9e55ee0299e98e6691d2a17e3ea86c354b1e7d30d60e0",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "定位选中 FINALIZE。两侧都保留该词，提示核实待处理标志，应用禁用。"
     },
     {
       "file": "screenshots/1440-default.png",
-      "sha256": "f437f18b90af6558dec13539999e8802a5d5adaea9f88f12625784dba2b55f66",
+      "sha256": "b2c7645cbadfd35bec5fedd367622d7c57eb1a72e6e39b7f7c131ffccbbc9eba",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "明确保留普通分离。兼容的原句和无法改成并发的原因在同屏呈现，标在第 2 行。"
     },
     {
       "file": "screenshots/1440-partitioned-reindex.png",
-      "sha256": "f468a1d3dbc469a370be997cd090ee18c2312caf6bfba2eb1efd06b7e078a64d",
+      "sha256": "4f26ba681e6f90669462a6eef2a62bf2b04ffc66d961ecb8c2a8eee00c9cf6c2",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "PG005 明确标在原句第 2 行。两侧同一批次都标出 REINDEX，未生成新的并发命令。"
     },
     {
       "file": "screenshots/1440-quoted.png",
-      "sha256": "5f912c1770ddf439eba59863460aca8b71a1e17b31d11e4073677e50c712ed25",
+      "sha256": "b90ebcb5b68bd2da8a711bc7cd294d518e44e66f55e66c80c51c55b5c71e9277",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "索引名中的分号仍在。切分后的两个边框都显示为原文片段，对比入口回到默认整批发送。"
     },
     {
       "file": "screenshots/1440-queue.png",
-      "sha256": "dcf3e006c4a35247f06ebcd5349fb9326e70ec22c0a52633f988731c95a2cb24",
+      "sha256": "4e04f4902e2ad4213de87567696228fa876dbabf8ae0980fa0c12049bedca861",
       "size": "1440×900",
       "result": "reviewed",
       "notes": "切换到锁与队列后，慢查询、等待梯形和矩阵共用右栏，左栏继续展示改写差异。"
     },
     {
       "file": "screenshots/1280-queue.png",
-      "sha256": "09fe511deffc89d5e3e7cd83a665c8d00e7060ee51e2d526dfa41eb05cc3d708",
+      "sha256": "d8e473dd47ba845845bb7d8950a166c80df0b33a01d51a222a2b6ed959b82048",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "缩短的泳道标签保留锁模式，15 秒处的标签与长查询条分开。矩阵可见八列。"
     },
     {
       "file": "screenshots/1280-timeout.png",
-      "sha256": "37857b0c846ac506badaf981b8f053a8dc9a37d2226abaf0209599c4e0900ac9",
+      "sha256": "085c40c1b5520aa1bc783c5eba8143c419345cda34cb4780444ddb8e7f5dfbc7",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "启用超时后结束点前移至第 3 秒，横轴范围不变，仍能识别短暂排队。"
     },
     {
       "file": "screenshots/1280-rewrite.png",
-      "sha256": "331437943b00a376c7ddc620e203bd07098deb458ec6ce2029f78d2a43c23964",
+      "sha256": "0886774a0643c458e963289738682b85a33082f0b6e96ede71631af5b095aa59",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "新增的两行超时与 ALTER TABLE 分别发送。应用按钮突出，下一步说明仅替换编辑器。"
     },
     {
       "file": "screenshots/1280-catalog.png",
-      "sha256": "2b80954286931a38a83fbc512188047db569ba6e853c3bda34af03f75bc67c28",
+      "sha256": "f3f2fe60088cc1c1eb3a8abf8b4f11448cfe89b0a1fdc3a156ffe6f63a51f1dd",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "五个语句的事务编号、状态、新表豁免与零发现同时可见。较长 SQL 在左侧分区滚动。"
     },
     {
       "file": "screenshots/1280-findings.png",
-      "sha256": "6aa51990fd6d3871a026b615cf084d51843edc3d03320b4ef60c9d5fd50be9dd",
+      "sha256": "d3ec045e7a8620b79387a0311f8c2668eb61fad51cdd224093f72b45d9621189",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "PG001 和 PG002 的行号、受阻操作与锁名可读。规则说明中仍有英文技术细节。"
     },
     {
       "file": "screenshots/1280-heavy-rewrite.png",
-      "sha256": "da9d7d9cda270114127871c09bf2fe78fc8cf38e8dfb6b0d98b22a80c614bb79",
+      "sha256": "34c31801001cafd37e36490960f53443f5f19c066be8b7cde9bb6a5663782a5c",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "原始约束行与提交边界警告对应，应用禁用。长索引行须横向滚动，人工步骤在右栏下方。"
     },
     {
       "file": "screenshots/1280-evidence.png",
-      "sha256": "0facdc6c3b5148d6b75b11acc9f6a03f5184b5bf6e3084e5d7d83bd95874c45d",
+      "sha256": "f0dbec0429dfebb6538a5974cb0d3d36c42010152ed581d3728abe1aab908966",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "两端哈希和实测延迟各自对齐，构建基准另列。下方样本需在面板中滚动。"
     },
     {
       "file": "screenshots/1280-english.png",
-      "sha256": "91800d55824218c3573cad942ddf2a10ccb6cee8a8da560ccc02e1094351a760",
+      "sha256": "0fe15c8735deb3a04417b99f418f4696b8abb820e4d85cc310aa69a3619f2d72",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "英文页签、原句和预览标题无覆盖，队列说明自然换行，矩阵仍在首屏。"
     },
     {
       "file": "screenshots/1280-validate-rewrite.png",
-      "sha256": "6e995896e5fdfad4c2ff446e773a0de945fd5b1bd685adf3a65779030ebc4078",
+      "sha256": "d07de5f218226067184384fbb59104c4b07ee36ab679d03f29747d9c8a651901",
       "size": "1280×800",
       "result": "reviewed",
       "notes": "PG012 强调验证阶段仍持重锁。两侧均无执行冲突，按钮仍禁用，文字解释分步提交。"
     },
     {
       "file": "screenshots/768-tablet.png",
-      "sha256": "7a213163c2b8b4f89e3873626a9393c96e94c9cfd17acdc6ac3cc1b1583f4af3",
+      "sha256": "0b9180022f980aeb8daf1977363611b421c82189baf9638e78897d6a9bb3963b",
       "size": "768×1589",
       "result": "reviewed",
       "notes": "单列先出现队列和矩阵，原句与改写在其下方，编辑器标题保留返回入口。"
     },
     {
       "file": "screenshots/390-mobile.png",
-      "sha256": "4f91c28e3585958099415e8ab7ee0176e308288c24d59bb33a9052903babb966",
+      "sha256": "456412354054e01c2776392e43b6188a31d55a6eb78fea9632d7b8ab36084d6e",
       "size": "390×1591",
       "result": "reviewed",
       "notes": "双行顶栏为图表让出整行宽度。八列矩阵、行名及图例完整。"
     },
     {
       "file": "screenshots/390-timeout.png",
-      "sha256": "d195f01de58d70a95d5c0d43c7dc6c60ffc23d14c57f3b6ff26a3e9f4fd649f8",
+      "sha256": "7e8419b813379630283af4fd3d0788c83a43258a105b132dfc3dd893588c4a93",
       "size": "390×1591",
       "result": "reviewed",
       "notes": "超时标注位于短等待条右侧，与泳道和慢查询分离，文字仍提示短暂排队。"
     },
     {
       "file": "screenshots/320-mobile.png",
-      "sha256": "9466ab91d97a116ca15c4bfadd848f37eb80196fd11e63eed7fe5f95de64139a",
+      "sha256": "4c60a921a708d0a59ffc7564eb4731d33d6b7c436d410f7096ec7a262a5e6c0f",
       "size": "320×1632",
       "result": "reviewed",
       "notes": "队列标题折行。矩阵八列仍在屏内，标签偏密。长代码行在编辑区内横向滚动。"
     },
     {
       "file": "screenshots/320-timeout.png",
-      "sha256": "3a52b5bb1819aadddc62e7a529db905d07b4e8fed8ca56f551c325ebadf59784",
+      "sha256": "0c0fa55bd96fd47d0776d7e0cf5dc1f157db0e0b043e22ecf1ac39854fd0e36f",
       "size": "320×1609",
       "result": "reviewed",
       "notes": "时间刻度与退出标注仍可分辨，勾选框保留在控制行。矩阵行名占比较高。"
     },
     {
       "file": "screenshots/390-batch.png",
-      "sha256": "f9115099cad1a7ade67e60ba1b3103a6ea406061667da82e6643293275f18236",
+      "sha256": "7031283a4f5d4a2b8f9db987040040774dc5304d556c41ff923d78bf09bfe490",
       "size": "390×1598",
       "result": "reviewed",
       "notes": "先展示执行方式、冲突、下一步和跳转，再展示发送框和 SQL。底部预览保留第 5 行标记。"
     },
     {
       "file": "screenshots/390-statement.png",
-      "sha256": "644b7813e3addb0e0f4d0575be556df7d1d26a606c96ccbc2dacf85ed08f72de",
+      "sha256": "4bca053ccace8d67554d7302b088dfba972eb6c532b6b80ac3cf9fc8914ca19e",
       "size": "390×1573",
       "result": "reviewed",
       "notes": "输入未变。三个分开的发送框和高亮应用与逐句判断一致，两个代码区均能返回结论。"
     },
     {
       "file": "screenshots/390-conditional.png",
-      "sha256": "b41c279f6c06be6326604d14053f3ddf2da47ce5d77eba22dca8ea0b26ce74b8",
+      "sha256": "dfce66d4e6b0fae2cc3ec47a4aa41f97c389b661516bd24a96bf8d150e8de69e",
       "size": "390×1457",
       "result": "reviewed",
       "notes": "缺少执行条件时，提示确认事务与自动提交。未显示虚构的发送组，应用保持禁用。"
     },
     {
       "file": "screenshots/390-retained.png",
-      "sha256": "0f0607af7ff52adc29a5f23439520d67a32a16d99ae050582b03b47773e2c2cf",
+      "sha256": "56facde387c42466bfe602b4d96ca1df0d7cf142859c05f6322da571400038cd",
       "size": "390×1570",
       "result": "reviewed",
       "notes": "单行导入的 SQL 在该宽度下可完整阅读，原句和预览一致。保留建议与超时提醒并列。"
     },
     {
       "file": "screenshots/390-reuse.png",
-      "sha256": "f29e513cafd348dfa660378f53f285d32b23071643678e42de3bb269e03b76e6",
+      "sha256": "fb5fb3b4a29b31c9fc2b155b4d0f18d28318790b4f2ccdbf67fbc1af6ccb860d",
       "size": "390×1713",
       "result": "reviewed",
       "notes": "两次校验在原句和预览中保留，应用与跳转位于发送分组之前。长约束行在面板内横向查看。"
     },
     {
       "file": "screenshots/390-finalize.png",
-      "sha256": "132acc3acd99352744586524d85708f9d91b0a2b291cbca9a86992417961f3fb",
+      "sha256": "6e6fedd77faa97e98bc265268d6bbe7810e2b409da143e8f985c3921866a8c64",
       "size": "390×1598",
       "result": "reviewed",
       "notes": "收尾语义和 pg_inherits 提示完整。点击定位并返回后仍保留原句和执行方式。"
     },
     {
       "file": "screenshots/390-quoted.png",
-      "sha256": "b1e230dd8570acab5da94810c4e359df9c3e6f6a991040e3543f69141325516f",
+      "sha256": "9416dc6af0ac69cdb59e861a4afa702deee1470de58a35421fafc426c087d737",
       "size": "390×1643",
       "result": "reviewed",
       "notes": "切换配置后显示 EX007、禁用应用，片段并排显示，返回整批的入口仍在同一驱动内。"
     },
     {
       "file": "screenshots/320-execution.png",
-      "sha256": "4f85b753bd76869c10c2977b700376c51c49384e9a5404b4274c162f8486a2c8",
+      "sha256": "d5ba823c90b7c03f49bffede05463bbe78fa5f1ef9f27c1255e37dcd008ad383",
       "size": "320×568",
       "result": "reviewed",
       "notes": "首个视口完整显示 PG005、原因、下一步、两个操作及编辑和预览跳转。"
     }
-  ]
+  ],
+  "method": "Reviewed all 34 frames in viewport groups, with desktop and narrow-screen spot checks at full size. Compared final captures to reviewed frames. 19 matched byte-for-byte, 14 differed only in the footer, and the benchmark panel was rechecked at full size."
 }

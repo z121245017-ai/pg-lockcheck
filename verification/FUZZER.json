@@ -4,7 +4,7 @@
   "api_comparisons": 5000,
   "panics": 0,
   "timeouts": 0,
-  "max_seed_ms": 6.824665999999979,
+  "max_seed_ms": 10.95879100000002,
   "digest": "f4adae126e895c92cddb6d6bf415161d377eefa21189e36ede2e7a294e27a7e9",
   "corpus_cases_used": 42,
   "mutation_counts": [

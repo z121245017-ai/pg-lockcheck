@@ -279,6 +279,24 @@ async function executionFlow(width) {
   await page.evaluate(() => scrollTo(0, 0));
   if (width === 1440) {
     await screenshot("1440-light");
+    // The headless shell and desktop Chrome have different clipboard defaults.
+    // Exercise both real permission states inside this isolated context.
+    await context.grantPermissions([]);
+    await page.locator("#copy-source").click();
+    await page.waitForFunction(() =>
+      document.getElementById("toast").textContent.includes("请手动复制"),
+    );
+    assert(
+      await text.evaluate(
+        (el) =>
+          document.activeElement === el &&
+          el.selectionStart === 0 &&
+          el.selectionEnd === el.value.length,
+      ),
+    );
+    assert.equal(await text.inputValue(), sql);
+    checks.push("denied clipboard access selects the full original SQL");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.locator("#copy-source").click();
     await page.waitForFunction(
       () => document.getElementById("toast").textContent === "已复制原始 SQL",
@@ -287,7 +305,16 @@ async function executionFlow(width) {
     );
     assert.equal(await text.inputValue(), sql);
     assert(await apply.isDisabled());
-    checks.push("copy original via clipboard succeeds without applying");
+    assert(
+      await page.evaluate(
+        async (original) => (await navigator.clipboard.readText()) === original,
+        sql,
+      ),
+    );
+    await context.clearPermissions();
+    checks.push(
+      "granted clipboard readback matches the original SQL without applying",
+    );
     await page.locator("#theme").click();
     await screenshot("1440-dark");
     await page.locator("#theme").click();

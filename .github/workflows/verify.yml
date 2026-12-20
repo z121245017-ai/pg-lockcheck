@@ -1,0 +1,72 @@
+name: Verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: MoonBit, Chromium and PostgreSQL 18
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install MoonBit and Chromium
+        run: |
+          bash scripts/install-moon.sh
+          npm ci
+          PLAYWRIGHT_BROWSERS_PATH="$PWD/.tools/browsers" npx playwright install --with-deps chromium
+
+      - name: Install PostgreSQL 18 from PGDG
+        run: |
+          if ! grep -qs 'apt.postgresql.org/pub/repos/apt' /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; then
+            key=/usr/share/keyrings/pgdg.asc
+            curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee "$key" >/dev/null
+            echo "deb [signed-by=$key] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-18 postgresql-client-18 fonts-noto-cjk
+          bindir=/usr/lib/postgresql/18/bin
+          export PATH="$bindir:$PATH"
+          echo "$bindir" >> "$GITHUB_PATH"
+          test "$(pg_config --bindir)" = "$bindir"
+          postgres --version
+
+      - name: Build the postgres driver and install Squawk separately
+        run: |
+          export GOBIN="$RUNNER_TEMP/migrate-bin"
+          go install -tags postgres -ldflags="-X main.Version=v4.19.0" github.com/golang-migrate/migrate/v4/cmd/migrate@v4.19.0
+          "$GOBIN/migrate" -version
+          echo "MIGRATE=$GOBIN/migrate" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/squawk" --no-audit --no-fund --ignore-scripts squawk-cli@2.75.0
+          echo "SQUAWK_BIN=$RUNNER_TEMP/squawk/node_modules/@squawk-cli/linux-x64/bin/squawk" >> "$GITHUB_ENV"
+
+      - name: Check the shipped artifacts in an isolated cluster
+        run: |
+          sha256sum -c dist/SHA256SUMS
+          npm run test:postgres
+
+      - name: Rebuild and verify with live PostgreSQL and Squawk
+        env:
+          PG_LOCKCHECK_POSTGRES: '1'
+        run: |
+          npm run verify
+          npm run test:public
+          sha256sum -c dist/SHA256SUMS

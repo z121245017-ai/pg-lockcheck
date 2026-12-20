@@ -1,0 +1,1959 @@
+{
+  "version": "squawk 2.75.0",
+  "platform": "darwin-arm64",
+  "executable_sha256": "7bf59e81ba20e523cf31bfad4cb2664fec300456bf9014b35cba6d49e5d5c5aa",
+  "fixture_sha256": "44769679bf6351634d89b9d561005ebaac34c6aa873ba2e75f6423ce1e179113",
+  "results": [
+    {
+      "name": "PG001 positive",
+      "sql_sha256": "c255071cc4129e1f45f19ba50757dbc0bf06f75fe5c22e15b43951d96d556b3b",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG001 negative",
+      "sql_sha256": "c2cb6370ccd392cb8a00634707eee0df8bf21e766749efcd1404f7e52f6cee6d",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 23
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 37
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 43
+        }
+      ]
+    },
+    {
+      "name": "PG002 positive",
+      "sql_sha256": "22ccbab5decb7d08edd067eb181d5d530666e8f0e832dd143b1f7598a4f2e52d",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG002 negative",
+      "sql_sha256": "5fccca2e119a20d57e8fe28c77759478f7a488d7eb0d6e508b17aaf7fd7d75d4",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 29
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 29
+        }
+      ]
+    },
+    {
+      "name": "PG003 positive",
+      "sql_sha256": "55d6bef7013c4c019617cc540ddb1abe4724253e0e06cb1b8b072663bb1177c4",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-concurrent-index-creation",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG003 negative",
+      "sql_sha256": "22ccbab5decb7d08edd067eb181d5d530666e8f0e832dd143b1f7598a4f2e52d",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG004 positive",
+      "sql_sha256": "0dd788e4f6971d21bbb2887c61085ab4f40b6844f893e71fa512859fb68caa59",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-concurrent-index-deletion",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG004 negative",
+      "sql_sha256": "2f47b3588a709e923c3a5734a4fda3e13bb9507b1c4e4c6f9382163ff0581ec3",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG005 positive",
+      "sql_sha256": "b0663d1ff0deb7d04b9372ec68d0749ddae422290d5135c10ef8c1b0aec3f0d5",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "ban-concurrent-index-creation-in-transaction",
+          "line": 1,
+          "column": 20
+        }
+      ]
+    },
+    {
+      "name": "PG005 negative",
+      "sql_sha256": "22ccbab5decb7d08edd067eb181d5d530666e8f0e832dd143b1f7598a4f2e52d",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG006 positive",
+      "sql_sha256": "4160edbfcd6bfcef6ba1471858b02046204125ff2468f30f26db85de28d4cbd7",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=11.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "adding-field-with-default",
+          "line": 1,
+          "column": 35
+        }
+      ]
+    },
+    {
+      "name": "PG006 negative",
+      "sql_sha256": "3cb7d60df0d2068c3c1040755d526988346a5913c5b1586413706427f31a79e0",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=11.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-timestamp-tz",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG007 positive",
+      "sql_sha256": "76fb32c4b8d617cae9b5a0745b4eda6c6b0084237e5215ffd68b02e6dce8f11c",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "adding-required-field",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG007 negative",
+      "sql_sha256": "27c5f3e29df84ae140209d118333482a0a87a6576c910d6f4714f29d37eb35c2",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG008 positive",
+      "sql_sha256": "5bb024891fe536298daffab757e674d1e1b7d1b36bfbb570fcfce8ad2b4e7ae9",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=12.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "adding-not-nullable-field",
+          "line": 1,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "PG008 negative",
+      "sql_sha256": "99ce3203db48ddc44ddf32755f0384c4160ef4845da0e81ac5232dcb6b787017",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=12.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 78
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 115
+        }
+      ]
+    },
+    {
+      "name": "PG009 positive",
+      "sql_sha256": "59d89ea8d02b51ed3f6f8ef8259f2a53632d523d1c0b18b1451409ca92a1ff60",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "changing-column-type",
+          "line": 1,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "PG009 negative",
+      "sql_sha256": "661c62b7820781e93a3d99335483d594b3211f84907033a7d73b6026c5d25394",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-text-field",
+          "line": 1,
+          "column": 18
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 31
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 31
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 45
+        },
+        {
+          "rule": "changing-column-type",
+          "line": 1,
+          "column": 53
+        },
+        {
+          "rule": "prefer-text-field",
+          "line": 1,
+          "column": 58
+        }
+      ]
+    },
+    {
+      "name": "PG010 positive",
+      "sql_sha256": "8f0962acba84a2a870d0d29e604a6eedf8fd80a619717eda26db1df2780bcd4e",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "adding-foreign-key-constraint",
+          "line": 1,
+          "column": 19
+        }
+      ]
+    },
+    {
+      "name": "PG010 negative",
+      "sql_sha256": "b233ac6d66a4675313e5705fabc211bbfe7ace0ab406a59134a1424124c39d25",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG011 positive",
+      "sql_sha256": "a39bfec849a80e976c362853eee1efc557dcd6b4b6c3a3f5e34ed6495cbb7816",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG011 negative",
+      "sql_sha256": "e865fa53d6986fdbbd1e39bec8f3866d302be5236ab433f736d713fddcf2bc27",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG012 positive",
+      "sql_sha256": "a1e19ececdf457d4ebea1e46a50963f6de4396a2c2e9ce6c77d23af73fb1a377",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 1,
+          "column": 74
+        }
+      ]
+    },
+    {
+      "name": "PG012 negative",
+      "sql_sha256": "ec6701a36d6c4203fbcfeee2caa6a68c14cd31ce63967bd50200a3439f517124",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 68
+        }
+      ]
+    },
+    {
+      "name": "PG013 positive",
+      "sql_sha256": "7770fdec2038bcb6463e3757ab873d7c05f81035323630af28093b2979245ed2",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG013 negative",
+      "sql_sha256": "c44033d126383069abb8684d0c0593f2ceee3bbf70d0ac601cacc5b879ed1c90",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 56
+        }
+      ]
+    },
+    {
+      "name": "PG014 positive",
+      "sql_sha256": "28a8f17c0585efa7ca2a31ec197141d759cd42d814ad6fd84684259c2062db7c",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "disallowed-unique-constraint",
+          "line": 1,
+          "column": 19
+        }
+      ]
+    },
+    {
+      "name": "PG014 negative",
+      "sql_sha256": "a6790935a23f603db4457261b5f8d14e373fe8d22fdfc2683e8e3bab9737cef8",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 59
+        }
+      ]
+    },
+    {
+      "name": "PG015 positive",
+      "sql_sha256": "419aeac8f569ce4432c8841bf1511d4a533a278579b788915d3d5027973b4221",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "ban-drop-column",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG015 negative",
+      "sql_sha256": "c255071cc4129e1f45f19ba50757dbc0bf06f75fe5c22e15b43951d96d556b3b",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG016 positive",
+      "sql_sha256": "e77b47c13cf84dc6cf8a6aa078686a99ebe4beb5deb1eef2fde5a147fb383130",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "renaming-column",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG016 negative",
+      "sql_sha256": "d73de579298993da9219ce05503c02d3dde6f1045599f2b2e5a8101165792ba2",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG017 positive",
+      "sql_sha256": "ff155beb399f8dfd68c9f0053be5e40f02d721f98d16caa3d1b8ac3d8c87ae8e",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=14.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "require-concurrent-partition-detach",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG017 negative",
+      "sql_sha256": "578aa3f25805ab15056d969b21e06d7099fe1b7f5df6608b9bb7092a0c786be8",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=14.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG018 positive",
+      "sql_sha256": "a64abed38e9fce12bbe1deefe6b5d71d6568956e870f134cb65d820dd18439d2",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG018 negative",
+      "sql_sha256": "5d65f0320f9024fb49dc33d2f6559cc957c7acd81f47c7cddff55ca0ce0c173e",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG019 positive",
+      "sql_sha256": "12ab902f9557bfd9d3f135ea844e1ae6a1f3b9de1cb3f01145735e60aa8d284e",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 27
+        }
+      ]
+    },
+    {
+      "name": "PG019 negative",
+      "sql_sha256": "03e2af8e98cfc71c1e612871e9b853d008036bfbe1cf8bdcf5ab32ab57e0c5e4",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG020 positive",
+      "sql_sha256": "fdfea4fb7ea3587ea38b4eb050165956aad6394040745aad3e37f045b08f462f",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 7
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 27
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 51
+        }
+      ]
+    },
+    {
+      "name": "PG020 negative",
+      "sql_sha256": "f8d2f7d2d2133fc67100e3c9fd8d7727de1819f67dbbd172334b8e2a83963285",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 21
+        },
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 39
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 45
+        }
+      ]
+    },
+    {
+      "name": "PG006 serial bigserial positive",
+      "sql_sha256": "07caeb47f3473b672d8967c27d250f3b6b0127df35c3ffe26c0da906c9d20149",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 72
+        },
+        {
+          "rule": "adding-field-with-default",
+          "line": 1,
+          "column": 92
+        },
+        {
+          "rule": "prefer-identity",
+          "line": 1,
+          "column": 92
+        }
+      ]
+    },
+    {
+      "name": "PG006 serial control nullable bigint",
+      "sql_sha256": "da1055d65bbb5c5c17c0fe0c975651e0ac3a9b3ce5d91980761fb00205593209",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 72
+        }
+      ]
+    },
+    {
+      "name": "column FK / existing parent",
+      "sql_sha256": "6124615b0894794b6407bb47f47064272ca86302713249f2d8bd0039429b6b27",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "column FK / new parent",
+      "sql_sha256": "f45ee5f3b36a092ea91642e9db281c602615c3403a5213e409f49f3f4633cb30",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 2,
+          "column": 24
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 3,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "table FK / existing parent",
+      "sql_sha256": "a27e85cb59bd3df741ad41c8ef1eebad068af15a8fa269e9448959ec1cb4796c",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "table FK / new parent",
+      "sql_sha256": "2ff73a4eb71615cad99c43af2a72c533696c4f12ea6e68ee3f6594b5e8972fd0",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 2,
+          "column": 24
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 3,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "named inline FK",
+      "sql_sha256": "ff03aa196b71c57dab0663aa55a46047195d299713649877a276ce1510b30124",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 1,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 1,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "name": "add column on new child",
+      "sql_sha256": "b9a2d3c5da3220ba3f70f3ea5d558015aaa8ada51dacb9dc15ae954374e046e0",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 2,
+          "column": 22
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 3,
+          "column": 26
+        }
+      ]
+    },
+    {
+      "name": "index after COMMIT / batch",
+      "sql_sha256": "9c90002571e733b23e6709a13ce180f6ef9b0dfb4b8bcf62d6298fe2f9664dab",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "index after COMMIT / migrate",
+      "sql_sha256": "9c90002571e733b23e6709a13ce180f6ef9b0dfb4b8bcf62d6298fe2f9664dab",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "index after COMMIT / migrate-multi",
+      "sql_sha256": "9c90002571e733b23e6709a13ce180f6ef9b0dfb4b8bcf62d6298fe2f9664dab",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "index after COMMIT / statement",
+      "sql_sha256": "9c90002571e733b23e6709a13ce180f6ef9b0dfb4b8bcf62d6298fe2f9664dab",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-robust-stmts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "PG019 after ROLLBACK TO s",
+      "sql_sha256": "5135be247ccfd9e1d8e9b35fdcf45b765073a7bdbfaf62361b6de5b48e67a332",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 6,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG020 after ROLLBACK TO s",
+      "sql_sha256": "5135be247ccfd9e1d8e9b35fdcf45b765073a7bdbfaf62361b6de5b48e67a332",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 6,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "proof after ROLLBACK TO s",
+      "sql_sha256": "b1500152117151f59ae183546c971a7ec65ea45a07b9577d1c7ea0821792b9f0",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 4,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "PG019 after RELEASE s",
+      "sql_sha256": "8a4310a4af228625cb832955bfa5f0ab6b4cf33950d18644bb0680ad0792d9d7",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 6,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "PG020 after RELEASE s",
+      "sql_sha256": "8a4310a4af228625cb832955bfa5f0ab6b4cf33950d18644bb0680ad0792d9d7",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 6,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "proof after RELEASE s",
+      "sql_sha256": "f551aa038725028775dd2327a5b93073032fe97ca3cd1fd515574fff7ab24ea6",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=17.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "constraint-missing-not-valid",
+          "line": 4,
+          "column": 15
+        }
+      ]
+    },
+    {
+      "name": "rollback to released savepoint",
+      "sql_sha256": "694b1632e6003d1ba295cb45c51096b581b02198add1d5ef9b083d1591fd9ba8",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 3,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "rewrite with savepoint",
+      "sql_sha256": "c23076e303bf358d2a2d2774cc0ed5f2892e53c3861f4d2cf0f4e92efe0b55d1",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "require-concurrent-index-creation",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "name": "drop clears exemption",
+      "sql_sha256": "2a25101cf7ff1a20190afdbdf5fc7efecd1e41875d2a880a6b8d6c581b204ae1",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 2,
+          "column": 18
+        },
+        {
+          "rule": "ban-drop-table",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        }
+      ]
+    },
+    {
+      "name": "rename transfers exemption",
+      "sql_sha256": "3435db527a28f0e2ef2f65587542ee9b29f7fe18eb41ac41a45667bb3d7eb77f",
+      "args": [
+        "--config",
+        "empty.toml",
+        "--reporter=json",
+        "--pg-version=18.0"
+      ],
+      "exit": 1,
+      "warnings": [
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 2,
+          "column": 18
+        },
+        {
+          "rule": "require-lock-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "require-statement-timeout",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "rule": "renaming-table",
+          "line": 3,
+          "column": 15
+        },
+        {
+          "rule": "prefer-bigint-over-int",
+          "line": 4,
+          "column": 21
+        }
+      ]
+    }
+  ]
+}

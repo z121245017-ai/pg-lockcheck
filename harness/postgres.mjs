@@ -1,5 +1,7 @@
 // Only private clusters created here. No ambient connection options or supplied DSNs.
 import fs from "node:fs";
+import { compareIntent } from "./intent-postgres.mjs";
+import { js, wasm } from "./runtime.mjs";
 import path from "node:path";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
@@ -37,8 +39,7 @@ const runner = (version.stderr + version.stdout).trim();
 assert.match(runner, /^v?4\.19\.0$/);
 const server = pg("postgres", ["--version"]).stdout.trim();
 assert.match(server, /\b18\./);
-const base = "813660ab";
-const baselineOnly = process.argv.includes("--baseline");
+const ref = process.env.PG_LOCKCHECK_BASELINE_REF?.trim();
 const root = fs.realpathSync(
   fs.mkdtempSync(
     path.join(process.platform === "win32" ? tmpdir() : "/tmp", "pgl-"),
@@ -67,7 +68,7 @@ const query = (db, ...commands) =>
 const receipt = {
   server,
   runner,
-  baseline: base,
+  baseline: { status: ref ? "unavailable" : "not_requested" },
   isolated: false,
   artifacts: {},
   plans: [],
@@ -82,7 +83,9 @@ const fk =
 const setup =
   "CREATE TABLE teams(id int PRIMARY KEY); CREATE TABLE users(id int PRIMARY KEY, email text, team_id int); INSERT INTO teams VALUES (1); INSERT INTO users VALUES (1,'a',1);";
 const trace = (name, ...commands) => {
-  const values = query("postgres", ...commands).split("\n");
+  const values = query("postgres", ...commands)
+    .split("\n")
+    .filter(Boolean);
   receipt.observations.push({ name, commands, values });
   return values;
 };
@@ -132,10 +135,32 @@ function migrateSql(db, sql, split) {
     dirty: dirty === "t",
   };
 }
-async function artifact(label, dir) {
+// Earlier public builds expose only a runner-independent rewrite API.
+// Pass --runner only to builds that actually model the sending protocol.
+function bindBuild(dir, core, peer) {
+  const runnerAware = typeof core.execution_check_json === "function";
+  if (peer)
+    assert(runnerAware, "Current build must expose execution_check_json");
+  else if (!runnerAware && typeof core.rewrite_migration_json !== "function")
+    return;
+  return {
+    dir,
+    runnerAware,
+    runnerArgs: (mode) => (runnerAware ? ["--runner", mode] : []),
+    plan(sql, mode) {
+      const result = runnerAware
+        ? core.execution_check_json(sql, 18, 15, mode)
+        : core.rewrite_migration_json(sql, 18);
+      if (peer)
+        assert.equal(result, peer.execution_check_json(sql, 18, 15, mode));
+      return JSON.parse(result);
+    },
+  };
+}
+function artifact(label, build) {
+  const { dir } = build;
   const cli = path.join(dir, "bin/pg-lockcheck.mjs"),
     lib = path.join(dir, "dist/core/pg-lockcheck.mjs");
-  const core = await import(pathToFileURL(lib));
   receipt.artifacts[label] = {
     cli: sha(read(cli)),
     js: sha(read(lib)),
@@ -144,16 +169,12 @@ async function artifact(label, dir) {
   for (const [scenario, source] of Object.entries({
     index,
     fk,
-    ...(label === "candidate"
-      ? {
-          ordinary: "CREATE INDEX idx_u ON users(email);",
-          prefix:
-            "SET lock_timeout = '2s';\nSET statement_timeout = '30s';\n" +
-            index,
-          quoted: 'CREATE INDEX CONCURRENTLY "idx;u" ON users(email);',
-          simple: "ALTER TABLE users ADD COLUMN note text;",
-        }
-      : {}),
+    ordinary: "CREATE INDEX idx_u ON users(email);",
+    prefix:
+      "SET lock_timeout = '2s';\nSET statement_timeout = '30s';\n" + index,
+    quoted: 'CREATE INDEX CONCURRENTLY "idx;u" ON users(email);',
+    simple: "ALTER TABLE users ADD COLUMN note text;",
+    afterCommit: "BEGIN; COMMIT; " + index,
   })) {
     const fixture = path.join(root, scenario + ".sql");
     fs.writeFileSync(fixture, source);
@@ -166,16 +187,11 @@ async function artifact(label, dir) {
         "18",
         "--format",
         "json",
-        ...(label === "candidate" ? ["--runner", mode] : []),
+        ...build.runnerArgs(mode),
       ];
       const report = run(process.execPath, [cli, ...args, "--rewrite"], false);
       const plan = JSON.parse(report.stdout);
-      const api = JSON.parse(
-        label === "baseline"
-          ? core.rewrite_migration_json(source, 18)
-          : core.execution_check_json(source, 18, 15, mode),
-      );
-      assert.deepEqual(api, plan);
+      assert.deepEqual(build.plan(source, mode), plan);
       const original = run(process.execPath, [cli, ...args], false);
       const before = JSON.parse(original.stdout);
       receipt.plans.push({
@@ -188,8 +204,8 @@ async function artifact(label, dir) {
         exit: report.status,
         status: plan.status,
         can_apply: plan.can_apply,
-        source_compatibility: plan.original?.execution.compatibility,
-        preview_compatibility: plan.analysis.execution?.compatibility,
+        source_compatibility: plan.original?.execution?.compatibility,
+        preview_compatibility: plan.analysis?.execution?.compatibility,
         reason: plan.decision?.en,
         next: plan.decision?.next_en,
         sql: plan.sql,
@@ -223,10 +239,10 @@ async function artifact(label, dir) {
           scenario,
           mode,
           kind,
-          negative_control:
-            label === "candidate" &&
-            (kind === "source" ? before.execution : plan.analysis.execution)
-              .compatibility !== "compatible",
+          negative_control: build.runnerAware
+            ? (kind === "source" ? before.execution : plan.analysis.execution)
+                .compatibility !== "compatible"
+            : null,
           ...result,
           indexes: JSON.parse(indexes),
           fk_exists: !!fkState,
@@ -249,25 +265,54 @@ async function artifact(label, dir) {
     }
   }
 }
-function materialize(revision, name) {
-  const old = path.join(root, name);
-  for (const f of [
+// A trusted, locally available build is optional. Never fetch an object,
+// infer a range, or execute Git in a default run.
+async function optionalBaseline() {
+  if (!ref) return;
+  const git = (...args) =>
+    run("git", ["--no-replace-objects", ...args], false, {
+      env: { ...env, GIT_NO_LAZY_FETCH: "1", GIT_ALLOW_PROTOCOL: "" },
+      encoding: "buffer",
+    });
+  const revision = git(
+    "rev-parse",
+    "--verify",
+    "--end-of-options",
+    ref + "^{commit}",
+  )
+    .stdout.toString()
+    .trim();
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)) return;
+  const dir = path.join(root, "baseline");
+  for (const file of [
     "bin/pg-lockcheck.mjs",
     "dist/core/pg-lockcheck.mjs",
     "dist/core/pg-lockcheck.wasm",
   ]) {
-    const dest = path.join(old, f);
+    const blob = git("cat-file", "blob", revision + ":" + file);
+    if (blob.status !== 0) return;
+    const dest = path.join(dir, file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(
-      dest,
-      run("git", ["show", revision + ":" + f], true, { encoding: "buffer" })
-        .stdout,
-    );
+    fs.writeFileSync(dest, blob.stdout);
   }
-  return old;
+  const core = await import(
+    pathToFileURL(path.join(dir, "dist/core/pg-lockcheck.mjs"))
+  );
+  const build = bindBuild(dir, core);
+  if (build)
+    receipt.baseline = {
+      status: "available",
+      revision,
+      runner_aware: build.runnerAware,
+    };
+  return build;
 }
 try {
-  const old = materialize(base, "baseline");
+  const baseline = await optionalBaseline();
+  if (ref && !baseline)
+    console.warn(
+      "Optional baseline unavailable (local commit with compatible artifacts required). Running all current checks.",
+    );
   pg("initdb", [
     "-D",
     data,
@@ -293,25 +338,24 @@ try {
   verify("postgres");
   receipt.isolated = true;
   receipt.version = query("postgres", "SHOW server_version");
-  await artifact("baseline", old);
-  if (!baselineOnly) await artifact("candidate", process.cwd());
-  if (!baselineOnly) {
-    const { compareIntent } = await import("./intent-postgres.mjs");
-    receipt.intent = await compareIntent({
-      root,
-      run,
-      sha,
-      materialize,
-      verify,
-      query,
-      migrateSql,
-      bin,
-      port,
-      user,
-      env,
-      pg,
-    });
-  }
+  const candidate = bindBuild(process.cwd(), js, wasm);
+  artifact("candidate", candidate);
+  if (baseline) artifact("baseline", baseline);
+  receipt.intent = await compareIntent({
+    root,
+    run,
+    sha,
+    candidate,
+    baseline,
+    verify,
+    query,
+    migrateSql,
+    bin,
+    port,
+    user,
+    env,
+    pg,
+  });
   query("postgres", setup);
   const probe = (name, sql) => {
     verify("postgres");
@@ -353,6 +397,10 @@ try {
   probe(
     "commit followed by index",
     "BEGIN; COMMIT; CREATE INDEX CONCURRENTLY idx_post ON users(email)",
+  );
+  probe(
+    "released savepoint",
+    "BEGIN; SAVEPOINT s; ALTER TABLE users ADD col int; RELEASE s; ROLLBACK TO s;",
   );
   probe("reindex option", "REINDEX (CONCURRENTLY FALSE) INDEX users_pkey");
   probe(
@@ -415,6 +463,50 @@ try {
     "SELECT mode FROM pg_locks WHERE pid=pg_backend_pid() AND relation='users'::regclass AND granted ORDER BY mode";
   trace("same transaction", "BEGIN", add, validate, locks, "ROLLBACK");
   trace("separate commits", add, "BEGIN", validate, locks, "COMMIT");
+  const parentLocks = locks.replace("'users'", "'teams'");
+  for (const [kind, ddl] of [
+    ["column", "CREATE TABLE child(id int REFERENCES teams(id))"],
+    ["named", "CREATE TABLE child(id int CONSTRAINT fk REFERENCES teams(id))"],
+    [
+      "identity",
+      "CREATE TABLE child(id int GENERATED BY DEFAULT AS IDENTITY (START WITH 1) REFERENCES teams(id))",
+    ],
+    [
+      "stored",
+      "CREATE TABLE child(id int GENERATED ALWAYS AS (1) STORED REFERENCES teams(id))",
+    ],
+    [
+      "table",
+      "CREATE TABLE child(id int, FOREIGN KEY(id) REFERENCES teams(id))",
+    ],
+    [
+      "add column",
+      "CREATE TABLE child(); ALTER TABLE child ADD id int REFERENCES teams(id)",
+    ],
+  ])
+    trace(
+      "parent lock " + kind,
+      "BEGIN",
+      "SAVEPOINT s",
+      ddl,
+      parentLocks,
+      "ROLLBACK TO s",
+      "SELECT 'after rollback'",
+      parentLocks,
+      "ROLLBACK",
+    );
+  for (const end of ["ROLLBACK TO s", "RELEASE s"]) {
+    trace(
+      "locks after " + end,
+      "BEGIN",
+      "SAVEPOINT s",
+      "UPDATE users SET email='b'",
+      "ALTER TABLE users ADD col int",
+      end,
+      locks,
+      "ROLLBACK",
+    );
+  }
 } finally {
   if (started || fs.existsSync(path.join(data, "postmaster.pid"))) {
     pg("pg_ctl", ["-D", data, "-w", "-t", "25", "-m", "fast", "stop"]);
@@ -439,27 +531,29 @@ console.log(
 // even on a failed assertion; never turn a blocked preview into a skipped pass.
 function verifyResults() {
   assert(receipt.stopped && receipt.cleaned && receipt.isolated);
-  assert.equal(receipt.runs.length, baselineOnly ? 8 : 32);
-  for (const row of receipt.runs) {
-    const { label, scenario, mode, kind } = row;
+  const candidate = receipt.runs.filter((r) => r.label === "candidate");
+  assert.equal(candidate.length, 28);
+  assert.equal(receipt.plans.filter((p) => p.label === "candidate").length, 14);
+  assert.equal(
+    receipt.runs.length,
+    candidate.length * (receipt.baseline.status === "available" ? 2 : 1),
+  );
+  for (const row of candidate) {
+    const { scenario, mode, kind } = row;
     const preview = kind === "preview",
       multi = mode === "migrate-multi";
     const fail =
-      (label === "baseline" && preview) ||
-      (label === "candidate" &&
-        ((!multi &&
-          (scenario === "prefix" ||
-            (preview && ["fk", "ordinary"].includes(scenario)))) ||
-          (multi && scenario === "quoted")));
+      (!multi &&
+        (["prefix", "afterCommit"].includes(scenario) ||
+          (preview && ["fk", "ordinary"].includes(scenario)))) ||
+      (multi && scenario === "quoted");
     assert.equal(row.exit, fail ? 1 : 0, JSON.stringify(row));
     assert.equal(row.dirty, fail);
     if (fail) {
       assert.match(
         row.output,
         multi
-          ? label === "baseline"
-            ? /near "stop"/i
-            : /unterminated quoted identifier/i
+          ? /unterminated quoted identifier/i
           : /cannot run inside a transaction block/i,
       );
       assert.deepEqual(row.sqlstates, [multi ? "42601" : "25001"]);
@@ -467,7 +561,9 @@ function verifyResults() {
     } else {
       assert.deepEqual(row.sqlstates, []);
       if (
-        ["index", "ordinary", "prefix", "quoted"].includes(scenario) ||
+        ["index", "ordinary", "prefix", "quoted", "afterCommit"].includes(
+          scenario,
+        ) ||
         (scenario === "fk" && preview)
       ) {
         assert.equal(row.indexes.length, 1);
@@ -483,21 +579,23 @@ function verifyResults() {
     assert.equal(row.note_added, scenario === "simple");
   }
   for (const p of receipt.plans) {
-    if (p.label === "baseline") {
-      assert.equal(p.exit, 0);
-      assert.equal(p.status, "SAFE");
-      continue;
-    }
+    if (p.label === "baseline") continue;
     const multi = p.mode === "migrate-multi";
     const pass =
       p.scenario === "index" ||
       p.scenario === "simple" ||
-      (multi ? ["prefix", "ordinary"] : ["quoted"]).includes(p.scenario);
+      (multi ? ["prefix", "ordinary", "afterCommit"] : ["quoted"]).includes(
+        p.scenario,
+      );
     assert.equal(p.exit, pass ? 0 : 1, JSON.stringify(p));
     assert.equal(
       p.can_apply,
       p.scenario === "simple" || (multi && p.scenario === "ordinary"),
     );
+    if (p.scenario === "afterCommit") {
+      assert.equal(p.source_compatibility, multi ? "compatible" : "conflict");
+      assert.equal(p.source_exit, multi ? 0 : 1);
+    }
     if (["index", "prefix", "quoted"].includes(p.scenario))
       assert.equal(p.sql, p.source);
     if (!pass) assert.notEqual(p.status, "SAFE");
@@ -512,6 +610,27 @@ function verifyResults() {
     held.values.includes("ShareUpdateExclusiveLock") &&
       released.values.includes("ShareUpdateExclusiveLock"),
   );
+  const observed = (name) =>
+    receipt.observations.find((o) => o.name === name).values;
+  for (const kind of [
+    "column",
+    "named",
+    "identity",
+    "stored",
+    "table",
+    "add column",
+  ]) {
+    assert.deepEqual(
+      observed("parent lock " + kind),
+      ["AccessShareLock", "ShareRowExclusiveLock", "after rollback"],
+      kind,
+    );
+  }
+  assert.deepEqual(observed("locks after ROLLBACK TO s"), []);
+  assert.deepEqual(observed("locks after RELEASE s"), [
+    "AccessExclusiveLock",
+    "RowExclusiveLock",
+  ]);
   for (const p of receipt.probes) {
     const expected = [
       "lock in implicit block",
@@ -533,6 +652,7 @@ function verifyResults() {
     if (expected) {
       const states = {
         "savepoint in implicit block": "25P01",
+        "released savepoint": "3B001",
         "reindex system concurrently": "0A000",
         "reindex option system": "0A000",
         "partitioned concurrent": "0A000",
@@ -553,7 +673,7 @@ try {
 } finally {
   receipt.passed ??= false;
   fs.writeFileSync(
-    "verification/" + (baselineOnly ? "BASELINE" : "POSTGRES") + ".json",
+    "verification/POSTGRES.json",
     JSON.stringify(receipt, null, 2) + "\n",
   );
 }

@@ -34,16 +34,24 @@ Related controls cover pg_catalog.now(), literal versus actual NULL, enforced ch
 
 ## v0.2 · Runner-sensitive rewrites
 
-The shipped 813660ab CLI marked both the concurrent-index and foreign-key rewrites SAFE. Actual PG 18.7 executions failed with 25001 in a single file send and 42601 near stop with the literal delimiter splitter. Both left a dirty migration version. The new execution regression suite keeps the standalone command intact and separately checks the FK plan, implicit locks and the literal-semicolon hazard. See [the isolated runs](../verification/POSTGRES.json) and [execution checks](../verification/EXECUTION.json).
+The [archived CLI run](../verification/stages/legacy-baseline.json) marked both the concurrent-index and foreign-key rewrites SAFE. Actual PG 18.7 executions failed with 25001 in a single file send and 42601 near stop with the literal delimiter splitter. Both left a dirty migration version. The new execution regression suite keeps the standalone command intact and separately checks the FK plan, implicit locks and the literal-semicolon hazard. See [the isolated runs](../verification/POSTGRES.json) and [execution checks](../verification/EXECUTION.json).
 
 A follow-up check caught the rewriter offering concurrent system catalog maintenance and accepting invalid index names. The PG 18.7 probes rejected concurrent system reindexing and concurrent indexing of a partitioned parent with 0A000. The latter already triggered a generic review in the analyzer. It now keeps the source and explains the partition-specific restriction. Unnamed conditional indexes and qualified index names failed with 42601. A conditional creation using the existing primary key name succeeded but left its original columns unchanged. The catalog now withholds coverage for that conditional definition.
 
 ## v0.2 local follow-up · preserving migration intent
 
-The [isolated PostgreSQL comparisons](../verification/REPORT.md#操作意图和失败条件) use the original SQL, the output at `41cdd1173c` and the current CLI output. Each run starts with its own database. A rejected preview is executed solely as an isolated test control.
+The [isolated PostgreSQL comparisons](../verification/REPORT.md#操作意图和失败条件) use the original SQL and the current CLI output. Each run starts with its own database. A rejected preview is executed solely as an isolated test control.
 
 - Reusing a dropped CHECK or foreign key name hid a later explicit validation. One successful run left an unvalidated constraint. Others masked 23514, 23503 and 42704. Every explicit validation is retained. The rewrite checks allowed insertions against the whole original string.
 - Turning FINALIZE into a new detach changed the rows visible through the parent. With a real interrupted detach the previous rewrite failed to finish it. An attached DEFAULT partition could also cause a dirty partial migration. The analyzer preserves detach mode and checks evidence per parent, including transaction rollback.
 - A partitioned REINDEX in a batch returned 25001. The original-side diagnostic now covers the table, explicit index and named primary key index.
 - A concurrent REINDEX failed on an exclusion index and silently skipped it at table scope. A concurrent drop failed on a partitioned index. Failed unique and expression builds left invalid indexes. A malformed drop lost its trailing token. The three old positive expectations for drop, expression build and a table named system now require preserved SQL and a review gate. The scope check still distinguishes TABLE system from SYSTEM.
 - The comparison button stays within golang-migrate profiles. The browser exercises both directions and verifies literal splitting inside a quoted identifier.
+
+
+## Public-clone regressions
+
+- The PostgreSQL harness attempted to read private development commits before starting its cluster. The default run now needs only the current build. A trusted, explicit local ref can add a comparison. Missing objects are reported without reducing current coverage.
+- CREATE TABLE only checked table-level foreign keys, leaving an inline reference to an existing parent unreported. Both forms and ADD COLUMN now share the parent lock request. Named inline constraints exposed an early token split. Identity and stored generated columns consumed the rest of the column definition, losing trailing references. The parser now stops at the end of each generation clause. The PG18 observations include granted parent locks and the result of rolling back to a savepoint.
+- After BEGIN and COMMIT in the same query, a trailing concurrent index failed with SQLSTATE 25001 in the default driver. With literal splitting the same file succeeded. The driver checks and [transaction corpus](../verification/PARITY.md) preserve both observations.
+- Playwright Chromium headless shell denied clipboard writes where desktop Chrome allowed them. The offline browser test now sets both permission states explicitly. It checks the full selection for manual copy on denial and reads back the exact original SQL on success.

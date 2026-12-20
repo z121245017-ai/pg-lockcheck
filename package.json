@@ -13,6 +13,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
+    "test:squawk": "node harness/squawk_parity/run.mjs --live",
     "test:postgres": "node harness/postgres.mjs",
     "test:execution": "node harness/execution.mjs",
     "test:browser": "node harness/browser.mjs",

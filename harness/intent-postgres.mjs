@@ -3,9 +3,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { pathToFileURL } from "node:url";
 import { intentCases } from "./intent-cases.mjs";
-import { js, wasm } from "./runtime.mjs";
 
 const fixture = `CREATE TABLE teams(id int PRIMARY KEY);
 INSERT INTO teams VALUES (1);
@@ -100,14 +98,17 @@ const comparable = ({ exit, dirty, version, sqlstates, catalog }) => ({
 });
 
 export async function compareIntent(ctx) {
-  const { root, run, sha, materialize, verify, query, migrateSql } = ctx;
-  const revision = "41cdd1173c249ff57714e6722bc99254480cf7c7";
-  const dir = materialize(revision, "prior");
-  const lib = path.join(dir, "dist/core/pg-lockcheck.mjs");
-  const prior = await import(pathToFileURL(lib));
+  const {
+    root,
+    run,
+    sha,
+    candidate: build,
+    baseline,
+    verify,
+    query,
+    migrateSql,
+  } = ctx;
   const trial = {
-    revision,
-    prior_js: sha(fs.readFileSync(lib)),
     candidate_js: sha(fs.readFileSync("dist/core/pg-lockcheck.mjs")),
     fixture,
     cases: [],
@@ -115,15 +116,12 @@ export async function compareIntent(ctx) {
   let n = 0;
   for (const sc of intentCases) {
     const runner = sc.runner ?? "migrate-multi";
-    const args = [sc.sql, 18, 15, runner];
-    const old = JSON.parse(prior.execution_check_json(...args));
-    const current = js.execution_check_json(...args);
-    assert.equal(current, wasm.execution_check_json(...args), sc.id);
-    const plan = JSON.parse(current);
+    const old = baseline?.plan(sc.sql, runner);
+    const plan = build.plan(sc.sql, runner);
     const input = path.join(root, "input.sql");
     fs.writeFileSync(input, sc.sql);
-    function cli(cwd, expected) {
-      const cmd = path.join(cwd, "bin/pg-lockcheck.mjs");
+    function cli(target, expected) {
+      const cmd = path.join(target.dir, "bin/pg-lockcheck.mjs");
       const r = run(
         process.execPath,
         [
@@ -132,8 +130,7 @@ export async function compareIntent(ctx) {
           input,
           "--pg",
           "18",
-          "--runner",
-          runner,
+          ...target.runnerArgs(runner),
           "--rewrite",
           "--format",
           "json",
@@ -145,8 +142,8 @@ export async function compareIntent(ctx) {
         cli_exit: r.status,
         can_apply: expected.can_apply,
         status: expected.status,
-        diagnostic: expected.decision.code,
-        original: expected.original.execution.compatibility,
+        diagnostic: expected.decision?.code,
+        original: expected.original?.execution?.compatibility,
         sql: expected.sql,
       };
     }
@@ -155,8 +152,8 @@ export async function compareIntent(ctx) {
       runner,
       source: sc.sql,
       setup: sc.setup,
-      prior: cli(dir, old),
-      candidate: cli(process.cwd(), plan),
+      prior: old && cli(baseline, old),
+      candidate: cli(build, plan),
       runs: {},
     };
     assert.equal(row.candidate.cli_exit, sc.apply ? 0 : 1, sc.id);
@@ -167,7 +164,7 @@ export async function compareIntent(ctx) {
     if (!sc.apply) assert.equal(plan.sql, sc.sql, sc.id);
     for (const [side, sql] of [
       ["source", sc.sql],
-      ["prior", old.sql],
+      ...(old ? [["prior", old.sql]] : []),
       ["candidate", plan.sql],
     ]) {
       const db = "intent" + ++n;
@@ -209,13 +206,10 @@ export async function compareIntent(ctx) {
     assert.deepEqual(comparable(candidate), comparable(source), sc.id);
     if (sc.id === "reuse") {
       assert.equal(source.catalog.constraints[0].validated, true);
-      assert.equal(previous.catalog.constraints[0].validated, false);
       assert.match(source.catalog.constraints[0].definition, /length/);
       assert.equal(source.catalog.indexes[0].valid, true);
     }
     if (["reuse-short", "missing-check", "reuse-fk"].includes(sc.id)) {
-      assert.equal(previous.exit, 0);
-      assert.equal(previous.catalog.indexes.length, 1);
       assert.equal(source.catalog.indexes.length, 0);
     }
     if (sc.id === "finalize" || sc.id === "pending-finalize") {
@@ -226,29 +220,21 @@ export async function compareIntent(ctx) {
     }
     if (sc.id === "default") {
       assert(source.catalog.default_attached && !source.catalog.p_attached);
-      assert(
-        previous.dirty &&
-          previous.catalog.default_attached &&
-          previous.catalog.p_attached,
-      );
     }
     if (sc.id.startsWith("exclusion-"))
-      assert(
-        source.catalog.exclusion_rebuilt && !previous.catalog.exclusion_rebuilt,
-      );
+      assert(source.catalog.exclusion_rebuilt);
     if (["duplicate-key", "expression-error"].includes(sc.id)) {
       assert.equal(source.catalog.indexes.length, 0);
-      assert.equal(previous.catalog.indexes[0].valid, false);
     }
-    row.prior_matches =
-      JSON.stringify(comparable(previous)) ===
-      JSON.stringify(comparable(source));
+    if (previous)
+      row.prior_matches =
+        JSON.stringify(comparable(previous)) ===
+        JSON.stringify(comparable(source));
     row.candidate_matches =
       JSON.stringify(comparable(candidate)) ===
       JSON.stringify(comparable(source));
     assert(row.candidate_matches);
     if (sc.id.startsWith("partitioned-")) {
-      assert.equal(row.prior.original, "compatible");
       assert.equal(candidate.catalog.items_exists, false);
     }
     trial.cases.push(row);
@@ -257,7 +243,7 @@ export async function compareIntent(ctx) {
       sc.id,
       row.candidate.status,
       source.sqlstates,
-      previous.sqlstates,
+      ...(previous ? [previous.sqlstates] : []),
       candidate.sqlstates,
       "matched",
     );

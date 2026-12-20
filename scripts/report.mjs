@@ -42,6 +42,7 @@ const fingerprintFiles = [
   "moon.mod",
   "package.json",
   "package-lock.json",
+  ".github/workflows/verify.yml",
 ]
   .filter((p) => !p.endsWith(".mbti"))
   .sort();
@@ -109,16 +110,20 @@ const pg =
   run.postgres_included && fs.existsSync("verification/POSTGRES.json")
     ? json("verification/POSTGRES.json")
     : null;
+const hasBaseline = pg?.baseline?.status === "available";
 const replay =
   pg?.passed &&
   pg.stopped &&
   pg.cleaned &&
   pg.intent?.candidate_js === digest("dist/core/pg-lockcheck.mjs") &&
-  pg.intent.migrations === intentCases.length * 3 &&
+  pg.intent.migrations === intentCases.length * (hasBaseline ? 3 : 2) &&
   pg.intent.cases.length === intentCases.length &&
   pg.intent.cases.every(
     (c, i) =>
       c.candidate_matches &&
+      !!c.runs.source &&
+      !!c.runs.candidate &&
+      !!c.runs.prior === hasBaseline &&
       c.id === intentCases[i].id &&
       c.source === intentCases[i].sql &&
       c.setup === intentCases[i].setup &&
@@ -134,6 +139,8 @@ const tested = [
 ];
 if (
   !run.passed ||
+  parity.js_sha256 !== digest("dist/core/pg-lockcheck.mjs") ||
+  parity.wasm_sha256 !== digest("dist/core/pg-lockcheck.wasm") ||
   !browser.passed ||
   browser.workbench_sha256 !==
     digest("dist/pg-lockcheck-workbench-offline.html") ||
@@ -203,22 +210,24 @@ const intentTable = () =>
     [
       "用例",
       "原文",
-      "旧版",
+      ...(hasBaseline ? ["基线"] : []),
       "本轮",
-      "原文与旧版匹配",
+      ...(hasBaseline ? ["原文与基线匹配"] : []),
       "原文与本轮匹配",
       "本轮诊断 / CLI 退出码",
     ],
     pg.intent.cases.map((c) => [
       c.id,
-      ...["source", "prior", "candidate"].map((side) => {
-        const r = c.runs[side];
-        return [
-          r.sqlstates.join(",") || (r.exit === 0 ? "成功" : "失败"),
-          r.dirty ? "dirty" : "clean",
-        ].join(" ");
-      }),
-      c.prior_matches ? "是" : "否",
+      ...["source", ...(hasBaseline ? ["prior"] : []), "candidate"].map(
+        (side) => {
+          const r = c.runs[side];
+          return [
+            r.sqlstates.join(",") || (r.exit === 0 ? "成功" : "失败"),
+            r.dirty ? "dirty" : "clean",
+          ].join(" ");
+        },
+      ),
+      ...(hasBaseline ? [c.prior_matches ? "是" : "否"] : []),
       c.candidate_matches ? "是" : "否",
       c.candidate.diagnostic +
         " / " +
@@ -247,7 +256,19 @@ ${tbl(
     ],
     [
       "[原始标签](PARITY.md)",
-      parity.passed + "/" + parity.cases + "。未运行外部 Squawk",
+      parity.passed +
+        "/" +
+        parity.cases +
+        "，事务扩展 " +
+        parity.extension.passed +
+        "/" +
+        parity.extension.cases +
+        "。" +
+        (parity.external_squawk_executed
+          ? "实跑 " + parity.version
+          : parity.external_source === "recorded"
+            ? "沿用已记录的 Squawk 对照"
+            : "未运行外部对照"),
     ],
     [
       "[v0.2 执行用例](EXECUTION.json)",
@@ -315,11 +336,11 @@ ${
 
 ${pgTable()}
 
-[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 ${pg.probes.length} 组直接命令和 ${pg.observations.length} 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。临时实例已停止并核验清理。
+[实跑凭据](POSTGRES.json) 含完整输入、实际生成物、产物哈希、错误、索引状态、外键与版本核验，以及 ${pg.probes.length} 组直接命令和 ${pg.observations.length} 组同连接观测。SET LOCAL 在同批或显式事务内可见，结束后恢复。添加外键和验证同事务时仍持有 ShareRowExclusiveLock，分开提交后验证阶段没有这把锁。列内、具名、标识列、存储生成列、表级外键和 ADD COLUMN REFERENCES 都在父表取得 ShareRowExclusiveLock。保存点回滚释放后取的锁，RELEASE 保留它们。临时实例已停止并核验清理。
 
 ### 操作意图和失败条件
 
-另有 ${pg.intent.cases.length} 组原文、旧版 ${pg.intent.revision.slice(0, 10)} 和本轮输出的实库对照，共 ${pg.intent.migrations} 次迁移。每次装入相同的前置数据。共 ${pg.intent.cases.filter((c) => c.candidate.can_apply).length} 组允许改写，其余逐字保留并拦截自动应用。表中“匹配”要求退出码、版本、dirty、SQLSTATE 和采集的对象、数据状态全部一致。原样保留也要在新库执行验证。旧版有 ${pg.intent.cases.filter((c) => !c.prior_matches).length} 组和原文不同。相同错误码下仍可能存在无效索引，两边都成功也可能漏掉验证或没有重建排斥索引。
+另有 ${pg.intent.cases.length} 组原文和本轮输出的实库对照，共 ${pg.intent.migrations} 次迁移。每次装入相同的前置数据。共 ${pg.intent.cases.filter((c) => c.candidate.can_apply).length} 组允许改写，其余逐字保留并拦截自动应用。表中“匹配”要求退出码、版本、dirty、SQLSTATE 和采集的对象、数据状态全部一致。原样保留也要在新库执行验证。${hasBaseline ? "本次另外重放基线 " + pg.baseline.revision + "，其中 " + pg.intent.cases.filter((c) => !c.prior_matches).length + " 组与原文不同。" : pg.baseline.status === "unavailable" ? "指定基线不可用，未做历史比较。" : "本轮仅验证当前构建，未请求历史比较。"}
 
 ${intentTable()}
 
@@ -344,7 +365,7 @@ Critical 保留兼容计数，包含 PG005。锁风险和发送兼容性在 JSON
 
 ## 离线工作台
 
-Chrome / Chromium ${browser.browser}。实际载入单文件 ${(fs.statSync("dist/pg-lockcheck-workbench-offline.html").size / 1000).toFixed(1)} KB，${browser.external_requests} 次外部请求，${browser.console_errors} 次控制台错误，${browser.pageerrors} 次页面异常。另测 1280、768、320 宽度，含中英文、深浅主题、触屏模拟、行定位、编辑失效、文件导入、应用和撤销。平板 ${browser.tablet.checks.length} 个布局状态，${browser.tablet.checks.reduce((sum, c) => sum + c.overlap_pairs.length, 0)} 处检测到的重叠。
+Chrome / Chromium ${browser.browser}。实际载入单文件 ${(fs.statSync("dist/pg-lockcheck-workbench-offline.html").size / 1000).toFixed(1)} KB，${browser.external_requests} 次外部请求，${browser.console_errors} 次控制台错误，${browser.pageerrors} 次页面异常。另测 1280、768、320 宽度，含中英文、深浅主题、触屏模拟、行定位、编辑失效、文件导入、剪贴板拒绝和回读、应用和撤销。平板 ${browser.tablet.checks.length} 个布局状态，${browser.tablet.checks.reduce((sum, c) => sum + c.overlap_pairs.length, 0)} 处检测到的重叠。
 
 ${tbl(["同一离线文件", "桌面", "手机视口"], links)}
 

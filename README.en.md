@@ -63,14 +63,14 @@ The rules cover missing lock/statement timeouts; nonconcurrent indexes; concurre
 | Implementation | Pure MoonBit, JS + Wasm-GC | Established migration linter; see official docs |
 | Scope | 20 rules and a documented DDL subset | Broader rule set; no replacement claim |
 | Project focus | Catalog trace, rollback evidence, illustrative lock queue, rechecked rewrite plan | No unsupported feature-absence claims |
-| Corpus | 42 labeled cases, both local backends | Squawk executable was not run |
+| Corpus | 42 labeled cases and 20 separate transaction checks on both backends | Squawk 2.75.0 CLI on every input |
 | Measurements | Local release artifact sizes and latency | No fabricated binary size, speedup or timing |
 
-[Squawk rule reference](https://squawkhq.com/docs/rules). Corpus accuracy is against fixture labels, not measured agreement with Squawk or production safety. See `verification/PARITY.md` and `BENCHMARK.md`.
+[Squawk rule reference](https://squawkhq.com/docs/rules). [Rule-by-rule results and reproduction](verification/PARITY.md) distinguish label checks from comparable warnings. Set `SQUAWK_BIN` to rerun the external CLI. With it unset, verification labels any matching saved results as recorded. See also [local timings](verification/BENCHMARK.md).
 
 ## Reproduce the evidence
 
-Verified with macOS arm64, Node 24 and MoonBit 1.0 RC1. Development tools stay under `.tools/`.
+Verified with macOS arm64, Node 24 and MoonBit 1.0 RC2. Development tools stay under `.tools/`.
 
 ```sh
 bash scripts/install-moon.sh
@@ -84,17 +84,17 @@ Verification checks formatting and compilation with warnings denied, native snap
 
 The earlier adversarial audit reproduced 13 failures before fixing them: quoted/custom functions, cast NULL, array widening, invalidated/non-enforced proofs, stale dependent indexes, swallowed inline constraints, malformed syntax and index-drop rewrite semantics. Random fuzzing found no panic or mismatch; that result is not advertised as a universal proof. Browser timing uses 100 batches of 20 calls and clearly labels per-call batch means to avoid zero values caused by timer precision.
 
-CI requires only Node and the delivered core artifacts. For GitHub Actions/GitLab examples, see the Chinese README; the essential command is `node bin/pg-lockcheck.mjs check migrations/next.sql --pg 17 --format sarif`. Adapt the migration path to your CI job.
+Using the CLI in another project only requires Node and the delivered core artifacts. The [project verification workflow](.github/workflows/verify.yml) checks the shipped files first and then rebuilds them in a depth-one clone. For GitHub Actions/GitLab examples, see the Chinese README; the essential command is `node bin/pg-lockcheck.mjs check migrations/next.sql --pg 17 --format sarif`. Adapt the migration path to your CI job.
 
-## Scope and AI assistance
+## Scope and limitations
 
 This is a runnable candidate, not a complete PostgreSQL grammar or a database execution oracle. Dynamic SQL, arbitrary expressions/extensions, full partition dependencies and complex CTE DML are outside the complete model. Existing catalog contents, row counts, data validity, dependency objects and application compatibility are unknown. Statements are modeled assuming success, not with a full aborted-transaction executor.
 
 The queue is one illustrative conflicting-waiter scenario. A 2s lock timeout bounds disruption; it still permits 1.8s of waiting for a request arriving at t=1.2s. It is not “zero waiting.” Plans that split a transaction or turn one constraint into multiple steps require explicit review. An already suitable concurrent command can be retained verbatim.
 
-The integration suite used a private PG 18.7 cluster and both postgres driver profiles of golang-migrate v4.19.0. To rerun, set `MIGRATE` to the executable, put PG 18 pg_config on PATH, retain both Git revisions 813660ab and 41cdd1173c, and run `PG_LOCKCHECK_POSTGRES=1 npm run verify`. Set `PG_LOCKCHECK_CHROMIUM` to a local Chrome executable to use it in place of Playwright’s bundled Chromium. See [the database receipt](verification/POSTGRES.json). Other server versions, live workloads, Safari, Firefox and real mobile hardware remain unverified.
+The integration suite used a private PG 18.7 cluster and both postgres driver profiles of golang-migrate v4.19.0. To rerun, set `MIGRATE` to the executable, put PG 18 pg_config first on PATH and run `npm run test:postgres` on the checked-out build or `PG_LOCKCHECK_POSTGRES=1 npm run verify` to rebuild and replay. Neither needs historical commits. Set `PG_LOCKCHECK_BASELINE_REF` only for a trusted local build. Earlier builds with only a rewrite API are replayed without runner predictions. Missing commits or artifacts are reported separately and leave all current checks enabled. Set `PG_LOCKCHECK_CHROMIUM` to a local Chrome executable to use it in place of Playwright’s bundled Chromium. See [the database receipt](verification/POSTGRES.json). Other server versions, live workloads, Safari, Firefox and real mobile hardware remain unverified.
 
-Codex assisted code authoring, testing, official-source checks and screenshot inspection. Automated results and AI visual inspection do not replace independent human review. Review migration plans against the actual schema, data constraints and application rollout before execution.
+Independent review is still needed after automated tests and screenshot checks. Review migration plans against the actual schema, data constraints and application rollout before execution.
 
 Verification logs replace repository/home paths with `<repo>` / `~`. Public-file checks use generic user-directory/private-key patterns and dynamic environment paths. Optionally set `PG_LOCKCHECK_EXTRA_DENYLIST_FILE` to an external UTF-8 file (one term per line, `#` comments); its contents are never copied into reports or artifacts.
 

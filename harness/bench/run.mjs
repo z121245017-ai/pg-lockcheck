@@ -64,6 +64,6 @@ md +=
 for (const r of benchmark.rows)
   md += `| ${r.engine} | ${r.lines} | ${r.p50_ms.toFixed(3)} | ${r.p95_ms.toFixed(3)} | ${r.p99_ms.toFixed(3)} |\n`;
 md +=
-  "\nSquawk was not run for this benchmark. No Squawk latency, binary size or relative speedup is claimed. See its public documentation for architecture; no numeric baseline is invented.\n";
+  "\nThese timings cover pg-lockcheck only. [Rule comparison](PARITY.md) records the separate Squawk CLI runs.\n";
 fs.writeFileSync("verification/BENCHMARK.md", md);
 console.log(md);

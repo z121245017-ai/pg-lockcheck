@@ -8,7 +8,7 @@ pg-lockcheck v0.2 · 离线工作台与 CLI 共用 MoonBit 源码。只有下文
 CREATE INDEX CONCURRENTLY idx_u ON users(email);
 ```
 
-在 golang-migrate v4.19.0 的 postgres 驱动中，默认把文件交给一次 Exec。上面只有一条命令。在 PG 18.7 的测试表上执行成功，索引有效。旧版 `813660ab` 给原句加上超时后却判定为 SAFE。同批执行失败，版本 1 留下 dirty。开启 `x-multi-statement=true` 时，旧版注释中的分号又把下一段切成了以 stop 开头的非法 SQL。
+在 golang-migrate v4.19.0 的 postgres 驱动中，默认把文件交给一次 Exec。上面只有一条命令。在 PG 18.7 的测试表上执行成功，索引有效。一次[历史实测](../verification/stages/legacy-baseline.json)中的早期版本 给原句加上超时后却判定为 SAFE。同批执行失败，版本 1 留下 dirty。开启 `x-multi-statement=true` 时，旧版注释中的分号又把下一段切成了以 stop 开头的非法 SQL。
 
 v0.2 对这条迁移保留原文，单独报告缺少执行超时的 PG002。若必须加超时，在同一连接先设置，独立发送并发命令，完成后恢复设置。先核对连接复用、数据库级默认超时和表大小。30 秒可能不足以建完索引。
 
@@ -55,7 +55,7 @@ v0.2 对这条迁移保留原文，单独报告缺少执行超时的 PG002。若
 - 分区表或分区索引的 [REINDEX](../verification/screenshots/1440-partitioned-reindex.png) 即使未指定并发，在事务块内也可能报 25001。对已知目标，PG005 会在原句侧标记。EX014 提示已知的分区索引不能并发删除。即使无法确认分区属性，也不会把普通删除、重建或分离自动改成并发方式。
 - 唯一、表达式、部分、条件创建和附加选项的索引保留原文。普通列索引仍要人工确认目标不是分区父表。并发算法有额外的等待和失败清理成本。数据库资源不足、锁等待、索引键大小和并发写入等依然可能导致失败。核对迁移版本和 `pg_index.indisvalid`、`indisready` 后再决定如何处理，不要盲目重试。
 
-[原文、旧版与本轮对照](../verification/REPORT.md#操作意图和失败条件)涵盖实际成功和必要的失败。比如校验长度大于一的 CHECK 时，存量值 abcd 应成功并设为已验证，值 a 应报 23514 并停止后续索引。这里的 CLI 退出码反映静态计划检查，数据库结果由各次迁移单独记录。
+[原文与本轮对照](../verification/REPORT.md#操作意图和失败条件)涵盖实际成功和必要的失败。比如校验长度大于一的 CHECK 时，存量值 abcd 应成功并设为已验证，值 a 应报 23514 并停止后续索引。这里的 CLI 退出码反映静态计划检查，数据库结果由各次迁移单独记录。
 
 ## CLI 与 API
 
@@ -86,7 +86,7 @@ for (const report of [result.original, result.analysis]) {
 
 ## 复现实验
 
-先按 README 准备 MoonBit 和 Node 24 依赖。实库套件要求非 root 的 Unix 环境、PATH 中的 PG18 `pg_config` 和指定迁移器。完整复验需要保留两个 Git 对象 `813660ab` 和 `41cdd1173c`。仅运行 CLI 或离线 HTML 无需这些开发工具。
+先按 README 准备 MoonBit 和 Node 24 依赖。实库套件要求非 root 的 Unix 环境、PATH 中的 PG18 `pg_config` 和指定迁移器。实库测试直接加载当前目录的 CLI、JS 与 Wasm-GC，浅克隆可运行。仅运行 CLI 或离线 HTML 无需这些开发工具。
 
 ```bash
 # 仓库根目录，bash
@@ -103,14 +103,19 @@ go version -m "$MIGRATE"
 # 使用已安装的 Chrome 时，将 PG_LOCKCHECK_CHROMIUM 设为浏览器可执行文件的绝对路径
 # macOS 使用本机 Chrome 的示例
 export PG_LOCKCHECK_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+pg_config --bindir
+# 直接验证仓库中的产物，然后从源码重建并复验
+npm run test:postgres
 PG_LOCKCHECK_POSTGRES=1 npm run verify
+npm run test:public
 shasum -a 256 -c dist/SHA256SUMS
 ```
 
-- 单独重放旧版用 `node harness/postgres.mjs --baseline`。比较旧版和当前产物用 `npm run test:postgres`。只跑新增离线用例用 `npm run test:execution`。普通 `npm run verify` 不启动数据库。完整门禁含 npm 生产依赖审计，需要可用的 registry。
-- 测试从 Git 读取两个旧版的 CLI 和编译核心，从实际 API 与 CLI 取改写，并断言两者一致。每份原句与每份预览都使用单独的数据库，包含带 email 和 team_id 的 users 表及 teams 父表。被阻止的预览只作为隔离环境中的反例执行。
+- 默认在每次运行中执行 7 个场景 × 2 种驱动配置 × 原句/预览，共 28 次，再执行 19 组意图对照的 38 次迁移。执行前后核对 CLI、API、版本、dirty、SQLSTATE 与目标对象。普通 `npm run verify` 不启动数据库。完整门禁含 npm 生产依赖审计，需要可用的 registry。
+- 需要历史比较时，另行运行 `PG_LOCKCHECK_BASELINE_REF=HEAD npm run test:postgres`，可将 HEAD 换为可信的本地提交。测试将直接执行该提交中的 Node 代码。缺少提交、完整产物或支持的改写 API 会提示 unavailable 并继续当前检查，不会拉取远端历史。可用时会在同一份 `POSTGRES.json` 中记录解析后的提交 ID、两版指纹及输出。仅提供旧改写接口的基线会标为 runner_aware=false。其 SQL 仍在两种配置下实际执行，不为旧版推断运行器兼容性。基线不预设成败。
+- 每份原句与每份预览都使用单独的数据库，包含带 email 和 team_id 的 users 表及 teams 父表。被阻止的预览只作为隔离环境中的反例执行。
 - 集群位于新建私有目录，仅开放该目录的 Unix socket。测试清除环境连接参数，核对数据目录、监听地址、用户、数据库及主版本。结束后停库，确认 pg_ctl 状态、PID 文件及 socket 均已退出，再删除自己的临时目录。
-- [PG 实跑](../verification/POSTGRES.json) 记录原句、实际预览、CLI 判断、迁移器退出码、原始错误、服务器日志实际捕获的 SQLSTATE、dirty、索引定义及有效性、外键验证结果。`intent.cases` 保存每组的原文、两版输出、装载数据、错误和目标对象状态。其中 `pending-finalize` 用第二连接保持读锁，将并发分离实际中断。测试确认存在待处理标志，在事务中收尾、观测锁、回滚并再次核实该标志，最后用迁移器执行。observations 中每组多个 -c 共享同一 psql 连接。probes 另列不同事务与维护命令的实测。
+- [PG 实跑](../verification/POSTGRES.json) 记录原句、实际预览、CLI 判断、迁移器退出码、原始错误、服务器日志实际捕获的 SQLSTATE、dirty、索引定义及有效性、外键验证结果。`intent.cases` 保存每组的原文、候选输出、可选历史输出、装载数据、错误和目标对象状态。其中 `pending-finalize` 用第二连接保持读锁，将并发分离实际中断。测试确认存在待处理标志，在事务中收尾、观测锁、回滚并再次核实该标志，最后用迁移器执行。observations 中每组多个 -c 共享同一 psql 连接。probes 另列不同事务与维护命令的实测。
 - [执行回归](../verification/EXECUTION.json)、[浏览器](../verification/BROWSER.json)、[总报告](../verification/REPORT.md) 与 [范围说明](SOURCES_AND_LIMITS.md) 可分别核对。重复构建会刷新时间和性能数据，新截图要重新审阅。
 
 驱动实现见 [v4.19.0 postgres.Run](https://github.com/golang-migrate/migrate/blob/v4.19.0/database/postgres/postgres.go) 和 [分号切片](https://github.com/golang-migrate/migrate/blob/v4.19.0/database/multistmt/parse.go)。本次行为结论来自指定版本的源码与本地回放。

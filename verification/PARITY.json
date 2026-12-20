@@ -1,177 +1,1026 @@
 {
   "cases": 42,
   "passed": 42,
+  "comparable": 34,
+  "agreed": 33,
   "accuracy_on_labeled_corpus": 1,
-  "external_squawk_executed": false,
-  "scope": "Curated positive/negative rule expectations, not a benchmark of squawk agreement or real PostgreSQL safety.",
+  "extension": {
+    "cases": 20,
+    "passed": 20,
+    "comparable": 14,
+    "agreed": 8
+  },
+  "external_squawk_executed": true,
+  "external_source": "live",
+  "version": "squawk 2.75.0",
+  "fixture_sha256": "44769679bf6351634d89b9d561005ebaac34c6aa873ba2e75f6423ce1e179113",
+  "js_sha256": "cad5a8b0d77dcc1b3c139539b4e0f4cbe6d2da2fb09ad2b6ecadbf2b6109dad2",
+  "wasm_sha256": "aba69c3b8d5342078d543a5928f58221d2661efab11e44c248a623a2e3864356",
   "rows": [
     {
       "name": "PG001 positive",
-      "passed": true
+      "rule_id": "PG001",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG001 negative",
-      "passed": true
+      "rule_id": "PG001",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG002 positive",
-      "passed": true
+      "rule_id": "PG002",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-statement-timeout",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG002 negative",
-      "passed": true
+      "rule_id": "PG002",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": "require-statement-timeout",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG003 positive",
-      "passed": true
+      "rule_id": "PG003",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG003"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-index-creation",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG003 negative",
-      "passed": true
+      "rule_id": "PG003",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-index-creation",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG004 positive",
-      "passed": true
+      "rule_id": "PG004",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG004"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-index-deletion",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG004 negative",
-      "passed": true
+      "rule_id": "PG004",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-index-deletion",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG005 positive",
-      "passed": true
+      "rule_id": "PG005",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG005",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG005 negative",
-      "passed": true
+      "rule_id": "PG005",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG006 positive",
-      "passed": true
+      "rule_id": "PG006",
+      "runner": "unknown",
+      "pg": 11,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG006"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-field-with-default",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG006 negative",
-      "passed": true
+      "rule_id": "PG006",
+      "runner": "unknown",
+      "pg": 11,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-field-with-default",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG007 positive",
-      "passed": true
+      "rule_id": "PG007",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG007"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-required-field",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG007 negative",
-      "passed": true
+      "rule_id": "PG007",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-required-field",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG008 positive",
-      "passed": true
+      "rule_id": "PG008",
+      "runner": "unknown",
+      "pg": 12,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG008"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-not-nullable-field",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG008 negative",
-      "passed": true
+      "rule_id": "PG008",
+      "runner": "unknown",
+      "pg": 12,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG002",
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-not-nullable-field",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG009 positive",
-      "passed": true
+      "rule_id": "PG009",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG009"
+      ],
+      "passed": true,
+      "squawk_rule": "changing-column-type",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG009 negative",
-      "passed": true
+      "rule_id": "PG009",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "changing-column-type",
+      "squawk_hit": true,
+      "agreement": false
     },
     {
       "name": "PG010 positive",
-      "passed": true
+      "rule_id": "PG010",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG010",
+        "PG013"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-foreign-key-constraint",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG010 negative",
-      "passed": true
+      "rule_id": "PG010",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG013"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-foreign-key-constraint",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG011 positive",
-      "passed": true
+      "rule_id": "PG011",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG011"
+      ],
+      "passed": true,
+      "squawk_rule": "constraint-missing-not-valid",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG011 negative",
-      "passed": true
+      "rule_id": "PG011",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "constraint-missing-not-valid",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG012 positive",
-      "passed": true
+      "rule_id": "PG012",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG002",
+        "PG012"
+      ],
+      "passed": true,
+      "squawk_rule": "constraint-missing-not-valid",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG012 negative",
-      "passed": true
+      "rule_id": "PG012",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "constraint-missing-not-valid",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG013 positive",
-      "passed": true
+      "rule_id": "PG013",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG013"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG013 negative",
-      "passed": true
+      "rule_id": "PG013",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002",
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG014 positive",
-      "passed": true
+      "rule_id": "PG014",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG014"
+      ],
+      "passed": true,
+      "squawk_rule": "disallowed-unique-constraint",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG014 negative",
-      "passed": true
+      "rule_id": "PG014",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002",
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "disallowed-unique-constraint",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG015 positive",
-      "passed": true
+      "rule_id": "PG015",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG015"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-drop-column",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG015 negative",
-      "passed": true
+      "rule_id": "PG015",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-drop-column",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG016 positive",
-      "passed": true
+      "rule_id": "PG016",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG016"
+      ],
+      "passed": true,
+      "squawk_rule": "renaming-column",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG016 negative",
-      "passed": true
+      "rule_id": "PG016",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "renaming-column",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG017 positive",
-      "passed": true
+      "rule_id": "PG017",
+      "runner": "unknown",
+      "pg": 14,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG017"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-partition-detach",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG017 negative",
-      "passed": true
+      "rule_id": "PG017",
+      "runner": "unknown",
+      "pg": 14,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-concurrent-partition-detach",
+      "squawk_hit": false,
+      "agreement": true
     },
     {
       "name": "PG018 positive",
-      "passed": true
+      "rule_id": "PG018",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG018"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG018 negative",
-      "passed": true
+      "rule_id": "PG018",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG019 positive",
-      "passed": true
+      "rule_id": "PG019",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG002",
+        "PG019"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG019 negative",
-      "passed": true
+      "rule_id": "PG019",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG020 positive",
-      "passed": true
+      "rule_id": "PG020",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG001",
+        "PG002",
+        "PG020"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG020 negative",
-      "passed": true
+      "rule_id": "PG020",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
     },
     {
       "name": "PG006 serial bigserial positive",
-      "passed": true
+      "rule_id": "PG006",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": true,
+      "diagnostics": [
+        "PG006"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-field-with-default",
+      "squawk_hit": true,
+      "agreement": true
     },
     {
       "name": "PG006 serial control nullable bigint",
-      "passed": true
+      "rule_id": "PG006",
+      "runner": "unknown",
+      "pg": 17,
+      "target_line": null,
+      "risk": false,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": "adding-field-with-default",
+      "squawk_hit": false,
+      "agreement": true
+    }
+  ],
+  "extension_rows": [
+    {
+      "name": "column FK / existing parent",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 1,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": true
+    },
+    {
+      "name": "column FK / new parent",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 3,
+      "risk": false,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": false
+    },
+    {
+      "name": "table FK / existing parent",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 1,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": true
+    },
+    {
+      "name": "table FK / new parent",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 3,
+      "risk": false,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": false
+    },
+    {
+      "name": "named inline FK",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 1,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": true
+    },
+    {
+      "name": "add column on new child",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 3,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": true,
+      "agreement": true
+    },
+    {
+      "name": "index after COMMIT / batch",
+      "rule_id": "PG005",
+      "runner": "batch",
+      "pg": 18,
+      "target_line": 3,
+      "risk": true,
+      "diagnostics": [
+        "PG005",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": false,
+      "agreement": false
+    },
+    {
+      "name": "index after COMMIT / migrate",
+      "rule_id": "PG005",
+      "runner": "migrate",
+      "pg": 18,
+      "target_line": 3,
+      "risk": true,
+      "diagnostics": [
+        "PG005",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": false,
+      "agreement": false
+    },
+    {
+      "name": "index after COMMIT / migrate-multi",
+      "rule_id": "PG005",
+      "runner": "migrate-multi",
+      "pg": 18,
+      "target_line": 3,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": false,
+      "agreement": true
+    },
+    {
+      "name": "index after COMMIT / statement",
+      "rule_id": "PG005",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 3,
+      "risk": false,
+      "diagnostics": [
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "ban-concurrent-index-creation-in-transaction",
+      "squawk_hit": false,
+      "agreement": true
+    },
+    {
+      "name": "PG019 after ROLLBACK TO s",
+      "rule_id": "PG019",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 6,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "PG020 after ROLLBACK TO s",
+      "rule_id": "PG020",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 6,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "proof after ROLLBACK TO s",
+      "rule_id": "PG008",
+      "runner": "statement",
+      "pg": 17,
+      "target_line": 6,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG008"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-not-nullable-field",
+      "squawk_hit": false,
+      "agreement": false
+    },
+    {
+      "name": "PG019 after RELEASE s",
+      "rule_id": "PG019",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 6,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG019",
+        "PG020"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "PG020 after RELEASE s",
+      "rule_id": "PG020",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 6,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG019",
+        "PG020"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "proof after RELEASE s",
+      "rule_id": "PG008",
+      "runner": "statement",
+      "pg": 17,
+      "target_line": 6,
+      "risk": false,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "adding-not-nullable-field",
+      "squawk_hit": false,
+      "agreement": true
+    },
+    {
+      "name": "rollback to released savepoint",
+      "rule_id": "UNKNOWN_SAVEPOINT",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 5,
+      "risk": true,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "rewrite with savepoint",
+      "rule_id": "REWRITE_BLOCKED",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 3,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002",
+        "PG003"
+      ],
+      "passed": true,
+      "squawk_rule": null,
+      "squawk_hit": null,
+      "agreement": null
+    },
+    {
+      "name": "drop clears exemption",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 4,
+      "risk": true,
+      "diagnostics": [
+        "PG001",
+        "PG002"
+      ],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": false,
+      "agreement": false
+    },
+    {
+      "name": "rename transfers exemption",
+      "rule_id": "PG001",
+      "runner": "statement",
+      "pg": 18,
+      "target_line": 4,
+      "risk": false,
+      "diagnostics": [],
+      "passed": true,
+      "squawk_rule": "require-lock-timeout",
+      "squawk_hit": false,
+      "agreement": true
     }
   ]
 }
