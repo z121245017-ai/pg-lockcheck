@@ -388,3 +388,26 @@ test "direct column builds only, with no speculative changes to index maintenanc
     inspect(p.sql == sql, content="true")
   }
 }
+
+///|
+test "PG18 native not null plan differs from PG17 check proof" {
+  let pg18 = @rewriter.rewrite("ALTER TABLE t ALTER a SET NOT NULL;", 18)
+  inspect(
+    pg18.sql.contains("ADD CONSTRAINT \"pglock_100\" NOT NULL \"a\" NOT VALID"),
+    content="true",
+  )
+  inspect(
+    pg18.sql.contains("CHECK (\"a\" IS NOT NULL) NOT VALID"),
+    content="false",
+  )
+  inspect(pg18.sql.contains("SET NOT NULL"), content="false")
+  let pg17 = @rewriter.rewrite("ALTER TABLE t ALTER a SET NOT NULL;", 17)
+  inspect(
+    pg17.sql.contains(
+      "ADD CONSTRAINT \"pglock_100\" CHECK (\"a\" IS NOT NULL) NOT VALID",
+    ),
+    content="true",
+  )
+  inspect(pg17.sql.contains("ALTER COLUMN \"a\" SET NOT NULL"), content="true")
+  inspect(pg17.sql.contains("DROP CONSTRAINT \"pglock_100\""), content="true")
+}

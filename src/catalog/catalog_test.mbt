@@ -250,3 +250,16 @@ test "PG18 native not null proof retains column" {
   )
   inspect(s.data.checks[0].column == Some("a"), content="true")
 }
+
+///|
+test "savepoint rollback restores exact held lock snapshot" {
+  let s = replay(
+    "BEGIN;ALTER TABLE t ADD a int;SAVEPOINT s;ALTER TABLE t VALIDATE CONSTRAINT ck;ALTER TABLE p ADD a int;ROLLBACK TO s;",
+  )
+  inspect(s.held.length(), content="1")
+  inspect(s.held[0].table.contains("\"t\""), content="true")
+  inspect(s.held[0].modes.length(), content="1")
+  inspect(s.held[0].modes[0], content="7")
+  inspect(s.ddl.length(), content="1")
+  inspect(s.ddl[0].contains("\"t\""), content="true")
+}

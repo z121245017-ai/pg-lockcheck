@@ -775,3 +775,108 @@ test "audit serial control nullable integer and new table remain safe" {
   )
   inspect(new_tbl.critical_count, content="0")
 }
+
+///|
+test "savepoint rollback restores new-table exemption scope" {
+  let a = @rules.analyze(
+    "BEGIN;CREATE TABLE t(a int);SAVEPOINT s;CREATE TABLE u(a int);ROLLBACK TO s;ALTER TABLE t ADD b int NOT NULL;ALTER TABLE u ADD b int NOT NULL;COMMIT;",
+    17, 15,
+  )
+  inspect(a.complete, content="true")
+  inspect(a.diagnostics.filter(d => d.rule_id == "PG007").length(), content="1")
+  inspect(a.diagnostics.filter(d => d.rule_id == "PG001").length(), content="1")
+}
+
+///|
+test "new table exemption cannot hide IF NOT EXISTS or transaction conflict" {
+  let conditional = @rules.analyze(
+    "BEGIN;CREATE TABLE IF NOT EXISTS t(id int);ALTER TABLE t ADD a int NOT NULL;CREATE INDEX ix ON t(id);COMMIT;",
+    17, 15,
+  )
+  inspect(
+    conditional.diagnostics.any(d => {
+      d.rule_id == "PG003" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+  inspect(
+    conditional.diagnostics.any(d => {
+      d.rule_id == "PG007" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+  inspect(conditional.complete, content="false")
+  let concurrent = @rules.analyze_in(
+    "BEGIN;CREATE TABLE t(id int);CREATE INDEX CONCURRENTLY ix ON t(id);COMMIT;",
+    18, 15, "statement",
+  )
+  inspect(
+    concurrent.diagnostics.any(d => {
+      d.rule_id == "PG005" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+  inspect(concurrent.execution.compatibility, content="conflict")
+}
+
+///|
+test "PG17 and PG18 native not null validation proof boundaries" {
+  let ddl = "ALTER TABLE t ADD CONSTRAINT nn NOT NULL a NOT VALID;"
+  let pg17 = @rules.analyze(ddl, 17, 15)
+  inspect(
+    pg17.diagnostics.any(d => d.rule_id == "PG008" && d.severity != @rules.Info),
+    content="true",
+  )
+  let pg18 = @rules.analyze(ddl, 18, 15)
+  inspect(
+    pg18.diagnostics.any(d => d.rule_id == "PG008" && d.severity != @rules.Info),
+    content="false",
+  )
+  let unvalidated = @rules.analyze(
+    ddl + "ALTER TABLE t ALTER a SET NOT NULL;",
+    18,
+    15,
+  )
+  inspect(
+    unvalidated.diagnostics.any(d => {
+      d.rule_id == "PG008" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+  let validated = @rules.analyze(
+    ddl +
+    "ALTER TABLE t VALIDATE CONSTRAINT nn;ALTER TABLE t ALTER a SET NOT NULL;",
+    18,
+    15,
+  )
+  inspect(
+    validated.diagnostics.any(d => {
+      d.rule_id == "PG008" && d.severity != @rules.Info
+    }),
+    content="false",
+  )
+  let same_tx = @rules.analyze(
+    "BEGIN;" + ddl + "ALTER TABLE t VALIDATE CONSTRAINT nn;COMMIT;",
+    18,
+    15,
+  )
+  inspect(
+    same_tx.diagnostics.any(d => {
+      d.rule_id == "PG012" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+  let rolled_back = @rules.analyze(
+    "BEGIN;SAVEPOINT s;" +
+    ddl +
+    "ALTER TABLE t VALIDATE CONSTRAINT nn;ROLLBACK TO s;ALTER TABLE t ALTER a SET NOT NULL;COMMIT;",
+    18,
+    15,
+  )
+  inspect(
+    rolled_back.diagnostics.any(d => {
+      d.rule_id == "PG008" && d.severity != @rules.Info
+    }),
+    content="true",
+  )
+}
